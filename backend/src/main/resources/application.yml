@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: learnmatrix-backend
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/learnmatrix?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: root
+    password: polokmg
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: 171501108952-v3qd8c3vbm7edgetos8tsnquvfne6gok.apps.googleusercontent.com
+            client-secret: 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
+            scope:
+              - email
+              - profile
+            redirect-uri: "http://localhost:8080/oauth2/callback/google"
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: abrarjunaed22@gmail.com
+    password: zrcj akca xwhh gfgp
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+server:
+  port: 8080
+
+app:
+  jwt:
+    secret: your-256-bit-secret-key-change-this-in-production-please-make-it-long
+    expiration: 86400000
+
+  oauth2:
+    # Frontend redirect URIs after OAuth completes
+    # Google OAuth works on localhost only (not on local network IP)
+    authorized-redirect-uri: http://localhost:3000/oauth2/redirect
