@@ -1,0 +1,15 @@
+# .gitignore - Root
+.DS_Store
+*.log
+.idea/
+.vscode/
+*.iml
+
+# Ignore local database dumps or schema files
+database/
+# .gitignore - Root
+.DS_Store
+*.log
+.idea/
+.vscode/
+*.iml

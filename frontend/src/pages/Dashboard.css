@@ -1,0 +1,193 @@
+/* Dashboard Mobile Styles */
+.dashboard-container {
+  min-height: 100vh;
+  background: #FFFFFF;
+  font-family: 'Lora', serif;
+  padding: 20px;
+}
+
+.dashboard-content {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  border-bottom: 2px solid #CF0F47;
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.dashboard-title {
+  color: #222831;
+  margin: 0;
+  font-size: 28px;
+}
+
+.sign-out-btn {
+  background-color: #000000;
+  color: #FFFFFF;
+  border: 1px solid #000000;
+  border-radius: 20px;
+  padding: 10px 30px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: all 0.3s ease;
+  font-family: 'Lora', serif;
+}
+
+.sign-out-btn:hover {
+  background-color: #CF0F47;
+  border-color: #CF0F47;
+}
+
+.sign-out-btn:active {
+  transform: scale(0.95);
+}
+
+.welcome-section {
+  text-align: center;
+  padding: 50px 20px;
+}
+
+.welcome-title {
+  color: #222831;
+  margin-bottom: 20px;
+  font-size: 32px;
+}
+
+.welcome-text {
+  color: #222831;
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+.email-text {
+  color: #666;
+  font-size: 14px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  padding: 20px;
+}
+
+.dashboard-card {
+  background-color: #F6F6F6;
+  padding: 30px;
+  border-radius: 10px;
+  border: 2px solid #CF0F47;
+  text-align: center;
+  transition: transform 0.3s ease;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-5px);
+}
+
+.card-title {
+  color: #222831;
+  margin-bottom: 10px;
+  font-size: 20px;
+}
+
+.card-text {
+  color: #666;
+  font-size: 14px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .dashboard-container {
+    padding: 10px;
+  }
+
+  .dashboard-header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 15px;
+    margin-bottom: 20px;
+  }
+
+  .dashboard-title {
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+
+  .sign-out-btn {
+    width: 100%;
+    padding: 12px 20px;
+    font-size: 13px;
+  }
+
+  .welcome-section {
+    padding: 30px 15px;
+  }
+
+  .welcome-title {
+    font-size: 24px;
+    margin-bottom: 15px;
+  }
+
+  .welcome-text {
+    font-size: 16px;
+  }
+
+  .email-text {
+    font-size: 13px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+    padding: 15px;
+  }
+
+  .dashboard-card {
+    padding: 25px 20px;
+  }
+
+  .card-title {
+    font-size: 18px;
+  }
+
+  .card-text {
+    font-size: 13px;
+  }
+}
+
+/* Small phones */
+@media (max-width: 380px) {
+  .dashboard-title {
+    font-size: 20px;
+  }
+
+  .sign-out-btn {
+    padding: 10px 15px;
+    font-size: 12px;
+  }
+
+  .welcome-title {
+    font-size: 22px;
+  }
+
+  .dashboard-card {
+    padding: 20px 15px;
+  }
+}
+
+/* Tablet */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
