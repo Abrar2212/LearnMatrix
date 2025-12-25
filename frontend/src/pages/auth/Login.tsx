@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { authService, SignInRequest, SignUpRequest } from '../../services/authService';
 import { config } from '../../config/config';
+import Button from '../../components/button/button';
 import './Auth.css';
 
 export default function Auth() {
@@ -70,6 +71,7 @@ export default function Auth() {
   };
 
   return (
+    
     <div className="auth-page">
       <div className={`auth-container ${isSignUp ? 'right-panel-active' : ''}`}>
         {/* Mobile Wave Header */}
@@ -87,6 +89,7 @@ export default function Auth() {
             <h2 className="wave-title">{isSignUp ? 'Create Account' : 'Welcome'}</h2>
             <p className="wave-subtitle">{isSignUp ? 'Sign up to get started' : 'Sign in to your account'}</p>
           </div>
+         
         </div>
 
         {/* Mobile Tab Navigation */}
@@ -173,6 +176,7 @@ export default function Auth() {
               <span className="google-btn-text">Continue with Google</span>
             </a>
           </form>
+           
         </div>
 
         {/* Sign In Form */}
