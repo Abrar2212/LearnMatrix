@@ -494,3 +494,187 @@ INSERT INTO system_settings (setting_key, setting_value, description) VALUES
 ('daily_login_coins', '10', 'Coins reward for daily login'),
 ('max_quiz_attempts', '3', 'Maximum quiz attempts per user'),
 ('passing_score', '70', 'Default passing score percentage');
+
+-- ============================================
+-- Online Judge Tables
+-- ============================================
+
+-- Programming languages supported
+CREATE TABLE programming_languages (
+    language_id INT AUTO_INCREMENT PRIMARY KEY,
+    language_name VARCHAR(50) NOT NULL UNIQUE,
+    language_code VARCHAR(20) NOT NULL UNIQUE COMMENT 'e.g., java, python, cpp',
+    version VARCHAR(50),
+    compile_command TEXT COMMENT 'Template for compile command',
+    execute_command TEXT COMMENT 'Template for execute command',
+    time_limit INT DEFAULT 2000 COMMENT 'Default time limit in milliseconds',
+    memory_limit INT DEFAULT 256 COMMENT 'Default memory limit in MB',
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_language_code (language_code),
+    INDEX idx_is_active (is_active)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Problems table
+CREATE TABLE oj_problems (
+    problem_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    slug VARCHAR(250) NOT NULL UNIQUE,
+    difficulty ENUM('EASY', 'MEDIUM', 'HARD') NOT NULL,
+    description TEXT NOT NULL,
+    input_format TEXT,
+    output_format TEXT,
+    constraints TEXT,
+    time_limit INT DEFAULT 2000 COMMENT 'Time limit in milliseconds',
+    memory_limit INT DEFAULT 256 COMMENT 'Memory limit in MB',
+    sample_input TEXT,
+    sample_output TEXT,
+    explanation TEXT,
+    hints TEXT,
+    acceptance_rate DECIMAL(5,2) DEFAULT 0.00,
+    total_submissions INT DEFAULT 0,
+    total_accepted INT DEFAULT 0,
+    created_by BIGINT NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (created_by) REFERENCES users(user_id) ON DELETE CASCADE,
+    INDEX idx_difficulty (difficulty),
+    INDEX idx_slug (slug),
+    INDEX idx_is_active (is_active),
+    INDEX idx_acceptance_rate (acceptance_rate)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Problem tags
+CREATE TABLE oj_problem_tags (
+    tag_id INT AUTO_INCREMENT PRIMARY KEY,
+    tag_name VARCHAR(50) NOT NULL UNIQUE,
+    description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Problem-Tag junction table
+CREATE TABLE oj_problem_tag_mapping (
+    problem_id BIGINT NOT NULL,
+    tag_id INT NOT NULL,
+    PRIMARY KEY (problem_id, tag_id),
+    FOREIGN KEY (problem_id) REFERENCES oj_problems(problem_id) ON DELETE CASCADE,
+    FOREIGN KEY (tag_id) REFERENCES oj_problem_tags(tag_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Test cases for problems
+CREATE TABLE oj_test_cases (
+    test_case_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    problem_id BIGINT NOT NULL,
+    input TEXT NOT NULL,
+    expected_output TEXT NOT NULL,
+    is_sample BOOLEAN DEFAULT FALSE COMMENT 'Whether this is a visible sample test case',
+    is_active BOOLEAN DEFAULT TRUE,
+    weight DECIMAL(5,2) DEFAULT 1.00 COMMENT 'Weight for scoring',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (problem_id) REFERENCES oj_problems(problem_id) ON DELETE CASCADE,
+    INDEX idx_problem_id (problem_id),
+    INDEX idx_is_sample (is_sample)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Submissions table
+CREATE TABLE oj_submissions (
+    submission_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    problem_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    language_id INT NOT NULL,
+    source_code TEXT NOT NULL,
+    status ENUM('PENDING', 'JUDGING', 'ACCEPTED', 'WRONG_ANSWER', 'TIME_LIMIT_EXCEEDED', 
+                'MEMORY_LIMIT_EXCEEDED', 'RUNTIME_ERROR', 'COMPILE_ERROR') DEFAULT 'PENDING',
+    execution_time INT COMMENT 'Execution time in milliseconds',
+    memory_used INT COMMENT 'Memory used in KB',
+    score DECIMAL(5,2) DEFAULT 0.00,
+    test_cases_passed INT DEFAULT 0,
+    total_test_cases INT DEFAULT 0,
+    error_message TEXT,
+    compile_output TEXT,
+    submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    judged_at TIMESTAMP NULL,
+    FOREIGN KEY (problem_id) REFERENCES oj_problems(problem_id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (language_id) REFERENCES programming_languages(language_id),
+    INDEX idx_user_id (user_id),
+    INDEX idx_problem_id (problem_id),
+    INDEX idx_status (status),
+    INDEX idx_submitted_at (submitted_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Submission test case results
+CREATE TABLE oj_submission_results (
+    result_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    submission_id BIGINT NOT NULL,
+    test_case_id BIGINT NOT NULL,
+    status ENUM('PASSED', 'FAILED', 'ERROR', 'TIMEOUT', 'MEMORY_EXCEEDED') NOT NULL,
+    execution_time INT COMMENT 'Execution time in milliseconds',
+    memory_used INT COMMENT 'Memory used in KB',
+    actual_output TEXT,
+    error_message TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (submission_id) REFERENCES oj_submissions(submission_id) ON DELETE CASCADE,
+    FOREIGN KEY (test_case_id) REFERENCES oj_test_cases(test_case_id) ON DELETE CASCADE,
+    INDEX idx_submission_id (submission_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- User problem statistics
+CREATE TABLE oj_user_stats (
+    user_id BIGINT PRIMARY KEY,
+    problems_solved INT DEFAULT 0,
+    easy_solved INT DEFAULT 0,
+    medium_solved INT DEFAULT 0,
+    hard_solved INT DEFAULT 0,
+    total_submissions INT DEFAULT 0,
+    acceptance_rate DECIMAL(5,2) DEFAULT 0.00,
+    ranking INT,
+    last_submission_at TIMESTAMP NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    INDEX idx_ranking (ranking),
+    INDEX idx_problems_solved (problems_solved)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- User solved problems
+CREATE TABLE oj_user_solved_problems (
+    user_id BIGINT NOT NULL,
+    problem_id BIGINT NOT NULL,
+    first_solved_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    best_execution_time INT COMMENT 'Best execution time in milliseconds',
+    best_memory_used INT COMMENT 'Best memory used in KB',
+    PRIMARY KEY (user_id, problem_id),
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (problem_id) REFERENCES oj_problems(problem_id) ON DELETE CASCADE,
+    INDEX idx_first_solved_at (first_solved_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Insert default programming languages
+INSERT INTO programming_languages (language_name, language_code, version, time_limit, memory_limit, is_active) VALUES
+('Java', 'java', '17', 3000, 512, TRUE),
+('Python 3', 'python3', '3.11', 5000, 256, TRUE),
+('C++', 'cpp', '17', 2000, 256, TRUE),
+('C', 'c', '11', 2000, 256, TRUE),
+('JavaScript', 'javascript', 'Node 18', 3000, 256, TRUE),
+('TypeScript', 'typescript', '5.0', 3000, 256, TRUE),
+('Go', 'go', '1.21', 2000, 256, TRUE),
+('Rust', 'rust', '1.70', 2000, 256, TRUE);
+
+-- Insert default problem tags
+INSERT INTO oj_problem_tags (tag_name, description) VALUES
+('Array', 'Problems involving arrays'),
+('String', 'Problems involving string manipulation'),
+('Math', 'Mathematical problems'),
+('Dynamic Programming', 'Problems requiring dynamic programming'),
+('Greedy', 'Problems using greedy algorithms'),
+('Sorting', 'Problems involving sorting'),
+('Searching', 'Problems involving searching algorithms'),
+('Tree', 'Problems involving tree data structures'),
+('Graph', 'Problems involving graph data structures'),
+('Hash Table', 'Problems using hash tables'),
+('Stack', 'Problems using stack data structure'),
+('Queue', 'Problems using queue data structure'),
+('Recursion', 'Problems using recursion'),
+('Backtracking', 'Problems using backtracking'),
+('Binary Search', 'Problems using binary search');

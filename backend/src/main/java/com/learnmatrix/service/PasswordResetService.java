@@ -68,8 +68,8 @@ public class PasswordResetService {
 
     public boolean validateToken(String token) {
         return tokenRepository.findByToken(token)
-                .map(resetToken -> !resetToken.isUsed() &&
-                        resetToken.getExpiryDate().isAfter(LocalDateTime.now()))
-                .orElse(false);
+                .map(resetToken -> Boolean.valueOf(!resetToken.isUsed() &&
+                        resetToken.getExpiryDate().isAfter(LocalDateTime.now())))
+                .orElse(Boolean.FALSE);
     }
 }

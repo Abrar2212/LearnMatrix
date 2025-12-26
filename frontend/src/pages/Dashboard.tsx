@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { authService } from '../services/authService';
+import Submissions from '../components/profile/submission/Submissions';
 import './Dashboard.css';
 
 export default function Dashboard() {
@@ -37,20 +38,37 @@ export default function Dashboard() {
 
         {/* Dashboard Content */}
         <div className="dashboard-grid">
+          <div className="dashboard-card" onClick={() => navigate('/online-judge')} style={{ cursor: 'pointer' }}>
+            <h3 className="card-title">💻 Online Judge</h3>
+            <p className="card-text">Practice coding problems</p>
+            <button className="card-button">Start Coding →</button>
+          </div>
+
+          <div className="dashboard-card" onClick={() => navigate('/profile')} style={{ cursor: 'pointer' }}>
+            <h3 className="card-title">👤 My Profile</h3>
+            <p className="card-text">View submissions and stats</p>
+            <button className="card-button">View Profile →</button>
+          </div>
+
           <div className="dashboard-card">
-            <h3 className="card-title">My Courses</h3>
+            <h3 className="card-title">📚 My Courses</h3>
             <p className="card-text">Coming soon...</p>
           </div>
 
           <div className="dashboard-card">
-            <h3 className="card-title">My Progress</h3>
+            <h3 className="card-title">📊 My Progress</h3>
             <p className="card-text">Coming soon...</p>
           </div>
 
           <div className="dashboard-card">
-            <h3 className="card-title">Achievements</h3>
+            <h3 className="card-title">🏆 Achievements</h3>
             <p className="card-text">Coming soon...</p>
           </div>
+        </div>
+
+        {/* My Submissions Section */}
+        <div className="dashboard-section">
+          <Submissions limit={10} showHeader={true} />
         </div>
       </div>
     </div>
