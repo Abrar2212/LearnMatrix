@@ -3,12 +3,12 @@
   min-height: 100vh;
   background: #ffffff;
   font-family: "Lora", serif;
-  padding: 20px;
 }
 
 .dashboard-content {
   max-width: 1200px;
   margin: 0 auto;
+  padding: 20px;
 }
 
 .dashboard-header {

@@ -8,6 +8,7 @@ import OAuth2RedirectHandler from './pages/OAuth2RedirectHandler';
 import ProblemsPage from './pages/online-judge/ProblemsPage';
 import ProblemDetailPage from './pages/online-judge/ProblemDetailPage';
 import Profile from './pages/profile/Profile';
+import SubmissionsPage from './pages/SubmissionsPage';
 import './index.css';
 
 function App() {
@@ -20,6 +21,7 @@ function App() {
         <Route path="/oauth2/redirect" element={<OAuth2RedirectHandler />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/submissions" element={<SubmissionsPage />} />
         <Route path="/online-judge" element={<ProblemsPage />} />
         <Route path="/online-judge/problems/:slug" element={<ProblemDetailPage />} />
       </Routes>

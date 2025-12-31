@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { onlineJudgeService, Problem } from '../../services/onlineJudgeService';
+import Navbar from '../../components/navbar/navbar';
 import ProblemsHeader from '../../components/online-judge/ProblemsHeader';
 import DifficultyFilterComponent from '../../components/online-judge/DifficultyFilter';
 import ProblemsTable from '../../components/online-judge/ProblemsTable';
@@ -41,28 +42,34 @@ const ProblemsPage: React.FC = () => {
   if (loading) {
     return (
       <div className="problems-page">
-        <div className="loading">Loading problems...</div>
+        <Navbar />
+        <div className="problems-page-content">
+          <div className="loading">Loading problems...</div>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="problems-page">
-      <ProblemsHeader
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
-        onBackClick={() => navigate('/dashboard')}
-      />
+      <Navbar />
+      <div className="problems-page-content">
+        <ProblemsHeader
+          searchTerm={searchTerm}
+          onSearchChange={setSearchTerm}
+          onBackClick={() => navigate('/dashboard')}
+        />
 
-      <DifficultyFilterComponent
-        activeFilter={filter}
-        onFilterChange={setFilter}
-      />
+        <DifficultyFilterComponent
+          activeFilter={filter}
+          onFilterChange={setFilter}
+        />
 
-      <ProblemsTable
-        problems={filteredProblems}
-        onRowClick={(slug) => navigate(`/online-judge/problems/${slug}`)}
-      />
+        <ProblemsTable
+          problems={filteredProblems}
+          onRowClick={(slug) => navigate(`/online-judge/problems/${slug}`)}
+        />
+      </div>
     </div>
   );
 };

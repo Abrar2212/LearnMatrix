@@ -13,3 +13,4 @@ database/
 .idea/
 .vscode/
 *.iml
+node_modules
