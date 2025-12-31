@@ -1,0 +1,195 @@
+.profile-card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  font-family: var(
+    --font-family,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue"
+  );
+  /* width: 100%; */
+  /* max-width: 500px;  */
+}
+.profile-cover {
+  height: 120px; /* reduced cover height to shorten card */
+  background-size: cover;
+  max-width: 420px; /* make card wider but constrained to column */
+  border-radius: 12px;
+}
+.profile-cover {
+  position: relative;
+  overflow: hidden;
+}
+.cover-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0);
+  transition: background 0.16s ease;
+  pointer-events: none;
+}
+.cover-overlay .overlay-btn {
+  display: inline-block;
+  opacity: 0;
+  pointer-events: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(0,0,0,0.6);
+  color: white;
+  border: none;
+}
+.profile-cover:hover .cover-overlay {
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.profile-cover:hover .cover-overlay .overlay-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+.profile-body {
+  padding: 16px 18px 20px;
+  text-align: center;
+}
+.profile-avatar {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  margin: -55px auto 10px;
+  background: #fff;
+  padding: 5px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.09);
+  position: relative;
+}
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.avatar-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0);
+  border-radius: 50%;
+  transition: background 0.12s ease;
+}
+.avatar-overlay .overlay-circle {
+  display: inline-block;
+  background: rgba(0,0,0,0.65);
+  color: white;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 999px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  pointer-events: none;
+}
+.profile-avatar:hover .avatar-overlay {
+  background: rgba(255,255,255,0.02);
+}
+.profile-avatar:hover .avatar-overlay .overlay-circle {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.profile-name {
+  margin: 8px 0 6px;
+  font-size: 20px;
+}
+.profile-title {
+  color: #6b7280;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.profile-bio {
+  color: #374151;
+  font-size: 14px;
+  margin: 8px 0 14px;
+}
+.profile-social a {
+  margin: 0 6px;
+  color: #2563eb;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.profile-sections {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.profile-section {
+  background: #fbfbfd;
+  border: 1px solid rgba(15, 23, 42, 0.04);
+  padding: 12px;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.section-title {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.section-action {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.section-row {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #374151;
+}
+
+.social-icons {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  align-items: center;
+  justify-content: center; /* center icons under Contact */
+}
+.social-icon {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  align-items: center;
+  justify-content: center;
+  background: transparent; /* make icons dark, no light background */
+  color: #000000; /* dark icon color */
+  text-decoration: none;
+  transition: color 0.12s ease, transform 0.08s ease;
+}
+.social-icon i {
+  display: block;
+  font-size: 18px;
+  line-height: 1;
+}
+.social-icon:hover {
+  color: #616672; /* subtle blue on hover */
+  transform: translateY(-1px);
+}
+.social-icon.disabled {
+  cursor: default;
+}

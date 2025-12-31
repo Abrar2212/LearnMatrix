@@ -76,6 +76,13 @@ export default function Navbar() {
         >
           Profile
         </a>
+        <a 
+          href="#"
+          onClick={(e) => { e.preventDefault(); navigate('/settings'); }}
+          className={`navbar-link ${isActive('/settings') ? 'active' : ''}`}
+        >
+          Settings
+        </a>
       </div>
 
       {/* Right Section: Search + Sign Out */}
@@ -149,6 +156,13 @@ export default function Navbar() {
             className={`mobile-link ${isActive('/profile') ? 'active' : ''}`}
           >
             Profile
+          </a>
+          <a 
+            href="#"
+            onClick={(e) => { e.preventDefault(); navigate('/settings'); setOpenNav(false); }}
+            className={`mobile-link ${isActive('/settings') ? 'active' : ''}`}
+          >
+            Settings
           </a>
           <button className="mobile-signout" onClick={handleSignOut}>
             Sign Out

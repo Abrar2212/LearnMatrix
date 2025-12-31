@@ -44,6 +44,12 @@ CREATE TABLE `badges` (
 ) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+-- Ensure `users` table has a `bio` text column used by the backend entity
+ALTER TABLE `users`
+  ADD COLUMN IF NOT EXISTS `bio` TEXT
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
 --
 -- Dumping data for table `badges`
 --
