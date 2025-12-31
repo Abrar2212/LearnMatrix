@@ -1,27 +1,17 @@
 import { useNavigate } from 'react-router-dom';
 import { authService } from '../services/authService';
 import Submissions from '../components/profile/submission/Submissions';
+import Navbar from '../components/navbar/navbar';
 import './Dashboard.css';
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const user = authService.getCurrentUser();
 
-  const handleSignOut = () => {
-    authService.logout();
-    navigate('/');
-  };
-
   return (
     <div className="dashboard-container">
+      <Navbar />
       <div className="dashboard-content">
-        {/* Header */}
-        <div className="dashboard-header">
-          <h1 className="dashboard-title">LearnMatrix Dashboard</h1>
-          <button className="sign-out-btn" onClick={handleSignOut}>
-            Sign Out
-          </button>
-        </div>
 
         {/* Welcome Section */}
         <div className="welcome-section">

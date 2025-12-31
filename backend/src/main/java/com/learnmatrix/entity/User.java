@@ -32,6 +32,44 @@ public class User {
     @Column(name = "full_name", nullable = false)
     private String fullName;
 
+    @Lob
+    @Column(name = "profile_picture_url", columnDefinition = "LONGTEXT")
+    private String profilePictureUrl;
+
+    @Column(name = "bio", columnDefinition = "TEXT")
+    private String bio;
+
+    @Column(name = "title")
+    private String title;
+
+    @Column(name = "location")
+    private String location;
+
+    @Column(name = "company")
+    private String company;
+
+    @Column(name = "website")
+    private String website;
+
+    @Column(name = "phone")
+    private String phone;
+
+    @Column(name = "github")
+    private String github;
+
+    @Column(name = "linkedin")
+    private String linkedin;
+
+    @Column(name = "twitter")
+    private String twitter;
+
+    @Lob
+    @Column(name = "cover_photo_url", columnDefinition = "LONGTEXT")
+    private String coverPhotoUrl;
+
+    @Column(name = "skills")
+    private String skills;
+
     @Column(name = "total_xp")
     private Integer totalXp = 0;
 
@@ -45,11 +83,7 @@ public class User {
     private LocalDateTime createdAt;
 
     @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(
-            name = "user_roles",
-            joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "role_id")
-    )
+    @JoinTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "role_id"))
     private Set<Role> roles = new HashSet<>();
 
     @PrePersist

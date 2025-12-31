@@ -1,4 +1,26 @@
-import { api } from './api';
+import axios from 'axios';
+
+const API_BASE = 'http://localhost:8080';
+
+// Create a separate axios instance for profile
+const profileApi = axios.create({
+  baseURL: API_BASE,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Add token interceptor
+profileApi.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('accessToken');
+    if (token && token !== 'undefined' && token !== 'null') {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
 export interface UserProfile {
   id: string;
@@ -9,11 +31,14 @@ export interface UserProfile {
   title?: string;
   bio?: string;
   avatar?: string;
+  coverPhoto?: string;
   location?: string;
   company?: string;
   website?: string;
+  phone?: string;
   github?: string;
   linkedin?: string;
+  twitter?: string;
   skills: string[];
   joinedDate: string;
   isPublic: boolean;
@@ -28,79 +53,181 @@ export interface UserProfile {
 export interface ProfilePost {
   id: string;
   userId: string;
+  username?: string;
+  profilePictureUrl?: string;
   title: string;
   content: string;
   tags: string[];
+  imageUrl?: string;
   createdAt: string;
   updatedAt: string;
   likes: number;
   comments: number;
+  liked?: boolean;
+}
+
+export interface PostComment {
+  id: number;
+  postId: number;
+  userId: number;
+  username: string;
+  profilePicture?: string;
+  content: string;
+  likes: number;
+  createdAt: string;
+  updatedAt: string;
+  parentCommentId?: number;
+  replies?: PostComment[];
 }
 
 class ProfileService {
   async getUserProfile(userId: string): Promise<UserProfile> {
-    try {
-      const response = await api.get(`/api/profile/${userId}`);
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching user profile:', error);
-      throw error;
-    }
+    const response = await profileApi.get(`/api/profile/${userId}`);
+    return this.mapResponse(response.data);
+  }
+
+  async getCurrentUser(): Promise<UserProfile> {
+    const response = await profileApi.get('/api/profile/me');
+    return this.mapResponse(response.data);
   }
 
   async updateUserProfile(userId: string, profileData: Partial<UserProfile>): Promise<UserProfile> {
-    try {
-      const response = await api.put(`/api/profile/${userId}`, profileData);
-      return response.data;
-    } catch (error) {
-      console.error('Error updating user profile:', error);
-      throw error;
-    }
+    const response = await profileApi.put(`/api/profile/${userId}`, {
+      firstName: profileData.firstName,
+      lastName: profileData.lastName,
+      title: profileData.title,
+      bio: profileData.bio,
+      location: profileData.location,
+      company: profileData.company,
+      website: profileData.website,
+      phone: profileData.phone,
+      github: profileData.github,
+      linkedin: profileData.linkedin,
+      twitter: profileData.twitter,
+      skills: profileData.skills,
+      isPublic: profileData.isPublic,
+    });
+    return this.mapResponse(response.data);
   }
 
   async uploadAvatar(userId: string, file: File): Promise<string> {
-    try {
-      const formData = new FormData();
-      formData.append('avatar', file);
-      const response = await api.post(`/api/profile/${userId}/avatar`, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
-      return response.data.avatarUrl;
-    } catch (error) {
-      console.error('Error uploading avatar:', error);
-      throw error;
-    }
+    const formData = new FormData();
+    formData.append('avatar', file);
+    const response = await profileApi.post(`/api/profile/${userId}/avatar`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data.avatarUrl;
+  }
+
+  async uploadCoverPhoto(userId: string, file: File): Promise<string> {
+    const formData = new FormData();
+    formData.append('cover', file);
+    const response = await profileApi.post(`/api/profile/${userId}/cover`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data.coverUrl;
   }
 
   async getUserPosts(userId: string): Promise<ProfilePost[]> {
     try {
-      const response = await api.get(`/api/profile/${userId}/posts`);
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching user posts:', error);
+      const response = await profileApi.get(`/api/profile/${userId}/posts`);
+      console.log('API Response:', response.data);
+      const posts = response.data || [];
+      posts.forEach((post: any, idx: number) => {
+        console.log(`Post ${idx + 1}:`, {
+          id: post.id,
+          title: post.title,
+          hasImageUrl: !!post.imageUrl,
+          imageUrlLength: post.imageUrl ? post.imageUrl.length : 0,
+          imageUrlPreview: post.imageUrl ? post.imageUrl.substring(0, 100) : 'null'
+        });
+      });
+      return posts;
+    } catch (err) {
+      console.error('Error fetching posts:', err);
       return [];
     }
   }
 
-  async createPost(userId: string, postData: Omit<ProfilePost, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'likes' | 'comments'>): Promise<ProfilePost> {
-    try {
-      const response = await api.post(`/api/profile/${userId}/posts`, postData);
-      return response.data;
-    } catch (error) {
-      console.error('Error creating post:', error);
-      throw error;
-    }
+  async createPost(userId: string, postData: { title: string; content: string; tags: string[]; imageUrl?: string }): Promise<ProfilePost> {
+    const response = await profileApi.post(`/api/profile/${userId}/posts`, postData);
+    return response.data;
+  }
+
+  async uploadPostImages(userId: string, files: File[]): Promise<string[]> {
+    const formData = new FormData();
+    files.forEach(file => {
+      formData.append('images', file);
+    });
+    const response = await profileApi.post(`/api/profile/${userId}/posts/upload-images`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data.imageUrls;
   }
 
   async deletePost(userId: string, postId: string): Promise<void> {
-    try {
-      await api.delete(`/api/profile/${userId}/posts/${postId}`);
-    } catch (error) {
-      console.error('Error deleting post:', error);
-      throw error;
-    }
+    await profileApi.delete(`/api/profile/${userId}/posts/${postId}`);
+  }
+
+  async likePost(userId: string, postId: string): Promise<{ likes: number; liked: boolean }> {
+    const response = await profileApi.post(`/api/profile/${userId}/posts/${postId}/like`);
+    return response.data;
+  }
+
+  async getComments(userId: string, postId: string): Promise<PostComment[]> {
+    const response = await profileApi.get(`/api/profile/${userId}/posts/${postId}/comments`);
+    return response.data || [];
+  }
+
+  async createComment(userId: string, postId: string, content: string): Promise<PostComment> {
+    const response = await profileApi.post(`/api/profile/${userId}/posts/${postId}/comments`, { content });
+    return response.data;
+  }
+
+  async createReply(userId: string, postId: string, commentId: number, content: string): Promise<PostComment> {
+    const response = await profileApi.post(`/api/profile/${userId}/posts/${postId}/comments/${commentId}/reply`, { content });
+    return response.data;
+  }
+
+  async likeComment(userId: string, postId: string, commentId: number): Promise<{ likes: number; liked?: boolean }> {
+    const response = await profileApi.post(`/api/profile/${userId}/posts/${postId}/comments/${commentId}/like`);
+    return response.data;
+  }
+
+  async deleteComment(userId: string, postId: string, commentId: number): Promise<{ comments: number }> {
+    const response = await profileApi.delete(`/api/profile/${userId}/posts/${postId}/comments/${commentId}`);
+    return response.data;
+  }
+
+  private mapResponse(data: any): UserProfile {
+    const username = data.username || 'user';
+    return {
+      id: String(data.id),
+      username: username,
+      email: data.email || '',
+      firstName: data.firstName || '',
+      lastName: data.lastName || '',
+      title: data.title || '',
+      bio: data.bio || '',
+      avatar: data.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`,
+      coverPhoto: data.coverPhoto || 'https://images.unsplash.com/photo-1557683316-973673baf926?w=1200',
+      location: data.location || '',
+      company: data.company || '',
+      website: data.website || '',
+      phone: data.phone || '',
+      github: data.github || '',
+      linkedin: data.linkedin || '',
+      twitter: data.twitter || '',
+      skills: data.skills || [],
+      joinedDate: data.joinedDate || new Date().toISOString(),
+      isPublic: data.isPublic !== false,
+      stats: data.stats || {
+        problemsSolved: 0,
+        totalSubmissions: 0,
+        acceptanceRate: 0,
+        contestRating: 0
+      }
+    };
   }
 }
 
