@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { profileService, UserProfile, ProfilePost, PostComment } from '../../services/profileService';
 import Navbar from '../../components/navbar/navbar';
-import SuccessButton from '../../components/button/SuccessButton';
+// SuccessButton removed from this file (edit button removed)
 import PostModal from '../../components/post/PostModal';
 
 
@@ -18,7 +18,6 @@ type TabType = 'about' | 'posts';
 
 const Profile: React.FC = () => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabType>('posts');
@@ -31,7 +30,6 @@ const Profile: React.FC = () => {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
-  // Post/comment states moved into PostsList component
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
@@ -41,33 +39,26 @@ const Profile: React.FC = () => {
   const statsRef = useRef<HTMLDivElement>(null);
   const skillsRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    fetchProfile();
-  }, []);
-
   const fetchProfile = async () => {
     try {
       setLoading(true);
       setError(null);
       const data = await profileService.getCurrentUser();
-      // Ensure stats is always present
       const safeProfile = {
         ...data,
         stats: data.stats || {
           problemsSolved: 0,
           totalSubmissions: 0,
           acceptanceRate: 0,
-          contestRating: 0
-        }
+          contestRating: 0,
+        },
       };
       setProfile(safeProfile);
       setEditedProfile(safeProfile);
     } catch (err) {
       console.error('Error fetching profile:', err);
-      // Use fallback data from localStorage when backend is unavailable
       const userStr = localStorage.getItem('user');
       const user = userStr ? JSON.parse(userStr) : null;
-      
       if (user) {
         const fallbackProfile: UserProfile = {
           id: String(user.userId),
@@ -93,8 +84,8 @@ const Profile: React.FC = () => {
             problemsSolved: 0,
             totalSubmissions: 0,
             acceptanceRate: 0,
-            contestRating: 0
-          }
+            contestRating: 0,
+          },
         };
         setProfile(fallbackProfile);
         setEditedProfile(fallbackProfile);
@@ -106,7 +97,9 @@ const Profile: React.FC = () => {
     }
   };
 
-  
+  useEffect(() => {
+    fetchProfile();
+  }, []);
 
   // header/scroll animations
   useEffect(() => {
@@ -283,9 +276,7 @@ const Profile: React.FC = () => {
               )}
             </div>
 
-            <SuccessButton onClick={handleOpenEditModal}>
-              <EditIcon />
-            </SuccessButton>
+            {/* Edit button removed */}
           </div>
         </div>
 
@@ -359,189 +350,7 @@ const Profile: React.FC = () => {
         </div>
       </main>
 
-      {/* Edit Profile Modal */}
-      {isEditing && (
-        <div className="modal-backdrop" onClick={() => setIsEditing(false)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h2>Edit Profile</h2>
-              <button className="close-btn" onClick={() => setIsEditing(false)}>
-                <CloseIcon />
-              </button>
-            </div>
-
-            <div className="modal-content">
-              {/* Cover Photo Upload */}
-              <div className="upload-section cover-upload">
-                <label>Cover Photo</label>
-                <div 
-                  className="cover-preview"
-                  style={{ backgroundImage: coverPreview ? `url(${coverPreview})` : (profile.coverPhoto ? `url(${profile.coverPhoto})` : 'none') }}
-                  onClick={() => coverInputRef.current?.click()}
-                >
-                  {!coverPreview && !profile.coverPhoto && <div className="cover-placeholder-modal"></div>}
-                  <div className="upload-overlay">
-                    <CameraIcon />
-                    <span>Change Cover</span>
-                  </div>
-                </div>
-                <input
-                  ref={coverInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleCoverSelect}
-                  hidden
-                />
-              </div>
-
-              {/* Avatar Upload */}
-              <div className="upload-section avatar-upload">
-                <label>Profile Photo</label>
-                <div className="avatar-preview" onClick={() => avatarInputRef.current?.click()}>
-                  {avatarPreview || profile.avatar ? (
-                    <img src={avatarPreview || profile.avatar} alt="Avatar" />
-                  ) : (
-                    <span>{fullName.charAt(0).toUpperCase()}</span>
-                  )}
-                  <div className="upload-overlay round">
-                    <CameraIcon />
-                  </div>
-                </div>
-                <input
-                  ref={avatarInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleAvatarSelect}
-                  hidden
-                />
-              </div>
-
-              {/* Form Fields */}
-              <div className="form-grid">
-                <div className="form-field">
-                  <label>First Name</label>
-                  <input
-                    type="text"
-                    value={editedProfile.firstName || ''}
-                    onChange={(e) => setEditedProfile({ ...editedProfile, firstName: e.target.value })}
-                  />
-                </div>
-                <div className="form-field">
-                  <label>Last Name</label>
-                  <input
-                    type="text"
-                    value={editedProfile.lastName || ''}
-                    onChange={(e) => setEditedProfile({ ...editedProfile, lastName: e.target.value })}
-                  />
-                </div>
-              </div>
-
-              <div className="form-field">
-                <label>Title</label>
-                <input
-                  type="text"
-                  value={editedProfile.title || ''}
-                  onChange={(e) => setEditedProfile({ ...editedProfile, title: e.target.value })}
-                  placeholder="e.g. Software Developer"
-                />
-              </div>
-
-              <div className="form-field">
-                <label>Bio</label>
-                <textarea
-                  value={editedProfile.bio || ''}
-                  onChange={(e) => setEditedProfile({ ...editedProfile, bio: e.target.value })}
-                  placeholder="Tell us about yourself..."
-                  rows={3}
-                />
-              </div>
-
-              <div className="form-grid">
-                <div className="form-field">
-                  <label>Location</label>
-                  <input
-                    type="text"
-                    value={editedProfile.location || ''}
-                    onChange={(e) => setEditedProfile({ ...editedProfile, location: e.target.value })}
-                  />
-                </div>
-                <div className="form-field">
-                  <label>Company</label>
-                  <input
-                    type="text"
-                    value={editedProfile.company || ''}
-                    onChange={(e) => setEditedProfile({ ...editedProfile, company: e.target.value })}
-                  />
-                </div>
-              </div>
-
-              <div className="form-grid">
-                <div className="form-field">
-                  <label>Phone</label>
-                  <input
-                    type="tel"
-                    value={editedProfile.phone || ''}
-                    onChange={(e) => setEditedProfile({ ...editedProfile, phone: e.target.value })}
-                  />
-                </div>
-                <div className="form-field">
-                  <label>Website</label>
-                  <input
-                    type="url"
-                    value={editedProfile.website || ''}
-                    onChange={(e) => setEditedProfile({ ...editedProfile, website: e.target.value })}
-                  />
-                </div>
-              </div>
-
-              <div className="form-grid three-col">
-                <div className="form-field">
-                  <label>GitHub URL</label>
-                  <input
-                    type="text"
-                    value={editedProfile.github || ''}
-                    onChange={(e) => setEditedProfile({ ...editedProfile, github: e.target.value })}
-                  />
-                </div>
-                <div className="form-field">
-                  <label>LinkedIn URL</label>
-                  <input
-                    type="text"
-                    value={editedProfile.linkedin || ''}
-                    onChange={(e) => setEditedProfile({ ...editedProfile, linkedin: e.target.value })}
-                  />
-                </div>
-                <div className="form-field">
-                  <label>Twitter URL</label>
-                  <input
-                    type="text"
-                    value={editedProfile.twitter || ''}
-                    onChange={(e) => setEditedProfile({ ...editedProfile, twitter: e.target.value })}
-                  />
-                </div>
-              </div>
-
-              <div className="form-field">
-                <label>Skills (comma separated)</label>
-                <input
-                  type="text"
-                  value={editedProfile.skills?.join(', ') || ''}
-                  onChange={(e) => setEditedProfile({ 
-                    ...editedProfile, 
-                    skills: e.target.value.split(',').map(s => s.trim()).filter(s => s) 
-                  })}
-                  placeholder="JavaScript, React, Python..."
-                />
-              </div>
-            </div>
-
-            <div className="modal-footer">
-              <button className="btn-cancel" onClick={() => setIsEditing(false)}>Cancel</button>
-              <SuccessButton onClick={handleSaveProfile}>Save Changes</SuccessButton>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Edit modal removed */}
       {/* New Post Modal */}
       {isCreatingPost && (
         <PostModal isOpen={isCreatingPost} onClose={() => setIsCreatingPost(false)} onSubmit={handleCreatePost} />

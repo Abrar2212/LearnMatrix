@@ -758,7 +758,7 @@
   align-items: center;
   justify-content: center;
   z-index: var(--z-modal);
-  padding: var(--space-lg);
+  padding: 12px; /* reduced padding to remove large right/bottom gaps */
   backdrop-filter: blur(4px);
   animation: fadeIn 0.2s ease;
 }
@@ -767,20 +767,23 @@
   background: var(--bg-primary);
   border-radius: var(--radius-xl);
   width: 100%;
-  max-width: 600px;
-  max-height: 90vh;
+  max-width: 800px;
+  max-height: calc(100vh - 48px);
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-xl);
   animation: slideUp 0.3s ease;
+  position: relative; /* allow absolute-positioned close button */
+  box-sizing: border-box;
 }
 
 .modal-header {
   display: flex;
-  justify-content: space-between;
+  justify-content: center; /* center title since close is absolute */
   align-items: center;
   padding: var(--space-lg);
   border-bottom: 1px solid var(--border-light);
+  position: relative;
 }
 
 .modal-header h2 {
@@ -790,13 +793,17 @@
 }
 
 .close-btn {
-  padding: var(--space-xs);
+  padding: 8px;
   background: transparent;
   border: none;
   color: var(--text-muted);
   cursor: pointer;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   transition: all var(--transition-fast);
+  position: absolute; /* pin to corner */
+  top: 10px;
+  right: 10px;
+  z-index: 30;
 }
 
 .close-btn:hover {
@@ -808,6 +815,7 @@
   padding: var(--space-lg);
   overflow-y: auto;
   flex: 1;
+  padding-bottom: 96px; /* reserve space for sticky footer */
 }
 
 /* Upload Sections */
@@ -824,7 +832,7 @@
 }
 
 .cover-preview {
-  height: 120px;
+  height: 180px;
   background: var(--bg-tertiary);
   background-size: cover;
   background-position: center;
@@ -843,20 +851,22 @@
 .upload-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.45);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 6px;
   color: var(--text-white);
   opacity: 0;
-  transition: opacity var(--transition-normal);
+  transition: opacity var(--transition-normal), transform 0.18s ease;
+  transform: translateY(6px);
 }
 
 .cover-preview:hover .upload-overlay,
 .avatar-preview:hover .upload-overlay {
   opacity: 1;
+  transform: translateY(0);
 }
 
 .upload-overlay span {
@@ -870,8 +880,9 @@
 }
 
 .avatar-preview {
-  width: 100px;
-  height: 100px;
+  width: 120px;
+  height: 120px;
+  min-width: 120px;
   border-radius: var(--radius-full);
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   display: flex;
@@ -881,7 +892,7 @@
   position: relative;
   overflow: hidden;
   color: var(--text-white);
-  font-size: 40px;
+  font-size: 44px;
   font-weight: var(--font-bold);
 }
 
@@ -951,6 +962,15 @@
   gap: var(--space-sm);
   padding: var(--space-md) var(--space-lg);
   border-top: 1px solid var(--border-light);
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.02),
+    transparent
+  );
+  position: sticky; /* keep footer visible at bottom of modal */
+  bottom: 0;
+  left: 0;
+  right: 0;
 }
 
 /* Buttons */
