@@ -122,6 +122,11 @@
   background-size: cover;
   background-position: center;
   position: relative;
+  width: 100%;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  -webkit-background-clip: padding-box;
+  background-clip: padding-box;
 }
 
 .cover-gradient {
