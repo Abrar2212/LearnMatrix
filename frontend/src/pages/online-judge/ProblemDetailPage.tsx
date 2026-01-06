@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { onlineJudgeService, ProblemDetail } from '../../services/onlineJudgeService';
+import Navbar from '../../components/navbar/navbar';
 import ActionButton from '../../components/button/ActionButton';
 import ProblemDescription from '../../components/online-judge/ProblemDescription';
 import CodeEditorPanel from '../../components/online-judge/CodeEditorPanel';
@@ -213,6 +214,7 @@ const ProblemDetailPage: React.FC = () => {
 
   return (
     <div className="problem-detail-page">
+      <Navbar />
       <div className="problem-header">
         <ActionButton
           color="primary"

@@ -1,0 +1,657 @@
+package com.learnmatrix.controller;
+
+import com.learnmatrix.dto.ApiResponse;
+import com.learnmatrix.dto.ProfileDTO;
+import com.learnmatrix.service.ProfileService;
+import com.learnmatrix.repository.*;
+import com.learnmatrix.entity.*;
+import com.learnmatrix.security.JwtTokenProvider;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/api/profile")
+@RequiredArgsConstructor
+public class ProfileController {
+
+    private final ProfileService profileService;
+    private final UserRepository userRepository;
+    private final UserPostRepository userPostRepository;
+    private final PostLikeRepository postLikeRepository;
+    private final PostCommentRepository postCommentRepository;
+    private final PostCommentLikeRepository postCommentLikeRepository;
+    private final JwtTokenProvider jwtTokenProvider;
+
+    // Get current user profile
+    @GetMapping("/me")
+    public ResponseEntity<ProfileDTO> getCurrentUserProfile(
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+
+        // Extract user ID from token
+        Long userId = extractUserIdFromAuth(authHeader);
+
+        if (userId == null) {
+            return ResponseEntity.status(401).build();
+        }
+
+        try {
+            ProfileDTO profile = profileService.getProfileById(userId);
+            return ResponseEntity.ok(profile);
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    // Get profile by user ID
+    @GetMapping("/{userId}")
+    public ResponseEntity<ProfileDTO> getProfile(@PathVariable Long userId) {
+        try {
+            ProfileDTO profile = profileService.getProfileById(userId);
+            return ResponseEntity.ok(profile);
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    // Update profile
+    @PutMapping("/{userId}")
+    public ResponseEntity<ProfileDTO> updateProfile(
+            @PathVariable Long userId,
+            @RequestBody ProfileDTO.ProfileUpdateRequest request) {
+        try {
+            ProfileDTO profile = profileService.updateProfile(userId, request);
+            return ResponseEntity.ok(profile);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    // Upload avatar
+    @PostMapping("/{userId}/avatar")
+    public ResponseEntity<Map<String, String>> uploadAvatar(
+            @PathVariable Long userId,
+            @RequestParam("avatar") MultipartFile file) {
+        try {
+            // Convert file to Base64 data URL
+            String base64 = java.util.Base64.getEncoder().encodeToString(file.getBytes());
+            String contentType = file.getContentType() != null ? file.getContentType() : "image/png";
+            String avatarUrl = "data:" + contentType + ";base64," + base64;
+
+            profileService.updateAvatar(userId, avatarUrl);
+
+            Map<String, String> response = new HashMap<>();
+            response.put("avatarUrl", avatarUrl);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    // Upload cover photo
+    @PostMapping("/{userId}/cover")
+    public ResponseEntity<Map<String, String>> uploadCover(
+            @PathVariable Long userId,
+            @RequestParam("cover") MultipartFile file) {
+        try {
+            // Convert file to Base64 data URL
+            String base64 = java.util.Base64.getEncoder().encodeToString(file.getBytes());
+            String contentType = file.getContentType() != null ? file.getContentType() : "image/png";
+            String coverUrl = "data:" + contentType + ";base64," + base64;
+
+            profileService.updateCoverPhoto(userId, coverUrl);
+
+            Map<String, String> response = new HashMap<>();
+            response.put("coverUrl", coverUrl);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    // Get user posts
+    @GetMapping("/{userId}/posts")
+    public ResponseEntity<List<Map<String, Object>>> getUserPosts(
+            @PathVariable Long userId,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+
+        Long authenticatedUserId = null;
+        if (authHeader != null) {
+            authenticatedUserId = extractUserIdFromAuth(authHeader);
+        }
+
+        List<UserPost> posts = userPostRepository.findByUserIdOrderByCreatedAtDesc(userId);
+        final Long currentUserId = authenticatedUserId;
+
+        List<Map<String, Object>> result = posts.stream().map(post -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", String.valueOf(post.getPostId()));
+            map.put("userId", String.valueOf(post.getUserId()));
+            map.put("title", post.getTitle());
+            map.put("content", post.getContent());
+            map.put("tags", post.getTags() != null ? Arrays.asList(post.getTags().split(",")) : new ArrayList<>());
+            map.put("imageUrl", post.getImageUrl());
+            map.put("createdAt", post.getCreatedAt() != null ? post.getCreatedAt().toString() : null);
+            map.put("updatedAt", post.getUpdatedAt() != null ? post.getUpdatedAt().toString() : null);
+            map.put("likes", post.getLikes());
+            // Use total comments (including replies) from post_comment table so UI shows
+            // full count
+            long totalComments = postCommentRepository.countByPostId(post.getPostId());
+            map.put("comments", totalComments);
+
+            // Get user info for the post
+            Optional<User> postUser = userRepository.findById(post.getUserId());
+            if (postUser.isPresent()) {
+                User user = postUser.get();
+                // Use username, fallback to fullName, then to "User {id}"
+                String displayName = user.getUsername();
+                if (displayName == null || displayName.trim().isEmpty()) {
+                    displayName = user.getFullName();
+                }
+                if (displayName == null || displayName.trim().isEmpty()) {
+                    displayName = "User " + post.getUserId();
+                }
+                map.put("username", displayName);
+                map.put("profilePictureUrl", user.getProfilePictureUrl());
+            } else {
+                map.put("username", "User " + post.getUserId());
+                map.put("profilePictureUrl", null);
+            }
+
+            // Check if current user liked this post
+            if (currentUserId != null) {
+                map.put("liked", postLikeRepository.existsByPostIdAndUserId(post.getPostId(), currentUserId));
+            } else {
+                map.put("liked", false);
+            }
+
+            return map;
+        }).collect(Collectors.toList());
+        return ResponseEntity.ok(result);
+    }
+
+    // Create post
+    @PostMapping("/{userId}/posts")
+    public ResponseEntity<Map<String, Object>> createPost(
+            @PathVariable Long userId,
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestBody Map<String, Object> postData) {
+        try {
+            // Extract actual user ID from JWT token for security
+            Long loggedInUserId = extractUserIdFromAuth(authHeader);
+            if (loggedInUserId == null) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            }
+
+            // Use logged-in user's ID, not the path parameter
+            UserPost post = new UserPost();
+            post.setUserId(loggedInUserId);
+            post.setTitle((String) postData.get("title"));
+            post.setContent((String) postData.get("content"));
+
+            // Handle tags - can be a list or comma-separated string
+            Object tagsObj = postData.get("tags");
+            if (tagsObj instanceof List) {
+                post.setTags(String.join(",", (List<String>) tagsObj));
+            } else if (tagsObj instanceof String) {
+                post.setTags((String) tagsObj);
+            }
+
+            // Handle image URL if provided
+            if (postData.containsKey("imageUrl")) {
+                post.setImageUrl((String) postData.get("imageUrl"));
+            }
+
+            UserPost saved = userPostRepository.save(post);
+
+            // Fetch username from User table
+            Optional<User> userOpt = userRepository.findById(saved.getUserId());
+            String displayName = "User " + saved.getUserId();
+            String profilePictureUrl = null;
+
+            if (userOpt.isPresent()) {
+                User user = userOpt.get();
+                displayName = user.getUsername();
+                if (displayName == null || displayName.trim().isEmpty()) {
+                    displayName = user.getFullName();
+                }
+                if (displayName == null || displayName.trim().isEmpty()) {
+                    displayName = "User " + saved.getUserId();
+                }
+                profilePictureUrl = user.getProfilePictureUrl();
+            }
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("id", String.valueOf(saved.getPostId()));
+            response.put("userId", String.valueOf(saved.getUserId()));
+            response.put("username", displayName);
+            response.put("profilePictureUrl", profilePictureUrl);
+            response.put("title", saved.getTitle());
+            response.put("content", saved.getContent());
+            response.put("tags",
+                    saved.getTags() != null ? Arrays.asList(saved.getTags().split(",")) : new ArrayList<>());
+            response.put("imageUrl", saved.getImageUrl());
+            response.put("createdAt", saved.getCreatedAt().toString());
+            response.put("updatedAt", saved.getUpdatedAt().toString());
+            response.put("likes", saved.getLikes());
+            response.put("comments", saved.getComments());
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    // Upload images for post
+    @PostMapping("/{userId}/posts/upload-images")
+    public ResponseEntity<Map<String, Object>> uploadPostImages(
+            @PathVariable Long userId,
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestParam("images") MultipartFile[] files) {
+        try {
+            // Extract actual user ID from JWT token for security
+            Long loggedInUserId = extractUserIdFromAuth(authHeader);
+            if (loggedInUserId == null) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            }
+
+            List<String> imageUrls = new ArrayList<>();
+            for (MultipartFile file : files) {
+                if (file.isEmpty())
+                    continue;
+
+                // Convert to base64 data URL
+                String base64 = java.util.Base64.getEncoder().encodeToString(file.getBytes());
+                String contentType = file.getContentType() != null ? file.getContentType() : "image/png";
+                String imageUrl = "data:" + contentType + ";base64," + base64;
+                imageUrls.add(imageUrl);
+            }
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("imageUrls", imageUrls);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    // Delete post
+    @DeleteMapping("/{userId}/posts/{postId}")
+    public ResponseEntity<Void> deletePost(
+            @PathVariable Long userId,
+            @PathVariable Long postId) {
+        try {
+            userPostRepository.deleteById(postId);
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    // Like post
+    @PostMapping("/{userId}/posts/{postId}/like")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> likePost(
+            @PathVariable Long userId,
+            @PathVariable Long postId,
+            @RequestHeader("Authorization") String authHeader) {
+        try {
+            Long authenticatedUserId = extractUserIdFromAuth(authHeader);
+            if (authenticatedUserId == null) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            }
+
+            UserPost post = userPostRepository.findById(postId)
+                    .orElseThrow(() -> new RuntimeException("Post not found"));
+
+            // Only allow liking once per user: if already liked, no-op (do not unlike)
+            if (!postLikeRepository.existsByPostIdAndUserId(postId, authenticatedUserId)) {
+                PostLike like = new PostLike();
+                like.setPostId(postId);
+                like.setUserId(authenticatedUserId);
+                like.setCreatedAt(LocalDateTime.now());
+                postLikeRepository.save(like);
+                post.setLikes(post.getLikes() + 1);
+            }
+
+            UserPost updated = userPostRepository.save(post);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("likes", updated.getLikes());
+            response.put("liked", postLikeRepository.existsByPostIdAndUserId(postId, authenticatedUserId));
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    // Create comment
+    @PostMapping("/{userId}/posts/{postId}/comments")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> createComment(
+            @PathVariable Long userId,
+            @PathVariable Long postId,
+            @RequestBody Map<String, Object> commentData,
+            @RequestHeader("Authorization") String authHeader) {
+        try {
+            Long authenticatedUserId = extractUserIdFromAuth(authHeader);
+            if (authenticatedUserId == null) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            }
+
+            UserPost post = userPostRepository.findById(postId)
+                    .orElseThrow(() -> new RuntimeException("Post not found"));
+
+            PostComment comment = new PostComment();
+            comment.setPostId(postId);
+            comment.setUserId(authenticatedUserId);
+            comment.setContent((String) commentData.get("content"));
+            comment.setCreatedAt(LocalDateTime.now());
+            comment.setUpdatedAt(LocalDateTime.now());
+
+            PostComment saved = postCommentRepository.save(comment);
+
+            // Increment post comment count
+            post.setComments(post.getComments() + 1);
+            userPostRepository.save(post);
+
+            // Get user info for response
+            Optional<User> userOpt = userRepository.findById(authenticatedUserId);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("id", saved.getCommentId());
+            response.put("postId", saved.getPostId());
+            response.put("userId", saved.getUserId());
+            response.put("content", saved.getContent());
+            response.put("likes", saved.getLikes());
+            response.put("createdAt", saved.getCreatedAt().toString());
+            response.put("updatedAt", saved.getUpdatedAt().toString());
+
+            if (userOpt.isPresent()) {
+                User user = userOpt.get();
+                response.put("username", user.getUsername());
+                response.put("profilePicture", user.getProfilePictureUrl());
+            }
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    // Get comments for a post
+    @GetMapping("/{userId}/posts/{postId}/comments")
+    public ResponseEntity<List<Map<String, Object>>> getComments(
+            @PathVariable Long userId,
+            @PathVariable Long postId) {
+        try {
+            List<PostComment> comments = postCommentRepository.findByPostIdOrderByCreatedAtDesc(postId);
+
+            List<Map<String, Object>> result = comments.stream()
+                    .filter(comment -> comment.getParentCommentId() == null) // Only top-level comments
+                    .map(comment -> buildCommentResponse(comment))
+                    .collect(Collectors.toList());
+
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    // Create reply to a comment
+    @PostMapping("/{userId}/posts/{postId}/comments/{commentId}/reply")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> createReply(
+            @PathVariable Long userId,
+            @PathVariable Long postId,
+            @PathVariable Long commentId,
+            @RequestBody Map<String, Object> replyData,
+            @RequestHeader("Authorization") String authHeader) {
+        try {
+            Long authenticatedUserId = extractUserIdFromAuth(authHeader);
+            if (authenticatedUserId == null) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            }
+
+            PostComment parentComment = postCommentRepository.findById(commentId)
+                    .orElseThrow(() -> new RuntimeException("Parent comment not found"));
+
+            PostComment reply = new PostComment();
+            reply.setPostId(postId);
+            reply.setUserId(authenticatedUserId);
+            reply.setContent((String) replyData.get("content"));
+            reply.setParentCommentId(commentId);
+            reply.setCreatedAt(LocalDateTime.now());
+            reply.setUpdatedAt(LocalDateTime.now());
+
+            PostComment saved = postCommentRepository.save(reply);
+
+            // Increment post comment count
+            UserPost post = userPostRepository.findById(postId)
+                    .orElseThrow(() -> new RuntimeException("Post not found"));
+            post.setComments(post.getComments() + 1);
+            userPostRepository.save(post);
+
+            // Get user info for response
+            Optional<User> userOpt = userRepository.findById(authenticatedUserId);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("id", saved.getCommentId());
+            response.put("postId", saved.getPostId());
+            response.put("userId", saved.getUserId());
+            response.put("content", saved.getContent());
+            response.put("parentCommentId", saved.getParentCommentId());
+            response.put("likes", saved.getLikes());
+            response.put("createdAt", saved.getCreatedAt().toString());
+            response.put("updatedAt", saved.getUpdatedAt().toString());
+
+            if (userOpt.isPresent()) {
+                User user = userOpt.get();
+                response.put("username", user.getUsername());
+                response.put("profilePicture", user.getProfilePictureUrl());
+            }
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    // Like a comment
+    @PostMapping("/{userId}/posts/{postId}/comments/{commentId}/like")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> likeComment(
+            @PathVariable Long userId,
+            @PathVariable Long postId,
+            @PathVariable Long commentId,
+            @RequestHeader("Authorization") String authHeader) {
+        try {
+            Long authenticatedUserId = extractUserIdFromAuth(authHeader);
+            if (authenticatedUserId == null) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            }
+
+            PostComment comment = postCommentRepository.findById(commentId)
+                    .orElseThrow(() -> new RuntimeException("Comment not found"));
+
+            // Use comment_likes.status to toggle like state per user (1 = active/liked, 0 =
+            // inactive)
+            Optional<com.learnmatrix.entity.PostCommentLike> existingLikeOpt = postCommentLikeRepository
+                    .findByCommentIdAndUserId(commentId, authenticatedUserId);
+
+            if (existingLikeOpt.isPresent()) {
+                com.learnmatrix.entity.PostCommentLike like = existingLikeOpt.get();
+                Integer status = like.getStatus() != null ? like.getStatus() : 1;
+                if (status == 1) {
+                    // currently liked -> unlike
+                    like.setStatus(0);
+                    comment.setLikes(Math.max(0, comment.getLikes() - 1));
+                } else {
+                    // currently unliked -> like
+                    like.setStatus(1);
+                    comment.setLikes(comment.getLikes() + 1);
+                }
+                postCommentLikeRepository.save(like);
+            } else {
+                // no record yet -> create as liked
+                com.learnmatrix.entity.PostCommentLike like = new com.learnmatrix.entity.PostCommentLike();
+                like.setCommentId(commentId);
+                like.setUserId(authenticatedUserId);
+                like.setStatus(1);
+                like.setCreatedAt(java.time.LocalDateTime.now());
+                postCommentLikeRepository.save(like);
+                comment.setLikes(comment.getLikes() + 1);
+            }
+
+            PostComment updated = postCommentRepository.save(comment);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("likes", updated.getLikes());
+            // determine final liked state
+            boolean liked = postCommentLikeRepository.findByCommentIdAndUserId(commentId, authenticatedUserId)
+                    .map(l -> l.getStatus() != null && l.getStatus() == 1)
+                    .orElse(false);
+            response.put("liked", liked);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    // Delete comment
+    @DeleteMapping("/{userId}/posts/{postId}/comments/{commentId}")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> deleteComment(
+            @PathVariable Long userId,
+            @PathVariable Long postId,
+            @PathVariable Long commentId,
+            @RequestHeader("Authorization") String authHeader) {
+        try {
+            Long authenticatedUserId = extractUserIdFromAuth(authHeader);
+            if (authenticatedUserId == null) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            }
+
+            PostComment comment = postCommentRepository.findById(commentId)
+                    .orElseThrow(() -> new RuntimeException("Comment not found"));
+
+            // Only allow user to delete their own comments
+            if (!comment.getUserId().equals(authenticatedUserId)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+            }
+
+            // Delete all replies first
+            List<PostComment> replies = postCommentRepository.findByParentCommentIdOrderByCreatedAtAsc(commentId);
+            postCommentRepository.deleteAll(replies);
+
+            // Delete the comment
+            postCommentRepository.delete(comment);
+
+            // Decrement post comment count
+            UserPost post = userPostRepository.findById(postId).orElse(null);
+            if (post != null) {
+                post.setComments(Math.max(0, post.getComments() - (1 + replies.size())));
+                userPostRepository.save(post);
+            }
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("comments", post != null ? post.getComments() : 0);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    // Helper method to build comment response with replies
+    private Map<String, Object> buildCommentResponse(PostComment comment) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("id", comment.getCommentId());
+        map.put("postId", comment.getPostId());
+        map.put("userId", comment.getUserId());
+        map.put("content", comment.getContent());
+        map.put("likes", comment.getLikes());
+        map.put("createdAt", comment.getCreatedAt().toString());
+        map.put("updatedAt", comment.getUpdatedAt().toString());
+
+        // Get user info
+        Optional<User> userOpt = userRepository.findById(comment.getUserId());
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+            map.put("username", user.getUsername());
+            map.put("profilePicture", user.getProfilePictureUrl());
+        }
+
+        // Get replies
+        List<PostComment> replies = postCommentRepository
+                .findByParentCommentIdOrderByCreatedAtAsc(comment.getCommentId());
+        List<Map<String, Object>> replyMaps = replies.stream().map(reply -> {
+            Map<String, Object> replyMap = new HashMap<>();
+            replyMap.put("id", reply.getCommentId());
+            replyMap.put("postId", reply.getPostId());
+            replyMap.put("userId", reply.getUserId());
+            replyMap.put("content", reply.getContent());
+            replyMap.put("parentCommentId", reply.getParentCommentId());
+            replyMap.put("likes", reply.getLikes());
+            replyMap.put("createdAt", reply.getCreatedAt().toString());
+            replyMap.put("updatedAt", reply.getUpdatedAt().toString());
+
+            // Get reply user info
+            Optional<User> replyUserOpt = userRepository.findById(reply.getUserId());
+            if (replyUserOpt.isPresent()) {
+                User replyUser = replyUserOpt.get();
+                replyMap.put("username", replyUser.getUsername());
+                replyMap.put("profilePicture", replyUser.getProfilePictureUrl());
+            }
+
+            return replyMap;
+        }).collect(Collectors.toList());
+
+        map.put("replies", replyMaps);
+
+        return map;
+    }
+
+    private Long extractUserIdFromAuth(String authHeader) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return null;
+        }
+
+        // Extract token
+        String token = authHeader.substring(7);
+
+        // First try: dummy token format "dummy-jwt-token-{userId}"
+        if (token.startsWith("dummy-jwt-token-")) {
+            try {
+                return Long.parseLong(token.replace("dummy-jwt-token-", ""));
+            } catch (NumberFormatException e) {
+                // Continue to try JWT parsing
+            }
+        }
+
+        // Second try: Real JWT token - extract username and find user
+        try {
+            if (jwtTokenProvider.validateToken(token)) {
+                String username = jwtTokenProvider.getUsernameFromToken(token);
+                Optional<User> user = userRepository.findByUsername(username);
+                return user.map(User::getUserId).orElse(null);
+            }
+        } catch (Exception e) {
+            // Token validation failed
+        }
+
+        return null;
+    }
+}

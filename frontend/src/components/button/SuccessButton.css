@@ -1,0 +1,30 @@
+.success-btn {
+  color: white;
+  background: #0e8a60;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  font-family: "Montserrat", sans-serif;
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  border-radius: 0.375rem;
+  padding: 0.5rem 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  outline: none;
+}
+
+.success-btn:hover:not(:disabled) {
+  background: #039c6c;
+}
+
+.success-btn:focus {
+  ring: 4px;
+  ring-color: rgba(16, 185, 129, 0.4);
+}
+
+.success-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
