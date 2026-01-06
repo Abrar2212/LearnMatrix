@@ -122,6 +122,9 @@
   background-size: cover;
   background-position: center;
   position: relative;
+  width: 100%;
+  border-radius: var(--radius-xl) ;  /* round all four corners of the cover image */
+  overflow: hidden;
 }
 
 .cover-gradient {
