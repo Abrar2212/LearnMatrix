@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-
+import Alert from 'react-bootstrap/Alert';
 import Navbar from '../../components/navbar/navbar';
 import Sidebar from '../../components/setting/sidebar/Sidebar';
 import ProfileCard from '../../components/profile/ProfileCard';
@@ -60,44 +60,37 @@ const Settings: React.FC = () => {
       {alertVariant && (
         <div style={{
           position: 'fixed',
-          top: '80px',
+          top: '8px',
           right: '16px',
           zIndex: 9999,
           width: 'auto',
           maxWidth: '560px'
         }}>
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
-            padding: '12px 16px',
-            borderRadius: '8px',
-            backgroundColor: alertVariant === 'success' ? '#d4edda' : '#f8d7da',
-            border: `1px solid ${alertVariant === 'success' ? '#c3e6cb' : '#f5c6cb'}`,
-            color: alertVariant === 'success' ? '#155724' : '#721c24',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.15)'
-          }}>
+          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
             <div style={{ flex: 1 }}>
-              {alertVariant === 'success'
-                ? 'Profile updated successfully!'
-                : 'Failed to update profile. Please try again.'}
+              <Alert variant={alertVariant} style={{ margin: 0, padding: '0.5rem 0.75rem' }}>
+                {alertVariant === 'success'
+                  ? 'Profile updated successfully!'
+                  : 'Failed to update profile. Please try again.'}
+              </Alert>
             </div>
-            <button
-              aria-label="Close alert"
-              onClick={() => setAlertVariant(null)}
-              style={{
-                border: 'none',
-                background: 'transparent',
-                cursor: 'pointer',
-                padding: '4px 8px',
-                fontSize: '20px',
-                lineHeight: 1,
-                color: 'inherit',
-                fontWeight: 'bold'
-              }}
-            >
-              ×
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <button
+                aria-label="Close alert"
+                onClick={() => setAlertVariant(null)}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  padding: '6px 8px',
+                  fontSize: '18px',
+                  lineHeight: 1,
+                  color: 'var(--text-primary)'
+                }}
+              >
+                ×
+              </button>
+            </div>
           </div>
         </div>
       )}

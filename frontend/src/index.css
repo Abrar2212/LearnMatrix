@@ -42,14 +42,13 @@ body {
 }
 
 body {
-  font-family: "Montserrat", sans-serif;
+  font-family: "lato";
   background: var(--bg-secondary);
   color: var(--text-primary);
 }
 
 input,
 textarea,
-button,
 select {
-  font-family: "Montserrat", lora;
+  font-family: inherit;
 }
