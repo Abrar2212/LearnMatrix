@@ -316,22 +316,31 @@ public class ProfileController {
 
             UserPost post = userPostRepository.findById(postId)
                     .orElseThrow(() -> new RuntimeException("Post not found"));
-
-            // Only allow liking once per user: if already liked, no-op (do not unlike)
-            if (!postLikeRepository.existsByPostIdAndUserId(postId, authenticatedUserId)) {
+            // Toggle like: if liked -> unlike (delete PostLike), otherwise create PostLike
+            boolean likedNow;
+            Optional<com.learnmatrix.entity.PostLike> existing = postLikeRepository.findByPostIdAndUserId(postId,
+                    authenticatedUserId);
+            if (existing.isPresent()) {
+                // currently liked -> unlike
+                postLikeRepository.deleteByPostIdAndUserId(postId, authenticatedUserId);
+                post.setLikes(Math.max(0, post.getLikes() - 1));
+                likedNow = false;
+            } else {
+                // not liked -> like
                 PostLike like = new PostLike();
                 like.setPostId(postId);
                 like.setUserId(authenticatedUserId);
                 like.setCreatedAt(LocalDateTime.now());
                 postLikeRepository.save(like);
                 post.setLikes(post.getLikes() + 1);
+                likedNow = true;
             }
 
             UserPost updated = userPostRepository.save(post);
 
             Map<String, Object> response = new HashMap<>();
             response.put("likes", updated.getLikes());
-            response.put("liked", postLikeRepository.existsByPostIdAndUserId(postId, authenticatedUserId));
+            response.put("liked", likedNow);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             return ResponseEntity.badRequest().build();

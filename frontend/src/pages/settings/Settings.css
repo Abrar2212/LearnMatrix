@@ -1,0 +1,75 @@
+.settings-page-container {
+  min-height: 100vh;
+  background: var(--bg-secondary);
+}
+
+.settings-main {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: var(--space-2xl);
+}
+
+.settings-container {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+}
+
+.settings-content {
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-2xl);
+  min-height: 400px;
+}
+
+.settings-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  color: var(--text-muted);
+  font-size: var(--text-lg);
+}
+
+.profile-settings-layout {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+.profile-card-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.profile-form-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 1024px) {
+  .settings-main {
+    padding: var(--space-lg);
+  }
+
+  .settings-container {
+    gap: 60px;
+  }
+}
+
+@media (max-width: 768px) {
+  .settings-container {
+    grid-template-columns: 1fr;
+    gap: var(--space-lg);
+  }
+
+  .profile-settings-layout {
+    grid-template-columns: 1fr;
+  }
+}

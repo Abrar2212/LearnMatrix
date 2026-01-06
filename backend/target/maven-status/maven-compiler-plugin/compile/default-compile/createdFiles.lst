@@ -1,3 +1,4 @@
+com\learnmatrix\entity\PostCommentLike.class
 com\learnmatrix\dto\ProfileDTO.class
 com\learnmatrix\entity\Role.class
 com\learnmatrix\LearnMatrixApplication.class
@@ -5,6 +6,7 @@ com\learnmatrix\security\OAuth2AuthenticationSuccessHandler.class
 com\learnmatrix\onlinejudge\dto\ProblemDto.class
 com\learnmatrix\onlinejudge\controller\SubmissionController.class
 com\learnmatrix\onlinejudge\entity\ProblemTag.class
+com\learnmatrix\repository\PostCommentLikeRepository.class
 com\learnmatrix\repository\PostCommentRepository.class
 com\learnmatrix\dto\AuthResponse.class
 com\learnmatrix\entity\User.class
