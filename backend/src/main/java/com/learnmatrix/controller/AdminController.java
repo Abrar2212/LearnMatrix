@@ -1,0 +1,84 @@
+package com.learnmatrix.controller;
+
+import com.learnmatrix.dto.AdminProblemDTO;
+import com.learnmatrix.dto.ContributorApplicationDTO;
+import com.learnmatrix.entity.ContributorApplication;
+import com.learnmatrix.onlinejudge.entity.Problem;
+import com.learnmatrix.service.ContributorApplicationService;
+import com.learnmatrix.service.ContributorProblemService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/admin")
+@RequiredArgsConstructor
+@CrossOrigin(origins = "*")
+public class AdminController {
+
+    private final ContributorApplicationService applicationService;
+    private final ContributorProblemService problemService;
+
+    @GetMapping("/applications")
+    public ResponseEntity<List<ContributorApplicationDTO>> getAllApplications() {
+        List<ContributorApplicationDTO> applications = applicationService.getAllApplicationsDTO();
+        return ResponseEntity.ok(applications);
+    }
+
+    @GetMapping("/applications/pending")
+    public ResponseEntity<List<ContributorApplicationDTO>> getPendingApplications() {
+        List<ContributorApplicationDTO> applications = applicationService.getPendingApplicationsDTO();
+        return ResponseEntity.ok(applications);
+    }
+
+    @PostMapping("/applications/{applicationId}/approve")
+    public ResponseEntity<?> approveApplication(
+            @PathVariable Long applicationId,
+            @RequestBody(required = false) Map<String, String> body) {
+        String notes = body != null ? body.get("notes") : null;
+        ContributorApplication approved = applicationService.approveApplication(applicationId, notes);
+        return ResponseEntity.ok(approved);
+    }
+
+    @PostMapping("/applications/{applicationId}/reject")
+    public ResponseEntity<?> rejectApplication(
+            @PathVariable Long applicationId,
+            @RequestBody(required = false) Map<String, String> body) {
+        String notes = body != null ? body.get("notes") : null;
+        ContributorApplication rejected = applicationService.rejectApplication(applicationId, notes);
+        return ResponseEntity.ok(rejected);
+    }
+
+    @GetMapping("/problems")
+    public ResponseEntity<List<AdminProblemDTO>> getAllProblems() {
+        List<AdminProblemDTO> problems = problemService.getAllProblemsForAdmin();
+        return ResponseEntity.ok(problems);
+    }
+
+    @GetMapping("/problems/pending")
+    public ResponseEntity<List<AdminProblemDTO>> getPendingProblems() {
+        List<AdminProblemDTO> problems = problemService.getPendingProblemsForAdmin();
+        return ResponseEntity.ok(problems);
+    }
+
+    @PostMapping("/problems/{problemId}/approve")
+    public ResponseEntity<?> approveProblem(
+            @PathVariable Long problemId,
+            @RequestBody(required = false) Map<String, String> body) {
+        String notes = body != null ? body.get("notes") : null;
+        Problem approved = problemService.approveProblem(problemId, notes);
+        return ResponseEntity.ok(approved);
+    }
+
+    @PostMapping("/problems/{problemId}/reject")
+    public ResponseEntity<?> rejectProblem(
+            @PathVariable Long problemId,
+            @RequestBody(required = false) Map<String, String> body) {
+        String notes = body != null ? body.get("notes") : null;
+        Problem rejected = problemService.rejectProblem(problemId, notes);
+        return ResponseEntity.ok(rejected);
+    }
+}

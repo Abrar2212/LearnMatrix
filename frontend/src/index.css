@@ -5,7 +5,7 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: "Montserrat", lora;
+  font-family: "Lato", "Montserrat", sans-serif;
 }
 
 html {
@@ -42,7 +42,7 @@ body {
 }
 
 body {
-  font-family: "Montserrat", sans-serif;
+  font-family: "Lato", "Montserrat", sans-serif;
   background: var(--bg-secondary);
   color: var(--text-primary);
 }
@@ -51,5 +51,10 @@ input,
 textarea,
 button,
 select {
-  font-family: "Montserrat", lora;
+  font-family: "Lato", "Montserrat", sans-serif;
+}
+
+/* Remove uppercase text-transform from all buttons globally */
+button {
+  text-transform: none;
 }
