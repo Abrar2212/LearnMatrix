@@ -8,9 +8,10 @@ interface NavItem {
 interface SidebarProps {
   activeItem?: string;
   onItemClick?: (label: string) => void;
+  isAdmin?: boolean;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ activeItem, onItemClick }) => {
+const Sidebar: React.FC<SidebarProps> = ({ activeItem, onItemClick, isAdmin }) => {
   const handleClick = (e: React.MouseEvent, label: string) => {
     e.preventDefault();
     if (onItemClick) {
@@ -27,8 +28,11 @@ const Sidebar: React.FC<SidebarProps> = ({ activeItem, onItemClick }) => {
     { label: 'Contributor' },
     { label: 'Course' },
     { label: 'Battle History' },
-
   ];
+
+  const adminItems: NavItem[] = isAdmin ? [
+    { label: 'Admin Dashboard' }
+  ] : [];
 
   const supportItems: NavItem[] = [
     { label: 'Report' },
@@ -66,6 +70,23 @@ const Sidebar: React.FC<SidebarProps> = ({ activeItem, onItemClick }) => {
             </a>
           ))}
         </div>
+
+        {isAdmin && adminItems.length > 0 && (
+          <div className="sidebar-section">
+            <div className="sidebar-section-title" style={{ color: '#f59e0b' }}>Admin</div>
+            {adminItems.map((item) => (
+              <a
+                key={item.label}
+                href="#"
+                onClick={(e) => handleClick(e, item.label)}
+                className={`sidebar-item ${activeItem === item.label ? 'active' : ''}`}
+                style={{ color: '#f59e0b' }}
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        )}
 
         <div className="sidebar-section">
           <div className="sidebar-section-title">Help & Support</div>

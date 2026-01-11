@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Admin Dashboard Test</title>
+  </head>
+  <body>
+    <h1>Admin Dashboard Test</h1>
+    <button onclick="testAdmin()">Test Admin Status</button>
+    <button onclick="clearAndRelogin()">Clear Token & Force Re-login</button>
+    <pre id="output"></pre>
+
+    <script>
+      const output = document.getElementById("output");
+
+      async function testAdmin() {
+        output.textContent = "Testing...\n\n";
+
+        // 1. Check token
+        const token = localStorage.getItem("accessToken");
+        output.textContent += "1. Token exists: " + !!token + "\n";
+
+        if (!token) {
+          output.textContent +=
+            "   ERROR: No token found. Please log in first.\n";
+          return;
+        }
+
+        // 2. Test API
+        try {
+          const response = await fetch("http://localhost:8080/api/profile/me", {
+            headers: {
+              Authorization: "Bearer " + token,
+            },
+          });
+
+          output.textContent += "2. API Status: " + response.status + "\n";
+
+          if (!response.ok) {
+            output.textContent +=
+              "   ERROR: API returned " + response.status + "\n";
+            return;
+          }
+
+          const data = await response.json();
+          output.textContent += "3. Profile Data:\n";
+          output.textContent += JSON.stringify(data, null, 2) + "\n\n";
+
+          output.textContent += "4. Admin Status: " + data.isAdmin + "\n\n";
+
+          if (data.isAdmin === true) {
+            output.textContent += "✅ SUCCESS! You are an admin!\n";
+            output.textContent +=
+              '   Go to Settings page and you should see "Admin Dashboard" section.\n';
+          } else {
+            output.textContent += "❌ FAILED! isAdmin is false\n";
+            output.textContent += "   Solutions:\n";
+            output.textContent +=
+              "   1. Make sure role_id = 3 is in user_roles table\n";
+            output.textContent +=
+              '   2. Click "Clear Token & Force Re-login" button\n';
+            output.textContent += "   3. Log in again\n";
+          }
+        } catch (error) {
+          output.textContent += "ERROR: " + error.message + "\n";
+        }
+      }
+
+      function clearAndRelogin() {
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+        output.textContent = "Tokens cleared!\n\n";
+        output.textContent += "Now:\n";
+        output.textContent += "1. Go to login page\n";
+        output.textContent += "2. Log in with your admin account\n";
+        output.textContent += '3. Come back and click "Test Admin Status"\n';
+
+        setTimeout(() => {
+          window.location.href = "http://localhost:3000/";
+        }, 2000);
+      }
+    </script>
+  </body>
+</html>

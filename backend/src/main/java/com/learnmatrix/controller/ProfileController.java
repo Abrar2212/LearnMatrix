@@ -121,6 +121,96 @@ public class ProfileController {
         }
     }
 
+    // Get all posts with pagination (Forum)
+    @GetMapping("/forum/posts")
+    public ResponseEntity<Map<String, Object>> getAllPosts(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) Long userId,
+            @RequestParam(defaultValue = "newest") String sortBy,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+
+        Long authenticatedUserId = null;
+        if (authHeader != null) {
+            authenticatedUserId = extractUserIdFromAuth(authHeader);
+        }
+
+        org.springframework.data.domain.Sort sort;
+        if ("oldest".equals(sortBy)) {
+            sort = org.springframework.data.domain.Sort.by("createdAt").ascending();
+        } else if ("mostLiked".equals(sortBy)) {
+            sort = org.springframework.data.domain.Sort.by("likes").descending();
+        } else {
+            sort = org.springframework.data.domain.Sort.by("createdAt").descending();
+        }
+
+        org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(page, size,
+                sort);
+        org.springframework.data.domain.Page<UserPost> postsPage;
+
+        if (userId != null) {
+            postsPage = userPostRepository.findByUserIdOrderByCreatedAtDesc(userId, pageable);
+        } else {
+            postsPage = userPostRepository.findAll(pageable);
+        }
+
+        final Long currentUserId = authenticatedUserId;
+
+        List<Map<String, Object>> posts = postsPage.getContent().stream().map(post -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", String.valueOf(post.getPostId()));
+            map.put("userId", String.valueOf(post.getUserId()));
+            map.put("title", post.getTitle());
+            map.put("content", post.getContent());
+            map.put("tags", post.getTags() != null ? Arrays.asList(post.getTags().split(",")) : new ArrayList<>());
+            map.put("imageUrl", post.getImageUrl());
+            map.put("createdAt", post.getCreatedAt() != null ? post.getCreatedAt().toString() : null);
+            map.put("updatedAt", post.getUpdatedAt() != null ? post.getUpdatedAt().toString() : null);
+            map.put("likes", post.getLikes());
+
+            long totalComments = postCommentRepository.countByPostId(post.getPostId());
+            map.put("comments", totalComments);
+
+            // Get user info for the post
+            Optional<User> postUser = userRepository.findById(post.getUserId());
+            if (postUser.isPresent()) {
+                User user = postUser.get();
+                String displayName = user.getUsername();
+                if (displayName == null || displayName.trim().isEmpty()) {
+                    displayName = user.getFullName();
+                }
+                if (displayName == null || displayName.trim().isEmpty()) {
+                    displayName = "User " + post.getUserId();
+                }
+                map.put("username", displayName);
+                map.put("profilePictureUrl", user.getProfilePictureUrl());
+            } else {
+                map.put("username", "User " + post.getUserId());
+                map.put("profilePictureUrl", null);
+            }
+
+            // Check if current user liked this post
+            if (currentUserId != null) {
+                map.put("liked", postLikeRepository.existsByPostIdAndUserId(post.getPostId(), currentUserId));
+            } else {
+                map.put("liked", false);
+            }
+
+            return map;
+        }).collect(Collectors.toList());
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("posts", posts);
+        response.put("currentPage", postsPage.getNumber());
+        response.put("totalPages", postsPage.getTotalPages());
+        response.put("totalElements", postsPage.getTotalElements());
+        response.put("size", postsPage.getSize());
+        response.put("hasNext", postsPage.hasNext());
+        response.put("hasPrevious", postsPage.hasPrevious());
+
+        return ResponseEntity.ok(response);
+    }
+
     // Get user posts
     @GetMapping("/{userId}/posts")
     public ResponseEntity<List<Map<String, Object>>> getUserPosts(

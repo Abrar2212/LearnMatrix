@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 // inline like button used below
 import './PostCard.css';
@@ -28,6 +29,7 @@ interface PostCardProps {
 const PostCard: React.FC<PostCardProps> = ({ post, currentUserId, onLike, onComment, onDelete, isLiking }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const imagesRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
 
   // Smooth scroll animation using IntersectionObserver (avoids ScrollTrigger side-effects)
   useEffect(() => {
@@ -90,11 +92,15 @@ const PostCard: React.FC<PostCardProps> = ({ post, currentUserId, onLike, onComm
     onLike(e);
   };
 
+  const handleProfileClick = () => {
+    navigate(`/profile?userId=${post.userId}`);
+  };
+
   return (
     <div ref={cardRef} className={`post-card ${hasImages ? 'has-images' : ''}`}>
       <div className="post-card-header">
         <div className="post-card-author">
-          <div className="post-card-avatar">
+          <div className="post-card-avatar clickable" onClick={handleProfileClick} title={`View ${displayUsername}'s profile`}>
             <img 
               src={avatarUrl} 
               alt={displayUsername}

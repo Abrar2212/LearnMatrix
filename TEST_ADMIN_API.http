@@ -1,0 +1,34 @@
+### Test Admin Status
+
+# First, get your JWT token from localStorage in the browser console:
+# Open Developer Tools (F12) > Console
+# Run: localStorage.getItem('accessToken')
+# Copy the token value
+
+# Then test the API endpoint (replace YOUR_JWT_TOKEN with actual token):
+
+GET http://localhost:8080/api/profile/me
+Authorization: Bearer YOUR_JWT_TOKEN
+
+### Or use this curl command in terminal (replace YOUR_JWT_TOKEN):
+# curl -H "Authorization: Bearer YOUR_JWT_TOKEN" http://localhost:8080/api/profile/me
+
+### The response should include:
+# {
+#   ...
+#   "isAdmin": true,
+#   "isContributor": false,
+#   ...
+# }
+
+### If isAdmin is false, check:
+# 1. Run this SQL query:
+SELECT u.user_id, u.username, r.role_id, r.role_name
+FROM users u
+LEFT JOIN user_roles ur ON u.user_id = ur.user_id
+LEFT JOIN roles r ON ur.role_id = r.role_id
+WHERE u.username = 'YOUR_USERNAME';
+
+# 2. Make sure you see role_id = 3 (ADMIN) in the results
+# 3. If not, add it:
+INSERT INTO user_roles (user_id, role_id) VALUES (YOUR_USER_ID, 3);

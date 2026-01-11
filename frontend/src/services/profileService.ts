@@ -42,6 +42,8 @@ export interface UserProfile {
   skills: string[];
   joinedDate: string;
   isPublic: boolean;
+  isContributor?: boolean;
+  isAdmin?: boolean;
   stats?: {
     problemsSolved: number;
     totalSubmissions: number;
@@ -169,6 +171,31 @@ class ProfileService {
     await profileApi.delete(`/api/profile/${userId}/posts/${postId}`);
   }
 
+  // Forum: Get all posts with pagination
+  async getForumPosts(params: {
+    page?: number;
+    size?: number;
+    userId?: string;
+    sortBy?: 'newest' | 'oldest' | 'mostLiked';
+  } = {}): Promise<{
+    posts: ProfilePost[];
+    currentPage: number;
+    totalPages: number;
+    totalElements: number;
+    size: number;
+    hasNext: boolean;
+    hasPrevious: boolean;
+  }> {
+    const queryParams = new URLSearchParams();
+    if (params.page !== undefined) queryParams.append('page', String(params.page));
+    if (params.size !== undefined) queryParams.append('size', String(params.size));
+    if (params.userId) queryParams.append('userId', params.userId);
+    if (params.sortBy) queryParams.append('sortBy', params.sortBy);
+
+    const response = await profileApi.get(`/api/profile/forum/posts?${queryParams.toString()}`);
+    return response.data;
+  }
+
   async likePost(userId: string, postId: string): Promise<{ likes: number; liked: boolean }> {
     const response = await profileApi.post(`/api/profile/${userId}/posts/${postId}/like`);
     return response.data;
@@ -199,6 +226,67 @@ class ProfileService {
     return response.data;
   }
 
+  async createContributorProblem(userId: string, problemData: any): Promise<any> {
+    const response = await profileApi.post(`/api/profile/${userId}/contributor/problems`, problemData);
+    return response.data;
+  }
+
+  async getContributorProblems(userId: string): Promise<any[]> {
+    try {
+      const response = await profileApi.get(`/api/profile/${userId}/contributor/problems`);
+      return response.data || [];
+    } catch (err) {
+      console.error('Failed to fetch contributor problems', err);
+      return [];
+    }
+  }
+
+  async submitContributorApplication(userId: string, applicationData: any): Promise<any> {
+    const response = await profileApi.post(`/api/profile/${userId}/contributor/application`, applicationData);
+    return response.data;
+  }
+
+  async getContributorApplications(userId: string): Promise<any[]> {
+    try {
+      const response = await profileApi.get(`/api/profile/${userId}/contributor/applications`);
+      return response.data || [];
+    } catch (err) {
+      console.error('Failed to fetch contributor applications', err);
+      return [];
+    }
+  }
+
+  // Admin APIs
+  async getAdminApplications(): Promise<any[]> {
+    const response = await profileApi.get('/api/admin/applications');
+    return response.data || [];
+  }
+
+  async getAdminProblems(): Promise<any[]> {
+    const response = await profileApi.get('/api/admin/problems');
+    return response.data || [];
+  }
+
+  async approveApplication(applicationId: number, notes?: string): Promise<any> {
+    const response = await profileApi.post(`/api/admin/applications/${applicationId}/approve`, { notes });
+    return response.data;
+  }
+
+  async rejectApplication(applicationId: number, notes: string): Promise<any> {
+    const response = await profileApi.post(`/api/admin/applications/${applicationId}/reject`, { notes });
+    return response.data;
+  }
+
+  async approveProblem(problemId: number, notes?: string): Promise<any> {
+    const response = await profileApi.post(`/api/admin/problems/${problemId}/approve`, { notes });
+    return response.data;
+  }
+
+  async rejectProblem(problemId: number, notes: string): Promise<any> {
+    const response = await profileApi.post(`/api/admin/problems/${problemId}/reject`, { notes });
+    return response.data;
+  }
+
   private mapResponse(data: any): UserProfile {
     const username = data.username || 'user';
     return {
@@ -221,6 +309,8 @@ class ProfileService {
       skills: data.skills || [],
       joinedDate: data.joinedDate || new Date().toISOString(),
       isPublic: data.isPublic !== false,
+      isContributor: !!data.isContributor,
+      isAdmin: !!data.isAdmin,
       stats: data.stats || {
         problemsSolved: 0,
         totalSubmissions: 0,

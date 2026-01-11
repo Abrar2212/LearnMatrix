@@ -1,14 +1,28 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { authService } from '../../services/authService';
+import { profileService } from '../../services/profileService';
 import Search from './Search';
 import './navbar.css';
 
 export default function Navbar() {
   const [openNav, setOpenNav] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    const fetchCurrentUserId = async () => {
+      try {
+        const user = await profileService.getCurrentUser();
+        setCurrentUserId(user.id);
+      } catch (err) {
+        console.error('Failed to get current user ID:', err);
+      }
+    };
+    fetchCurrentUserId();
+  }, []);
 
   React.useEffect(() => {
     const handleResize = () => {
@@ -57,6 +71,13 @@ export default function Navbar() {
         </a>
         <a 
           href="#"
+          onClick={(e) => { e.preventDefault(); navigate('/forum'); }}
+          className={`navbar-link ${isActive('/forum') ? 'active' : ''}`}
+        >
+          Forum
+        </a>
+        <a 
+          href="#"
           onClick={(e) => { e.preventDefault(); navigate('/online-judge'); }}
           className={`navbar-link ${isActive('/online-judge') ? 'active' : ''}`}
         >
@@ -71,8 +92,15 @@ export default function Navbar() {
         </a>
         <a 
           href="#"
-          onClick={(e) => { e.preventDefault(); navigate('/profile'); }}
-          className={`navbar-link ${isActive('/profile') ? 'active' : ''}`}
+          onClick={(e) => { 
+            e.preventDefault(); 
+            if (currentUserId) {
+              navigate(`/profile?userId=${currentUserId}`);
+            } else {
+              navigate('/profile');
+            }
+          }}
+          className={`navbar-link ${location.pathname === '/profile' ? 'active' : ''}`}
         >
           Profile
         </a>
@@ -138,6 +166,13 @@ export default function Navbar() {
           </a>
           <a 
             href="#"
+            onClick={(e) => { e.preventDefault(); navigate('/forum'); setOpenNav(false); }}
+            className={`mobile-link ${isActive('/forum') ? 'active' : ''}`}
+          >
+            Forum
+          </a>
+          <a 
+            href="#"
             onClick={(e) => { e.preventDefault(); navigate('/online-judge'); setOpenNav(false); }}
             className={`mobile-link ${isActive('/online-judge') ? 'active' : ''}`}
           >
@@ -152,8 +187,16 @@ export default function Navbar() {
           </a>
           <a 
             href="#"
-            onClick={(e) => { e.preventDefault(); navigate('/profile'); setOpenNav(false); }}
-            className={`mobile-link ${isActive('/profile') ? 'active' : ''}`}
+            onClick={(e) => { 
+              e.preventDefault(); 
+              if (currentUserId) {
+                navigate(`/profile?userId=${currentUserId}`);
+              } else {
+                navigate('/profile');
+              }
+              setOpenNav(false); 
+            }}
+            className={`mobile-link ${location.pathname === '/profile' ? 'active' : ''}`}
           >
             Profile
           </a>
