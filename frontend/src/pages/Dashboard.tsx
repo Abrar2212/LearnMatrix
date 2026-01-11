@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { authService } from '../services/authService';
+import { profileService } from '../services/profileService';
 import Submissions from '../components/profile/submission/Submissions';
 import Navbar from '../components/navbar/navbar';
 import './Dashboard.css';
@@ -34,7 +35,14 @@ export default function Dashboard() {
             <button className="card-button">Start Coding →</button>
           </div>
 
-          <div className="dashboard-card" onClick={() => navigate('/profile')} style={{ cursor: 'pointer' }}>
+          <div className="dashboard-card" onClick={async () => {
+            try {
+              const user = await profileService.getCurrentUser();
+              navigate(`/profile?userId=${user.id}`);
+            } catch {
+              navigate('/profile');
+            }
+          }} style={{ cursor: 'pointer' }}>
             <h3 className="card-title">👤 My Profile</h3>
             <p className="card-text">View submissions and stats</p>
             <button className="card-button">View Profile →</button>

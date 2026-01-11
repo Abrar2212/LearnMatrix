@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { profileService, UserProfile, ProfilePost, PostComment } from '../../services/profileService';
@@ -17,6 +18,8 @@ gsap.registerPlugin(ScrollTrigger);
 type TabType = 'about' | 'posts';
 
 const Profile: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const userId = searchParams.get('userId');
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -30,6 +33,7 @@ const Profile: React.FC = () => {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
+  const [isOwnProfile, setIsOwnProfile] = useState(true);
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
@@ -43,7 +47,12 @@ const Profile: React.FC = () => {
     try {
       setLoading(true);
       setError(null);
-      const data = await profileService.getCurrentUser();
+      
+      // Fetch profile based on userId parameter or current user
+      const data = userId 
+        ? await profileService.getUserProfile(userId)
+        : await profileService.getCurrentUser();
+        
       const safeProfile = {
         ...data,
         stats: data.stats || {
@@ -55,11 +64,16 @@ const Profile: React.FC = () => {
       };
       setProfile(safeProfile);
       setEditedProfile(safeProfile);
+      
+      // Check if viewing own profile
+      const currentUser = await profileService.getCurrentUser();
+      setIsOwnProfile(!userId || currentUser.id === userId);
     } catch (err) {
       console.error('Error fetching profile:', err);
+      setError('Failed to load profile');
       const userStr = localStorage.getItem('user');
       const user = userStr ? JSON.parse(userStr) : null;
-      if (user) {
+      if (user && !userId) {
         const fallbackProfile: UserProfile = {
           id: String(user.userId),
           username: user.username || 'user',
@@ -99,7 +113,7 @@ const Profile: React.FC = () => {
 
   useEffect(() => {
     fetchProfile();
-  }, []);
+  }, [userId]); // Re-fetch when userId changes
 
   // header/scroll animations
   useEffect(() => {
@@ -338,7 +352,9 @@ const Profile: React.FC = () => {
               <p>{profile.bio || 'No bio yet.'}</p>
             </div>
 
-            <PostComposer profile={profile} onOpen={() => setIsCreatingPost(true)} />
+            {isOwnProfile && (
+              <PostComposer profile={profile} onOpen={() => setIsCreatingPost(true)} />
+            )}
 
             <div className="posts-section">
               <PostsList profile={profile} refreshSignal={postsRefreshSignal} />

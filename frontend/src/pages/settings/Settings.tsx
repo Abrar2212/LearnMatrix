@@ -4,13 +4,28 @@ import Navbar from '../../components/navbar/navbar';
 import Sidebar from '../../components/setting/sidebar/Sidebar';
 import ProfileCard from '../../components/profile/ProfileCard';
 import ProfileForm from '../../components/setting/ProfileForm/ProfileForm';
+import ContributorPanel from '../../components/setting/ContributorPanel';
+import AdminDashboard from '../admin/AdminDashboard';
+import { profileService } from '../../services/profileService';
 import './Settings.css';
 
 const Settings: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('Profile');
-  const [alertVariant, setAlertVariant] = useState<'success' | 'danger' | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
 
-  console.log('Settings page loaded, active section:', activeSection);
+  useEffect(() => {
+    checkAdminStatus();
+  }, []);
+
+  const checkAdminStatus = async () => {
+    try {
+      const user = await profileService.getCurrentUser();
+      setIsAdmin(!!user?.isAdmin);
+    } catch (error) {
+      console.error('Failed to check admin status', error);
+    }
+  };
+  const [alertVariant, setAlertVariant] = useState<'success' | 'danger' | null>(null);
 
   useEffect(() => {
     if (!alertVariant) return;
@@ -33,6 +48,10 @@ const Settings: React.FC = () => {
         );
       case 'Dashboard':
         return <div className="settings-placeholder">Dashboard Settings - Coming Soon</div>;
+      case 'Admin Dashboard':
+        return <AdminDashboard />;
+      case 'Contributor':
+        return <ContributorPanel />;
       case 'Theme':
         return <div className="settings-placeholder">Theme Settings - Coming Soon</div>;
       case 'History':
@@ -103,7 +122,7 @@ const Settings: React.FC = () => {
       )}
       <main className="settings-main">
         <div className="settings-container">
-          <Sidebar activeItem={activeSection} onItemClick={setActiveSection} />
+          <Sidebar activeItem={activeSection} onItemClick={setActiveSection} isAdmin={isAdmin} />
           <div className="settings-content">
             {renderContent()}
           </div>

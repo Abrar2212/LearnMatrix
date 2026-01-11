@@ -3,6 +3,7 @@ package com.learnmatrix.onlinejudge.service;
 import com.learnmatrix.onlinejudge.dto.ProblemDto;
 import com.learnmatrix.onlinejudge.dto.ProblemListDto;
 import com.learnmatrix.onlinejudge.entity.Problem;
+import com.learnmatrix.onlinejudge.entity.Problem.ProblemStatus;
 import com.learnmatrix.onlinejudge.repository.ProblemRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -20,20 +21,22 @@ public class ProblemService {
 
     public Page<ProblemListDto> getAllProblems(Pageable pageable, String difficulty, Long userId) {
         Page<Problem> problems;
-        
+
         if (difficulty != null && !difficulty.isEmpty()) {
-            problems = problemRepository.findByDifficultyAndIsActive(difficulty, true, pageable);
+            problems = problemRepository.findByDifficultyAndIsActiveAndStatus(difficulty, true, ProblemStatus.APPROVED,
+                    pageable);
         } else {
-            problems = problemRepository.findByIsActive(true, pageable);
+            problems = problemRepository.findByIsActiveAndStatus(true, ProblemStatus.APPROVED, pageable);
         }
-        
+
         return problems.map(problem -> {
             ProblemListDto dto = new ProblemListDto();
             dto.setProblemId(problem.getProblemId());
             dto.setTitle(problem.getTitle());
             dto.setSlug(problem.getSlug());
             dto.setDifficulty(problem.getDifficulty());
-            dto.setAcceptanceRate(problem.getAcceptanceRate() != null ? problem.getAcceptanceRate().doubleValue() : 0.0);
+            dto.setAcceptanceRate(
+                    problem.getAcceptanceRate() != null ? problem.getAcceptanceRate().doubleValue() : 0.0);
             dto.setTotalSubmissions(problem.getTotalSubmissions());
             dto.setTags(problem.getTags() != null ? problem.getTags().stream()
                     .map(tag -> tag.getTagName())
@@ -46,7 +49,7 @@ public class ProblemService {
     public ProblemDto getProblemBySlug(String slug) {
         Problem problem = problemRepository.findBySlug(slug)
                 .orElseThrow(() -> new RuntimeException("Problem not found"));
-        
+
         ProblemDto dto = new ProblemDto();
         dto.setProblemId(problem.getProblemId());
         dto.setTitle(problem.getTitle());
@@ -63,12 +66,12 @@ public class ProblemService {
         dto.setTags(problem.getTags() != null ? problem.getTags().stream()
                 .map(tag -> tag.getTagName())
                 .collect(Collectors.toList()) : List.of());
-        
+
         return dto;
     }
 
     public List<String> getAllTags() {
-        return List.of("Array", "String", "Hash Table", "Dynamic Programming", 
-                      "Math", "Sorting", "Greedy", "Binary Search", "Stack", "Queue");
+        return List.of("Array", "String", "Hash Table", "Dynamic Programming",
+                "Math", "Sorting", "Greedy", "Binary Search", "Stack", "Queue");
     }
 }
