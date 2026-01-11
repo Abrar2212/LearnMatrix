@@ -31,6 +31,8 @@ public class ProfileDTO {
     private List<String> skills;
     private LocalDateTime joinedDate;
     private Boolean isPublic;
+    private Boolean isContributor;
+    private Boolean isAdmin;
     private ProfileStats stats;
 
     @Data

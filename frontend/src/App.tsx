@@ -10,6 +10,8 @@ import ProblemDetailPage from './pages/online-judge/ProblemDetailPage';
 import Profile from './pages/profile/Profile';
 import Settings from './pages/settings/Settings';
 import SubmissionsPage from './pages/SubmissionsPage';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import Forum from './pages/forum/Forum';
 import './index.css';
 
 function App() {
@@ -26,6 +28,8 @@ function App() {
         <Route path="/submissions" element={<SubmissionsPage />} />
         <Route path="/online-judge" element={<ProblemsPage />} />
         <Route path="/online-judge/problems/:slug" element={<ProblemDetailPage />} />
+        <Route path="/profile/dashboard" element={<AdminDashboard />} />
+        <Route path="/forum" element={<Forum />} />
       </Routes>
     </Router>
   );

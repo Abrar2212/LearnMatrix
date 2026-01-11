@@ -23,13 +23,7 @@ const ProblemsHeader: React.FC<ProblemsHeaderProps> = ({
           onChange={(e) => onSearchChange(e.target.value)}
           className="search-input"
         />
-        <ActionButton
-          color="primary"
-          variant="contained"
-          onClick={onBackClick}
-        >
-          ← Back to Dashboard
-        </ActionButton>
+       
       </div>
     </div>
   );

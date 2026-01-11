@@ -71,18 +71,31 @@ public class Problem {
     @Column(name = "is_active")
     private Boolean isActive = true;
 
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private ProblemStatus status = ProblemStatus.APPROVED;
+
+    @Column(name = "rejection_reason", columnDefinition = "TEXT")
+    private String rejectionReason;
+
+    @Column(columnDefinition = "LONGTEXT")
+    private String solution;
+
+    @Column(name = "approved_at")
+    private LocalDateTime approvedAt;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    public enum ProblemStatus {
+        PENDING, APPROVED, REJECTED
+    }
+
     @ManyToMany
-    @JoinTable(
-        name = "oj_problem_tag_mapping",
-        joinColumns = @JoinColumn(name = "problem_id"),
-        inverseJoinColumns = @JoinColumn(name = "tag_id")
-    )
+    @JoinTable(name = "oj_problem_tag_mapping", joinColumns = @JoinColumn(name = "problem_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private Set<ProblemTag> tags = new HashSet<>();
 
     @PrePersist
