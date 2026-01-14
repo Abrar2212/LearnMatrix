@@ -1,6 +1,7 @@
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\repository\UserRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\entity\Role.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\service\NotificationService.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\battle\dto\CreateBattleRequest.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\security\OAuth2AuthenticationSuccessHandler.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\dto\ContributorApplicationDTO.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\service\ProblemService.java
@@ -8,15 +9,19 @@ E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\reposi
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\dto\ProfileDTO.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\entity\ProblemTestCase.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\entity\ContributorApplication.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\battle\repository\BattleRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\repository\ProgrammingLanguageRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\repository\ContributorProblemRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\service\ContributorProblemService.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\controller\FriendController.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\repository\PostCommentRepository.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\battle\service\BattleService.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\dto\SignupRequest.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\dto\ResetPasswordRequest.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\battle\dto\BattleDTO.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\controller\SubmissionController.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\entity\ProgrammingLanguage.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\battle\controller\BattleController.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\dto\ProblemDto.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\dto\ApiResponse.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\repository\NotificationRepository.java
@@ -32,6 +37,9 @@ E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\online
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\controller\ProfileController.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\repository\TestCaseRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\security\JwtTokenProvider.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\battle\entity\BattleInvitation.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\battle\dto\SubmitBattleCodeRequest.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\battle\repository\BattleInvitationRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\repository\ProblemRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\entity\PostCommentLike.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\service\LanguageService.java
@@ -48,6 +56,7 @@ E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\LearnM
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\dto\LanguageDto.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\dto\FriendRequestDTO.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\repository\FriendNotificationRepository.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\battle\entity\BattleSubmission.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\repository\ProblemTestCaseRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\entity\Problem.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\repository\ContributorApplicationRepository.java
@@ -72,7 +81,10 @@ E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\dto\Fr
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\repository\UserFriendRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\service\ProfileService.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\dto\ForgotPasswordRequest.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\battle\entity\Battle.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\dto\LoginRequest.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\entity\TestCase.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\battle\repository\BattleSubmissionRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\repository\PostCommentLikeRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\service\CodeExecutionService.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\battle\dto\BattleSubmissionDTO.java

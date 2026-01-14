@@ -1,0 +1,298 @@
+.create-battle-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem;
+  padding-top: 6rem;
+  background: white;
+}
+
+.create-battle-container {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 2rem;
+  border: 2px solid #e5e7eb;
+}
+
+.create-battle-container h1 {
+  color: #000000;
+}
+
+.battle-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.form-label {
+  color: #000000;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.battle-type-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.type-btn {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: #ffffff;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.type-btn:hover {
+  border-color: #000000;
+  transform: translateY(-2px);
+}
+
+.type-btn.active {
+  border-color: #000000;
+  background: #f9fafb;
+}
+
+.type-icon {
+  font-size: 2rem;
+}
+
+.type-title {
+  color: #000000;
+  font-weight: 600;
+  font-size: 1rem;
+  text-align: left;
+}
+
+.type-desc {
+  color: #6b7280;
+  font-size: 0.75rem;
+  text-align: left;
+}
+
+.form-select,
+.form-input {
+  padding: 0.75rem;
+  background: #ffffff;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  color: #000000;
+  font-size: 1rem;
+  transition: border-color 0.3s;
+}
+
+.form-select:focus,
+.form-input:focus {
+  outline: none;
+  border-color: #000000;
+}
+
+/* Problem Search - Matching Online Judge Style */
+.problem-search-header {
+  margin-bottom: 0.75rem;
+}
+
+.problem-search-input {
+  width: 100%;
+  padding: 10px 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  background: #f9fafb;
+  color: #000000;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.problem-search-input:focus {
+  outline: none;
+  border-color: #000000;
+  background: #ffffff;
+}
+
+.problem-search-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.problem-search-input::placeholder {
+  color: #9ca3af;
+}
+
+/* Problems List */
+.problems-list {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  background: #ffffff;
+}
+
+.problem-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e5e7eb;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.problem-item:last-child {
+  border-bottom: none;
+}
+
+.problem-item:hover {
+  background: #f9fafb;
+}
+
+.problem-item.selected {
+  background: #000000;
+}
+
+.problem-item.selected .problem-title {
+  color: #ffffff;
+}
+
+.problem-item.selected .problem-difficulty {
+  color: #ffffff;
+  background: transparent;
+}
+
+.problem-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.problem-title {
+  color: #000000;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.problem-difficulty {
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.difficulty-easy {
+  color: #10b981;
+  background: #ecfdf5;
+}
+
+.difficulty-medium {
+  color: #f59e0b;
+  background: #fffbeb;
+}
+
+.difficulty-hard {
+  color: #ef4444;
+  background: #fef2f2;
+}
+
+.problems-loading,
+.problems-empty {
+  padding: 24px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.form-select option {
+  background: #ffffff;
+  color: #000000;
+}
+
+.form-range {
+  width: 100%;
+  height: 6px;
+  background: #e5e7eb;
+  border-radius: 3px;
+  outline: none;
+  -webkit-appearance: none;
+}
+
+.form-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  background: #000000;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.form-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: #000000;
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+
+.range-labels {
+  display: flex;
+  justify-content: space-between;
+  color: #6b7280;
+  font-size: 0.75rem;
+}
+
+.form-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.cancel-btn,
+.submit-btn {
+  flex: 1;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cancel-btn {
+  background: #f3f4f6;
+  color: #000000;
+  border: 2px solid #e5e7eb;
+}
+
+.cancel-btn:hover:not(:disabled) {
+  background: #e5e7eb;
+}
+
+.submit-btn {
+  background: #ffffff;
+  color: #000000;
+  border: 2px solid #000000;
+}
+
+.submit-btn:hover:not(:disabled) {
+  background: #000000;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.cancel-btn:disabled,
+.submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
