@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { authService } from '../../services/authService';
 import { profileService } from '../../services/profileService';
 import Search from './Search';
+import FriendNotifications from '../friends/FriendNotifications';
 import './navbar.css';
 
 export default function Navbar() {
@@ -92,6 +93,13 @@ export default function Navbar() {
         </a>
         <a 
           href="#"
+          onClick={(e) => { e.preventDefault(); navigate('/friends'); }}
+          className={`navbar-link ${isActive('/friends') ? 'active' : ''}`}
+        >
+          Friends
+        </a>
+        <a 
+          href="#"
           onClick={(e) => { 
             e.preventDefault(); 
             if (currentUserId) {
@@ -113,7 +121,7 @@ export default function Navbar() {
         </a>
       </div>
 
-      {/* Right Section: Search + Sign Out */}
+      {/* Right Section: Search + Notifications + Sign Out */}
       <div className="navbar-right">
         {/* Animated Search Bar */}
         <Search 
@@ -121,6 +129,9 @@ export default function Navbar() {
           onChange={setSearchQuery}
           onSubmit={handleSearch}
         />
+
+        {/* Friend Notifications */}
+        <FriendNotifications />
 
         {/* Sign Out Button */}
         <button className="signout-btn" onClick={handleSignOut}>
@@ -184,6 +195,13 @@ export default function Navbar() {
             className={`mobile-link ${isActive('/submissions') ? 'active' : ''}`}
           >
             Submissions
+          </a>
+          <a 
+            href="#"
+            onClick={(e) => { e.preventDefault(); navigate('/friends'); setOpenNav(false); }}
+            className={`mobile-link ${isActive('/friends') ? 'active' : ''}`}
+          >
+            Friends
           </a>
           <a 
             href="#"
