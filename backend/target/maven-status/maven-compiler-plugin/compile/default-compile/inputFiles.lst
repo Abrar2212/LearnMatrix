@@ -24,6 +24,7 @@ E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\reposi
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\dto\ContributorProblemDTO.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\entity\UserFriend.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\entity\Submission.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\controller\SearchController.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\entity\ProblemTag.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\controller\ProfileController.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\repository\TestCaseRepository.java

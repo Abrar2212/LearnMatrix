@@ -196,8 +196,8 @@ public class FriendService {
         List<UserFriend> friendships = userFriendRepository.findAllFriendsByStatus(userId, FriendshipStatus.ACCEPTED);
         return friendships.stream()
                 .map(friendship -> {
-                    Long friendId = friendship.getUserId().equals(userId) 
-                            ? friendship.getFriendId() 
+                    Long friendId = friendship.getUserId().equals(userId)
+                            ? friendship.getFriendId()
                             : friendship.getUserId();
                     User friend = userRepository.findById(friendId)
                             .orElseThrow(() -> new RuntimeException("User not found"));

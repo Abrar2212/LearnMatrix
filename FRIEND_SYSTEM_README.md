@@ -1,13 +1,15 @@
 # Friend System - LearnMatrix
 
 ## Overview
+
 Complete friend management system with real-time notifications and comprehensive friendship controls.
 
 ## Features
 
 ### ✅ Core Functionality
+
 - **Send Friend Requests** - Send requests to other users
-- **Accept/Reject Requests** - Manage incoming friend requests  
+- **Accept/Reject Requests** - Manage incoming friend requests
 - **Remove Friends** - Unfriend users
 - **Cancel Requests** - Cancel pending sent requests
 - **Block Users** - Block unwanted users
@@ -18,6 +20,7 @@ Complete friend management system with real-time notifications and comprehensive
 ### 🎯 Components
 
 #### Backend (Java Spring Boot)
+
 - `UserFriend.java` - Friendship entity
 - `FriendNotification.java` - Notification entity
 - `UserFriendRepository.java` - Database queries
@@ -26,6 +29,7 @@ Complete friend management system with real-time notifications and comprehensive
 - `FriendController.java` - REST API endpoints
 
 #### Frontend (React + TypeScript)
+
 - `friendService.ts` - API communication service
 - `FriendList.tsx` - Main friends management page
 - `AddFriendButton.tsx` - Dynamic friend action button
@@ -34,6 +38,7 @@ Complete friend management system with real-time notifications and comprehensive
 ## API Endpoints
 
 ### Friend Management
+
 - `POST /api/friends/request` - Send friend request
 - `PUT /api/friends/accept/{friendshipId}` - Accept request
 - `PUT /api/friends/reject/{friendshipId}` - Reject request
@@ -41,6 +46,7 @@ Complete friend management system with real-time notifications and comprehensive
 - `POST /api/friends/block/{friendId}` - Block user
 
 ### Friend Queries
+
 - `GET /api/friends` - Get all friends
 - `GET /api/friends/requests/received` - Get pending requests received
 - `GET /api/friends/requests/sent` - Get pending requests sent
@@ -48,6 +54,7 @@ Complete friend management system with real-time notifications and comprehensive
 - `GET /api/friends/status/{friendId}` - Check friendship status
 
 ### Notifications
+
 - `GET /api/friends/notifications` - Get all notifications
 - `GET /api/friends/notifications/unread` - Get unread notifications
 - `GET /api/friends/notifications/unread/count` - Get unread count
@@ -57,6 +64,7 @@ Complete friend management system with real-time notifications and comprehensive
 ## Database Tables
 
 ### user_friends
+
 ```sql
 - friendship_id (PK)
 - user_id (FK)
@@ -68,6 +76,7 @@ Complete friend management system with real-time notifications and comprehensive
 ```
 
 ### friend_notifications
+
 ```sql
 - notification_id (PK)
 - friendship_id (FK)
@@ -81,21 +90,27 @@ Complete friend management system with real-time notifications and comprehensive
 ## Usage
 
 ### In Navbar
+
 The notification bell appears in the navbar with a badge showing unread count:
+
 ```tsx
-import FriendNotifications from '../components/friends/FriendNotifications';
-<FriendNotifications />
+import FriendNotifications from "../components/friends/FriendNotifications";
+<FriendNotifications />;
 ```
 
 ### In User Profiles
+
 Add friend button appears on other users' profiles:
+
 ```tsx
-import AddFriendButton from '../components/friends/AddFriendButton';
-<AddFriendButton userId={profileUserId} onStatusChange={refresh} />
+import AddFriendButton from "../components/friends/AddFriendButton";
+<AddFriendButton userId={profileUserId} onStatusChange={refresh} />;
 ```
 
 ### Friends Page
+
 Access via `/friends` route to manage all friendships:
+
 - View all friends
 - Accept/reject pending requests
 - Cancel sent requests
