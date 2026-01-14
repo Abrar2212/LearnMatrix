@@ -1,0 +1,174 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import battleService, { Battle } from '../../services/battleService';
+import Navbar from '../../components/navbar/navbar';
+import './BattlesPage.css';
+
+const BattlesPage: React.FC = () => {
+  const [battles, setBattles] = useState<Battle[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchParams] = useSearchParams();
+  const defaultTab = searchParams.get('tab') === 'all' ? 'all' : 'active';
+  const [activeTab, setActiveTab] = useState<'all' | 'active'>(defaultTab);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    loadBattles();
+  }, [activeTab]);
+
+  const loadBattles = async () => {
+    try {
+      setLoading(true);
+      const data = activeTab === 'active' 
+        ? await battleService.getActiveBattles()
+        : await battleService.getMyBattles();
+      setBattles(data);
+    } catch (error) {
+      console.error('Failed to load battles:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCreateBattle = () => {
+    navigate('/battles/create');
+  };
+
+  const handleJoinBattle = (battle: Battle) => {
+    if (battle.status === 'ACTIVE') {
+      // Store battle info in localStorage for the battle arena
+      localStorage.setItem('battleMode', 'true');
+      localStorage.setItem('battleId', battle.battleId.toString());
+      localStorage.setItem('timeLimit', battle.timeLimit.toString());
+      localStorage.setItem('startTime', battle.startTime || new Date().toISOString());
+      
+      navigate(`/online-judge/problems/battle/${battle.problemSlug}`);
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'ACTIVE': return 'bg-green-500';
+      case 'PENDING': return 'bg-yellow-500';
+      case 'COMPLETED': return 'bg-blue-500';
+      case 'CANCELLED': return 'bg-red-500';
+      default: return 'bg-gray-500';
+    }
+  };
+
+  const getBattleTypeIcon = (type: string) => {
+    switch (type) {
+      case 'SELF': return '🎯';
+      case 'FRIEND': return '⚔️';
+      case 'RANDOM': return '🎲';
+      default: return '❓';
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-white">
+      <Navbar />
+      <div className="battles-page">
+        <div className="battles-header">
+          <h1 className="text-3xl font-bold text-white">My Battles</h1>
+          <button
+            onClick={handleCreateBattle}
+            className="create-battle-btn"
+          >
+            + Create Battle
+          </button>
+        </div>
+
+        <div className="battles-tabs">
+          <button
+            className={`tab ${activeTab === 'active' ? 'active' : ''}`}
+            onClick={() => setActiveTab('active')}
+          >
+            Active Battles
+          </button>
+          <button
+            className={`tab ${activeTab === 'all' ? 'active' : ''}`}
+            onClick={() => setActiveTab('all')}
+          >
+            All Battles
+          </button>
+        </div>
+
+        {loading ? (
+          <div className="loading">Loading battles...</div>
+        ) : battles.length === 0 ? (
+          <div className="no-battles">
+            <p>No battles found</p>
+            <button onClick={handleCreateBattle} className="create-first-battle">
+              Create Your First Battle
+            </button>
+          </div>
+        ) : (
+          <div className="battles-grid">
+            {battles.map((battle) => (
+              <div key={battle.battleId} className="battle-card">
+                <div className="battle-card-header">
+                  <span className="battle-type">
+                    {getBattleTypeIcon(battle.battleType)} {battle.battleType}
+                  </span>
+                  <span className={`battle-status ${getStatusColor(battle.status)}`}>
+                    {battle.status}
+                  </span>
+                </div>
+
+                <h3 className="battle-problem-title">{battle.problemTitle}</h3>
+
+                <div className="battle-info">
+                  <div className="info-row">
+                    <span className="label">Challenger:</span>
+                    <span className="value">{battle.challengerUsername}</span>
+                  </div>
+                  {battle.opponentUsername && (
+                    <div className="info-row">
+                      <span className="label">Opponent:</span>
+                      <span className="value">{battle.opponentUsername}</span>
+                    </div>
+                  )}
+                  <div className="info-row">
+                    <span className="label">Time Limit:</span>
+                    <span className="value">{battle.timeLimit} minutes</span>
+                  </div>
+                  {battle.status === 'COMPLETED' && (
+                    <>
+                      <div className="info-row">
+                        <span className="label">Result:</span>
+                        <span className={`value ${battle.winnerUsername ? 'winner' : 'failed'}`}>
+                          {battle.battleType === 'SELF' 
+                            ? (battle.winnerUsername ? '✅ Success' : '❌ Failed')
+                            : (battle.winnerUsername || 'Draw')
+                          }
+                        </span>
+                      </div>
+                      <div className="info-row">
+                        <span className="label">XP Earned:</span>
+                        <span className={`value ${battle.challengerXpEarned >= 0 ? 'xp' : 'xp-penalty'}`}>
+                          {battle.challengerXpEarned > 0 ? `+${battle.challengerXpEarned}` : battle.challengerXpEarned}
+                        </span>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {battle.status === 'ACTIVE' && (
+                  <button
+                    onClick={() => handleJoinBattle(battle)}
+                    className="join-battle-btn"
+                  >
+                    Join Battle
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default BattlesPage;
