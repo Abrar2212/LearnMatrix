@@ -1,7 +1,9 @@
 import React, { forwardRef } from 'react';
+import FriendsSection from './FriendsSection';
 
 // Define UserProfile type here if the service file does not exist
 export type UserProfile = {
+  id: string;
   stats?: {
     problemsSolved: number;
     totalSubmissions: number;
@@ -15,11 +17,14 @@ export type UserProfile = {
 
 type Props = {
   profile: UserProfile;
+  isOwnProfile?: boolean;
 };
 
-const ProfileSidebar = forwardRef<HTMLDivElement, Props>(({ profile }, ref) => {
+const ProfileSidebar = forwardRef<HTMLDivElement, Props>(({ profile, isOwnProfile = false }, ref) => {
   return (
     <div ref={ref} className="profile-sidebar">
+      <FriendsSection userId={profile.id} isOwnProfile={isOwnProfile} />
+      
       {profile.stats && (
         <div className="info-card stats-card">
           <h3>Statistics</h3>

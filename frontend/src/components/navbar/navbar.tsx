@@ -93,13 +93,6 @@ export default function Navbar() {
         </a>
         <a 
           href="#"
-          onClick={(e) => { e.preventDefault(); navigate('/friends'); }}
-          className={`navbar-link ${isActive('/friends') ? 'active' : ''}`}
-        >
-          Friends
-        </a>
-        <a 
-          href="#"
           onClick={(e) => { 
             e.preventDefault(); 
             if (currentUserId) {
@@ -195,13 +188,6 @@ export default function Navbar() {
             className={`mobile-link ${isActive('/submissions') ? 'active' : ''}`}
           >
             Submissions
-          </a>
-          <a 
-            href="#"
-            onClick={(e) => { e.preventDefault(); navigate('/friends'); setOpenNav(false); }}
-            className={`mobile-link ${isActive('/friends') ? 'active' : ''}`}
-          >
-            Friends
           </a>
           <a 
             href="#"

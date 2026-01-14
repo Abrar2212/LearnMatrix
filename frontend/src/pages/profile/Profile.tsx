@@ -35,6 +35,7 @@ const Profile: React.FC = () => {
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [isOwnProfile, setIsOwnProfile] = useState(true);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
@@ -66,8 +67,9 @@ const Profile: React.FC = () => {
       setProfile(safeProfile);
       setEditedProfile(safeProfile);
       
-      // Check if viewing own profile
+      // Check if viewing own profile and store current user ID
       const currentUser = await profileService.getCurrentUser();
+      setCurrentUserId(currentUser.id);
       setIsOwnProfile(!userId || currentUser.id === userId);
     } catch (err) {
       console.error('Error fetching profile:', err);
@@ -363,12 +365,12 @@ const Profile: React.FC = () => {
             )}
 
             <div className="posts-section">
-              <PostsList profile={profile} refreshSignal={postsRefreshSignal} />
+              <PostsList profile={profile} refreshSignal={postsRefreshSignal} currentUserId={currentUserId} />
             </div>
           </div>
 
           {/* Sidebar - Right Side */}
-          <ProfileSidebar ref={sidebarRef} profile={profile} />
+          <ProfileSidebar ref={sidebarRef} profile={profile} isOwnProfile={isOwnProfile} />
         </div>
       </main>
 
