@@ -12,6 +12,7 @@ import Settings from './pages/settings/Settings';
 import SubmissionsPage from './pages/SubmissionsPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import Forum from './pages/forum/Forum';
+import FriendsPage from './pages/friends/FriendsPage';
 import './index.css';
 
 function App() {
@@ -30,6 +31,7 @@ function App() {
         <Route path="/online-judge/problems/:slug" element={<ProblemDetailPage />} />
         <Route path="/profile/dashboard" element={<AdminDashboard />} />
         <Route path="/forum" element={<Forum />} />
+        <Route path="/friends" element={<FriendsPage />} />
       </Routes>
     </Router>
   );

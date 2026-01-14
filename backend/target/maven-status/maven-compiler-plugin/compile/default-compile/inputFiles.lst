@@ -10,6 +10,7 @@ E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\entity
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\repository\ProgrammingLanguageRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\repository\ContributorProblemRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\service\ContributorProblemService.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\controller\FriendController.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\repository\PostCommentRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\dto\SignupRequest.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\dto\ResetPasswordRequest.java
@@ -21,6 +22,7 @@ E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\entity
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\service\SubmissionService.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\repository\PostLikeRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\dto\ContributorProblemDTO.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\entity\UserFriend.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\entity\Submission.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\entity\ProblemTag.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\controller\ProfileController.java
@@ -30,6 +32,7 @@ E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\online
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\entity\PostCommentLike.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\service\LanguageService.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\service\AuthService.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\entity\FriendNotification.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\entity\ContributorProblem.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\entity\UserPost.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\dto\ProblemListDto.java
@@ -38,6 +41,8 @@ E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\servic
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\controller\ProblemController.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\LearnMatrixApplication.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\dto\LanguageDto.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\dto\FriendRequestDTO.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\repository\FriendNotificationRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\repository\ProblemTestCaseRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\entity\Problem.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\repository\ContributorApplicationRepository.java
@@ -46,8 +51,10 @@ E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\dto\Au
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\repository\UserPostRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\repository\SubmissionRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\service\EmailService.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\dto\FriendNotificationDTO.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\repository\PasswordResetTokenRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\entity\PostLike.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\service\FriendService.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\controller\AuthController.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\config\OAuth2SecurityConfig.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\entity\PostComment.java
@@ -55,6 +62,8 @@ E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\entity
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\service\ContributorApplicationService.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\dto\AdminProblemDTO.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\onlinejudge\controller\LanguageController.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\dto\FriendDTO.java
+E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\repository\UserFriendRepository.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\service\ProfileService.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\dto\ForgotPasswordRequest.java
 E:\Project\Varsity\Aoop\LearnMatrix\backend\src\main\java\com\learnmatrix\dto\LoginRequest.java

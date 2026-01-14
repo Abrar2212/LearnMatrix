@@ -6,6 +6,7 @@ import { profileService, UserProfile, ProfilePost, PostComment } from '../../ser
 import Navbar from '../../components/navbar/navbar';
 // SuccessButton removed from this file (edit button removed)
 import PostModal from '../../components/post/PostModal';
+import AddFriendButton from '../../components/friends/AddFriendButton';
 
 
 import PostsList from '../../components/profile/PostsList';
@@ -290,7 +291,12 @@ const Profile: React.FC = () => {
               )}
             </div>
 
-            {/* Edit button removed */}
+            {/* Add Friend Button - Only show if viewing another user's profile */}
+            {!isOwnProfile && userId && (
+              <div className="profile-actions">
+                <AddFriendButton userId={Number(userId)} onStatusChange={fetchProfile} />
+              </div>
+            )}
           </div>
         </div>
 
