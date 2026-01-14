@@ -7,6 +7,7 @@ import com.learnmatrix.entity.Role;
 import com.learnmatrix.entity.User;
 import com.learnmatrix.repository.RoleRepository;
 import com.learnmatrix.repository.UserRepository;
+import com.learnmatrix.security.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,7 @@ public class AuthService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtTokenProvider jwtTokenProvider;
 
     @Transactional
     public AuthResponse signup(SignupRequest request) {
@@ -73,9 +75,14 @@ public class AuthService {
                 .map(Role::getRoleName)
                 .collect(Collectors.toSet());
 
+        // Generate real JWT tokens
+        String accessToken = jwtTokenProvider.generateToken(user.getUsername());
+        String refreshToken = jwtTokenProvider.generateToken(user.getUsername()); // In production, use different logic
+                                                                                  // for refresh tokens
+
         AuthResponse response = new AuthResponse();
-        response.setAccessToken("dummy-jwt-token-" + user.getUserId());
-        response.setRefreshToken("dummy-refresh-token-" + user.getUserId());
+        response.setAccessToken(accessToken);
+        response.setRefreshToken(refreshToken);
         response.setUserId(user.getUserId());
         response.setUsername(user.getUsername());
         response.setEmail(user.getEmail());

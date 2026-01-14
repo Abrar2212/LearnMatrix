@@ -36,9 +36,18 @@ export const authService = {
   signIn: async (credentials: SignInRequest): Promise<AuthResponse> => {
     const response = await api.post<AuthResponse>('/auth/login', credentials);
     
-    if (response.data.success) {
-      localStorage.setItem('accessToken', response.data.data.accessToken);
-      localStorage.setItem('refreshToken', response.data.data.refreshToken);
+    if (response.data.success && response.data.data) {
+      const { accessToken, refreshToken } = response.data.data;
+      
+      // Validate tokens before storing
+      if (accessToken && accessToken !== 'undefined' && accessToken !== 'null') {
+        localStorage.setItem('accessToken', accessToken);
+      }
+      if (refreshToken && refreshToken !== 'undefined' && refreshToken !== 'null') {
+        localStorage.setItem('refreshToken', refreshToken);
+      }
+      
+      // Store user data
       localStorage.setItem('user', JSON.stringify(response.data.data));
     }
     
@@ -48,9 +57,18 @@ export const authService = {
   signUp: async (userData: SignUpRequest): Promise<AuthResponse> => {
     const response = await api.post<AuthResponse>('/auth/signup', userData);
     
-    if (response.data.success) {
-      localStorage.setItem('accessToken', response.data.data.accessToken);
-      localStorage.setItem('refreshToken', response.data.data.refreshToken);
+    if (response.data.success && response.data.data) {
+      const { accessToken, refreshToken } = response.data.data;
+      
+      // Validate tokens before storing
+      if (accessToken && accessToken !== 'undefined' && accessToken !== 'null') {
+        localStorage.setItem('accessToken', accessToken);
+      }
+      if (refreshToken && refreshToken !== 'undefined' && refreshToken !== 'null') {
+        localStorage.setItem('refreshToken', refreshToken);
+      }
+      
+      // Store user data
       localStorage.setItem('user', JSON.stringify(response.data.data));
     }
     
@@ -69,7 +87,29 @@ export const authService = {
   },
 
   isAuthenticated: (): boolean => {
-    return !!localStorage.getItem('accessToken');
+    const token = localStorage.getItem('accessToken');
+    const user = localStorage.getItem('user');
+    
+    // Check if token and user data exist and are valid
+    if (!token || token === 'undefined' || token === 'null') {
+      return false;
+    }
+    
+    if (!user || user === 'undefined' || user === 'null') {
+      return false;
+    }
+    
+    try {
+      // Validate that user data is valid JSON
+      JSON.parse(user);
+      return true;
+    } catch (e) {
+      // Invalid user data - clear storage
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
+      localStorage.removeItem('user');
+      return false;
+    }
   },
 
   forgotPassword: async (email: string): Promise<ApiResponse> => {

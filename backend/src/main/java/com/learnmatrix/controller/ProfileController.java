@@ -3,6 +3,7 @@ package com.learnmatrix.controller;
 import com.learnmatrix.dto.ApiResponse;
 import com.learnmatrix.dto.ProfileDTO;
 import com.learnmatrix.service.ProfileService;
+import com.learnmatrix.service.NotificationService;
 import com.learnmatrix.repository.*;
 import com.learnmatrix.entity.*;
 import com.learnmatrix.security.JwtTokenProvider;
@@ -28,6 +29,7 @@ import java.util.stream.Collectors;
 public class ProfileController {
 
     private final ProfileService profileService;
+    private final NotificationService notificationService;
     private final UserRepository userRepository;
     private final UserPostRepository userPostRepository;
     private final PostLikeRepository postLikeRepository;
@@ -397,10 +399,21 @@ public class ProfileController {
     public ResponseEntity<Map<String, Object>> likePost(
             @PathVariable Long userId,
             @PathVariable Long postId,
-            @RequestHeader("Authorization") String authHeader) {
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
         try {
+            System.out.println("=== Like Post Request ===");
+            System.out.println("Path userId: " + userId);
+            System.out.println("postId: " + postId);
+            System.out.println("Auth header present: " + (authHeader != null));
+            if (authHeader != null) {
+                System.out.println("Auth header starts with Bearer: " + authHeader.startsWith("Bearer "));
+            }
+
             Long authenticatedUserId = extractUserIdFromAuth(authHeader);
+            System.out.println("Extracted userId: " + authenticatedUserId);
+
             if (authenticatedUserId == null) {
+                System.err.println("ERROR: Authentication failed - no user ID extracted");
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
             }
 
@@ -424,6 +437,14 @@ public class ProfileController {
                 postLikeRepository.save(like);
                 post.setLikes(post.getLikes() + 1);
                 likedNow = true;
+
+                // Create notification for post owner
+                notificationService.createNotification(
+                        post.getUserId(),
+                        authenticatedUserId,
+                        Notification.NotificationType.POST_LIKE,
+                        "POST",
+                        postId);
             }
 
             UserPost updated = userPostRepository.save(post);
@@ -466,6 +487,14 @@ public class ProfileController {
             // Increment post comment count
             post.setComments(post.getComments() + 1);
             userPostRepository.save(post);
+
+            // Create notification for post owner
+            notificationService.createNotification(
+                    post.getUserId(),
+                    authenticatedUserId,
+                    Notification.NotificationType.POST_COMMENT,
+                    "POST",
+                    postId);
 
             // Get user info for response
             Optional<User> userOpt = userRepository.findById(authenticatedUserId);
@@ -544,6 +573,15 @@ public class ProfileController {
             post.setComments(post.getComments() + 1);
             userPostRepository.save(post);
 
+            // Create notification for parent comment owner (reuse already fetched
+            // parentComment)
+            notificationService.createNotification(
+                    parentComment.getUserId(),
+                    authenticatedUserId,
+                    Notification.NotificationType.COMMENT_REPLY,
+                    "COMMENT",
+                    commentId);
+
             // Get user info for response
             Optional<User> userOpt = userRepository.findById(authenticatedUserId);
 
@@ -613,6 +651,14 @@ public class ProfileController {
                 like.setCreatedAt(java.time.LocalDateTime.now());
                 postCommentLikeRepository.save(like);
                 comment.setLikes(comment.getLikes() + 1);
+
+                // Create notification for comment owner
+                notificationService.createNotification(
+                        comment.getUserId(),
+                        authenticatedUserId,
+                        Notification.NotificationType.COMMENT_LIKE,
+                        "COMMENT",
+                        commentId);
             }
 
             PostComment updated = postCommentRepository.save(comment);
@@ -725,16 +771,20 @@ public class ProfileController {
 
     private Long extractUserIdFromAuth(String authHeader) {
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            System.err.println("Invalid auth header: " + (authHeader == null ? "null" : "doesn't start with Bearer"));
             return null;
         }
 
         // Extract token
         String token = authHeader.substring(7);
+        System.out.println("Token extracted (first 20 chars): " + token.substring(0, Math.min(20, token.length())));
 
         // First try: dummy token format "dummy-jwt-token-{userId}"
         if (token.startsWith("dummy-jwt-token-")) {
             try {
-                return Long.parseLong(token.replace("dummy-jwt-token-", ""));
+                Long userId = Long.parseLong(token.replace("dummy-jwt-token-", ""));
+                System.out.println("Dummy token userId: " + userId);
+                return userId;
             } catch (NumberFormatException e) {
                 // Continue to try JWT parsing
             }
@@ -742,13 +792,24 @@ public class ProfileController {
 
         // Second try: Real JWT token - extract username and find user
         try {
-            if (jwtTokenProvider.validateToken(token)) {
+            boolean isValid = jwtTokenProvider.validateToken(token);
+            System.out.println("Token validation result: " + isValid);
+
+            if (isValid) {
                 String username = jwtTokenProvider.getUsernameFromToken(token);
+                System.out.println("Username from token: " + username);
+
                 Optional<User> user = userRepository.findByUsername(username);
-                return user.map(User::getUserId).orElse(null);
+                if (user.isPresent()) {
+                    System.out.println("User found: " + user.get().getUserId());
+                    return user.get().getUserId();
+                } else {
+                    System.err.println("User not found for username: " + username);
+                }
             }
         } catch (Exception e) {
-            // Token validation failed
+            System.err.println("Token validation exception: " + e.getMessage());
+            e.printStackTrace();
         }
 
         return null;

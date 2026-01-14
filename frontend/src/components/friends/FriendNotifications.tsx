@@ -1,12 +1,15 @@
-import React, { useEffect, useState } from 'react';
-import friendService, { FriendNotification } from '../../services/friendService';
+import React, { useEffect, useState, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import notificationService, { GeneralNotification } from '../../services/notificationService';
 import './FriendNotifications.css';
 
 const FriendNotifications: React.FC = () => {
-  const [notifications, setNotifications] = useState<FriendNotification[]>([]);
+  const [notifications, setNotifications] = useState<GeneralNotification[]>([]);
   const [loading, setLoading] = useState(true);
   const [showDropdown, setShowDropdown] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     loadNotifications();
@@ -16,11 +19,28 @@ const FriendNotifications: React.FC = () => {
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    // Close dropdown when clicking outside
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setShowDropdown(false);
+      }
+    };
+
+    if (showDropdown) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showDropdown]);
+
   const loadNotifications = async () => {
     try {
       const [notificationsData, count] = await Promise.all([
-        friendService.getUnreadNotifications(),
-        friendService.getUnreadNotificationCount(),
+        notificationService.getUnreadNotifications(),
+        notificationService.getUnreadCount(),
       ]);
 
       setNotifications(notificationsData);
@@ -34,7 +54,7 @@ const FriendNotifications: React.FC = () => {
 
   const handleMarkAsRead = async (notificationId: number) => {
     try {
-      await friendService.markNotificationAsRead(notificationId);
+      await notificationService.markAsRead(notificationId);
       await loadNotifications();
     } catch (err) {
       console.error('Failed to mark notification as read:', err);
@@ -43,21 +63,55 @@ const FriendNotifications: React.FC = () => {
 
   const handleMarkAllAsRead = async () => {
     try {
-      await friendService.markAllNotificationsAsRead();
+      await notificationService.markAllAsRead();
       await loadNotifications();
     } catch (err) {
       console.error('Failed to mark all notifications as read:', err);
     }
   };
 
-  const getNotificationMessage = (notification: FriendNotification) => {
-    switch (notification.notificationType) {
+  const handleNotificationClick = (notification: GeneralNotification) => {
+    handleMarkAsRead(notification.notificationId);
+    
+    // Navigate based on notification type
+    switch (notification.type) {
       case 'FRIEND_REQUEST':
-        return `${notification.senderFullName} sent you a friend request`;
       case 'FRIEND_ACCEPTED':
-        return `${notification.senderFullName} accepted your friend request`;
       case 'FRIEND_REJECTED':
-        return `${notification.senderFullName} declined your friend request`;
+        navigate('/friends');
+        break;
+      case 'POST_LIKE':
+      case 'POST_COMMENT':
+        // Navigate to post owner's profile
+        navigate(`/profile?userId=${notification.userId}`);
+        break;
+      case 'COMMENT_LIKE':
+      case 'COMMENT_REPLY':
+        // Navigate to post owner's profile
+        navigate(`/profile?userId=${notification.userId}`);
+        break;
+      default:
+        break;
+    }
+    setShowDropdown(false);
+  };
+
+  const getNotificationMessage = (notification: GeneralNotification) => {
+    switch (notification.type) {
+      case 'FRIEND_REQUEST':
+        return `${notification.actorFullName} sent you a friend request`;
+      case 'FRIEND_ACCEPTED':
+        return `${notification.actorFullName} accepted your friend request`;
+      case 'FRIEND_REJECTED':
+        return `${notification.actorFullName} declined your friend request`;
+      case 'POST_LIKE':
+        return `${notification.actorFullName} liked your post`;
+      case 'COMMENT_LIKE':
+        return `${notification.actorFullName} liked your comment`;
+      case 'POST_COMMENT':
+        return `${notification.actorFullName} commented on your post`;
+      case 'COMMENT_REPLY':
+        return `${notification.actorFullName} replied to your comment`;
       default:
         return 'New notification';
     }
@@ -71,13 +125,19 @@ const FriendNotifications: React.FC = () => {
         return '✅';
       case 'FRIEND_REJECTED':
         return '❌';
+      case 'POST_LIKE':
+      case 'COMMENT_LIKE':
+        return '❤️';
+      case 'POST_COMMENT':
+      case 'COMMENT_REPLY':
+        return '💬';
       default:
         return '🔔';
     }
   };
 
   return (
-    <div className="friend-notifications">
+    <div className="friend-notifications" ref={dropdownRef}>
       <button
         className="notification-bell"
         onClick={() => setShowDropdown(!showDropdown)}
@@ -112,23 +172,23 @@ const FriendNotifications: React.FC = () => {
                 <div
                   key={notification.notificationId}
                   className={`notification-item ${!notification.isRead ? 'unread' : ''}`}
-                  onClick={() => handleMarkAsRead(notification.notificationId)}
+                  onClick={() => handleNotificationClick(notification)}
                 >
                   <div className="notification-avatar">
-                    {notification.senderProfilePictureUrl ? (
+                    {notification.actorProfilePicture ? (
                       <img
-                        src={notification.senderProfilePictureUrl}
-                        alt={notification.senderFullName}
+                        src={notification.actorProfilePicture}
+                        alt={notification.actorFullName}
                       />
                     ) : (
                       <div className="avatar-placeholder">
-                        {notification.senderFullName.charAt(0).toUpperCase()}
+                        {notification.actorFullName.charAt(0).toUpperCase()}
                       </div>
                     )}
                   </div>
                   <div className="notification-content">
                     <div className="notification-icon">
-                      {getNotificationIcon(notification.notificationType)}
+                      {getNotificationIcon(notification.type)}
                     </div>
                     <p className="notification-message">
                       {getNotificationMessage(notification)}

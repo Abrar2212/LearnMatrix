@@ -9,9 +9,10 @@ import './Profile.css';
 type Props = {
   profile: UserProfile;
   refreshSignal?: number;
+  currentUserId?: string | null;
 };
 
-const PostsList: React.FC<Props> = ({ profile, refreshSignal }) => {
+const PostsList: React.FC<Props> = ({ profile, refreshSignal, currentUserId }) => {
   const [posts, setPosts] = useState<ProfilePost[]>([]);
   const [activeCommentPostId, setActiveCommentPostId] = useState<string | null>(null);
   const [comments, setComments] = useState<{ [postId: string]: PostComment[] }>({});
@@ -163,7 +164,7 @@ const PostsList: React.FC<Props> = ({ profile, refreshSignal }) => {
           <div key={post.id}>
             <PostCard
               post={post}
-              currentUserId={profile.id}
+              currentUserId={currentUserId}
               onLike={(e) => handleLike(e, post.id)}
               isLiking={!!liking[`post-${post.id}`]}
               onComment={() => handleCommentClick(post.id)}
@@ -179,6 +180,7 @@ const PostsList: React.FC<Props> = ({ profile, refreshSignal }) => {
                         comment={comment}
                         postId={post.id}
                         profile={profile}
+                        currentUserId={currentUserId}
                         replyTargets={replyTargets}
                         setReplyTargets={setReplyTargets}
                         newReply={newReply}
@@ -198,6 +200,7 @@ const PostsList: React.FC<Props> = ({ profile, refreshSignal }) => {
                               postId={post.id}
                               topCommentId={comment.id}
                               profile={profile}
+                              currentUserId={currentUserId}
                               replyTargets={replyTargets}
                               setReplyTargets={setReplyTargets}
                               newReply={newReply}
