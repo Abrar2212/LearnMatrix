@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { profileService, UserProfile } from '../../services/profileService';
 import './ProfileCard.css';
 
 const ProfileCard: React.FC = () => {
+  const navigate = useNavigate();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [uploading, setUploading] = useState<{avatar?: boolean; cover?: boolean}>({});
+  const [uploading, setUploading] = useState<{ avatar?: boolean; cover?: boolean }>({});
 
   const avatarInputRef = React.useRef<HTMLInputElement | null>(null);
   const coverInputRef = React.useRef<HTMLInputElement | null>(null);
@@ -85,7 +87,17 @@ const ProfileCard: React.FC = () => {
           </div>
           <input ref={avatarInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={onAvatarInputChange} />
         </div>
-        <h3 className="profile-name">{name}</h3>
+        <div className="profile-header-flex">
+          <h3 className="profile-name">{name}</h3>
+          {/* <button
+            className="message-btn"
+            onClick={() => {
+              navigate(`/chat?recipient=${profile.username}`);
+            }}
+          >
+            Message
+          </button> */}
+        </div>
         <div className="profile-title">{title}</div>
         {profile.bio && <p className="profile-bio">{profile.bio}</p>}
 
@@ -110,33 +122,33 @@ const ProfileCard: React.FC = () => {
               {/* LinkedIn */}
               {profile.linkedin ? (
                 <a className="social-icon" href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn">
-                    <i className="fa-brands fa-linkedin" aria-hidden="true"></i>
+                  <i className="fa-brands fa-linkedin" aria-hidden="true"></i>
                 </a>
               ) : (
                 <span className="social-icon disabled" aria-hidden="true">
-                    <i className="fa-brands fa-linkedin" />
+                  <i className="fa-brands fa-linkedin" />
                 </span>
               )}
 
               {/* Facebook */}
               {(profile as any).facebook ? (
                 <a className="social-icon" href={(profile as any).facebook} target="_blank" rel="noreferrer" aria-label="Facebook">
-                    <i className="fa-brands fa-facebook" aria-hidden="true"></i>
+                  <i className="fa-brands fa-facebook" aria-hidden="true"></i>
                 </a>
               ) : (
                 <span className="social-icon disabled" aria-hidden="true">
-                    <i className="fa-brands fa-facebook" />
+                  <i className="fa-brands fa-facebook" />
                 </span>
               )}
 
               {/* GitHub (replaces Instagram) */}
               {profile.github ? (
                 <a className="social-icon" href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub">
-                    <i className="fa-brands fa-github" aria-hidden="true"></i>
+                  <i className="fa-brands fa-github" aria-hidden="true"></i>
                 </a>
               ) : (
                 <span className="social-icon disabled" aria-hidden="true">
-                    <i className="fa-brands fa-github" />
+                  <i className="fa-brands fa-github" />
                 </span>
               )}
             </div>

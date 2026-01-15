@@ -19,6 +19,7 @@ public class NotificationService {
 
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
+    private final org.springframework.messaging.simp.SimpMessagingTemplate messagingTemplate;
 
     @Transactional
     public void createNotification(Long userId, Long actorId, Notification.NotificationType type,
@@ -46,7 +47,16 @@ public class NotificationService {
         notification.setIsRead(false);
         notification.setCreatedAt(LocalDateTime.now());
 
-        notificationRepository.save(notification);
+        Notification savedNotification = notificationRepository.save(notification);
+
+        // Send real-time notification
+        userRepository.findById(userId).ifPresent(user -> {
+            NotificationDTO dto = convertToDTO(savedNotification);
+            messagingTemplate.convertAndSendToUser(
+                    user.getUsername(),
+                    "/queue/notifications",
+                    dto);
+        });
     }
 
     public List<NotificationDTO> getNotifications(Long userId) {

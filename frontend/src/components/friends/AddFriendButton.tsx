@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import friendService from '../../services/friendService';
 import './AddFriendButton.css';
 
 interface AddFriendButtonProps {
   userId: number;
+  username?: string;
   onStatusChange?: () => void;
 }
 
-const AddFriendButton: React.FC<AddFriendButtonProps> = ({ userId, onStatusChange }) => {
+const AddFriendButton: React.FC<AddFriendButtonProps> = ({ userId, username, onStatusChange }) => {
+  const navigate = useNavigate();
   const [status, setStatus] = useState<string>('NONE');
   const [loading, setLoading] = useState(false);
   const [friendshipId, setFriendshipId] = useState<number | null>(null);
@@ -20,7 +23,7 @@ const AddFriendButton: React.FC<AddFriendButtonProps> = ({ userId, onStatusChang
     try {
       const statusData = await friendService.getFriendshipStatus(userId);
       setStatus(statusData);
-      
+
       // If there's a pending or accepted friendship, get the friendshipId
       if (statusData !== 'NONE') {
         const [friends, pendingReceived, pendingSent] = await Promise.all([
@@ -162,13 +165,23 @@ const AddFriendButton: React.FC<AddFriendButtonProps> = ({ userId, onStatusChang
 
   if (status === 'FRIENDS') {
     return (
-      <button
-        className="add-friend-btn friends"
-        onClick={handleRemoveFriend}
-        disabled={loading}
-      >
-        {loading ? 'Removing...' : 'Friends ✓'}
-      </button>
+      <div className="friend-action-group">
+        <button
+          className="add-friend-btn friends"
+          onClick={handleRemoveFriend}
+          disabled={loading}
+        >
+          {loading ? 'Removing...' : 'Friends ✓'}
+        </button>
+        {username && (
+          <button
+            className="add-friend-btn message-btn"
+            onClick={() => navigate(`/chat?recipient=${username}`)}
+          >
+            <i className="fas fa-comment"></i> Message
+          </button>
+        )}
+      </div>
     );
   }
 

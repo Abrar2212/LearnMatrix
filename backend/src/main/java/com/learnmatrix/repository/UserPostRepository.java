@@ -17,4 +17,7 @@ public interface UserPostRepository extends JpaRepository<UserPost, Long> {
 
     // Search by userId with pagination
     Page<UserPost> findByUserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
+
+    // Search by multiple userIds (for name search)
+    Page<UserPost> findByUserIdInOrderByCreatedAtDesc(List<Long> userIds, Pageable pageable);
 }

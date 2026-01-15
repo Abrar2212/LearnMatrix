@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Collections;
 import java.util.stream.Collectors;
 
 @RestController
@@ -128,7 +129,8 @@ public class ProfileController {
     public ResponseEntity<Map<String, Object>> getAllPosts(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
-            @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) Long postId,
             @RequestParam(defaultValue = "newest") String sortBy,
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
 
@@ -150,8 +152,32 @@ public class ProfileController {
                 sort);
         org.springframework.data.domain.Page<UserPost> postsPage;
 
-        if (userId != null) {
-            postsPage = userPostRepository.findByUserIdOrderByCreatedAtDesc(userId, pageable);
+        if (postId != null) {
+            // Find specific post
+            Optional<UserPost> postOpt = userPostRepository.findById(postId);
+            if (postOpt.isPresent()) {
+                postsPage = new org.springframework.data.domain.PageImpl<>(
+                        Collections.singletonList(postOpt.get()),
+                        pageable,
+                        1);
+            } else {
+                postsPage = org.springframework.data.domain.Page.empty(pageable);
+            }
+        } else if (search != null && !search.trim().isEmpty()) {
+            String query = search.trim();
+            // Check if query is numeric (User ID)
+            if (query.matches("\\d+")) {
+                postsPage = userPostRepository.findByUserIdOrderByCreatedAtDesc(Long.parseLong(query), pageable);
+            } else {
+                // Search by username or full name
+                List<User> foundUsers = userRepository.searchByUsernameOrFullName(query);
+                if (foundUsers.isEmpty()) {
+                    postsPage = org.springframework.data.domain.Page.empty(pageable);
+                } else {
+                    List<Long> userIds = foundUsers.stream().map(User::getUserId).collect(Collectors.toList());
+                    postsPage = userPostRepository.findByUserIdInOrderByCreatedAtDesc(userIds, pageable);
+                }
+            }
         } else {
             postsPage = userPostRepository.findAll(pageable);
         }
@@ -668,8 +694,8 @@ public class ProfileController {
                         comment.getUserId(),
                         authenticatedUserId,
                         Notification.NotificationType.COMMENT_LIKE,
-                        "COMMENT",
-                        commentId,
+                        "POST", // Use POST so frontend knows to navigate to post
+                        postId, // Use postId so frontend can deep link
                         commentLikerName + " liked your comment");
             }
 

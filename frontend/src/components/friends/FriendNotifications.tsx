@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import notificationService, { GeneralNotification } from '../../services/notificationService';
+import { authService } from '../../services/authService';
+import { socketService } from '../../services/socketService';
 import './FriendNotifications.css';
 
 const FriendNotifications: React.FC = () => {
@@ -13,7 +15,20 @@ const FriendNotifications: React.FC = () => {
 
   useEffect(() => {
     loadNotifications();
-    
+
+    // Subscribe to real-time notifications
+    const user = authService.getCurrentUser();
+    if (user) {
+      socketService.subscribeToNotifications(user.username, (notification) => {
+        setNotifications(prev => [notification, ...prev]);
+        setUnreadCount(prev => prev + 1);
+
+        // Optional: Show toast or sound
+        const audio = new Audio('/notification.mp3'); // Assuming file exists or fails silently
+        audio.play().catch(() => { });
+      });
+    }
+
     // Poll for new notifications every 30 seconds
     const interval = setInterval(loadNotifications, 30000);
     return () => clearInterval(interval);
@@ -72,23 +87,24 @@ const FriendNotifications: React.FC = () => {
 
   const handleNotificationClick = async (notification: GeneralNotification) => {
     handleMarkAsRead(notification.notificationId);
-    
+
     // Navigate based on notification type
     switch (notification.type) {
       case 'FRIEND_REQUEST':
       case 'FRIEND_ACCEPTED':
       case 'FRIEND_REJECTED':
-        navigate('/friends');
+        navigate(`/profile?userId=${notification.actorId}`);
         break;
       case 'POST_LIKE':
       case 'POST_COMMENT':
-        // Navigate to post owner's profile
-        navigate(`/profile?userId=${notification.userId}`);
-        break;
       case 'COMMENT_LIKE':
       case 'COMMENT_REPLY':
-        // Navigate to post owner's profile
-        navigate(`/profile?userId=${notification.userId}`);
+        // Navigate to post
+        if (notification.entityId) {
+          navigate(`/forum?postId=${notification.entityId}`);
+        } else {
+          navigate(`/profile?userId=${notification.userId}`);
+        }
         break;
       case 'BATTLE_INVITE':
         // Navigate to battles page pending tab to accept/decline
@@ -111,7 +127,7 @@ const FriendNotifications: React.FC = () => {
     if (notification.message) {
       return notification.message;
     }
-    
+
     // Fallback to client-side message generation
     switch (notification.type) {
       case 'FRIEND_REQUEST':
