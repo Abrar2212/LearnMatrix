@@ -4,8 +4,9 @@ import Navbar from '../../components/navbar/navbar';
 import ProblemDescription from '../../components/online-judge/ProblemDescription';
 import CodeEditorPanel from '../../components/online-judge/CodeEditorPanel';
 import OutputPanel from '../../components/online-judge/OutputPanel';
+import BattleResultsModal from '../battle/BattleResultsModal';
 import { onlineJudgeService, ProblemDetail } from '../../services/onlineJudgeService';
-import battleService from '../../services/battleService';
+import battleService, { Battle } from '../../services/battleService';
 import { authService } from '../../services/authService';
 import { useCodeEditor } from '../../hooks/useCodeEditor';
 import { useResizablePanels } from '../../hooks/useResizablePanels';
@@ -30,7 +31,10 @@ const ProblemInBattle: React.FC = () => {
   const [selectedTestCase, setSelectedTestCase] = useState<number>(0);
   const [battleEnded, setBattleEnded] = useState(false);
   const [finalResult, setFinalResult] = useState<any>(null);
+  const [showResults, setShowResults] = useState(false);
+  const [battleData, setBattleData] = useState<Battle | null>(null);
   const timerRef = useRef<number | null>(null);
+  const pollingRef = useRef<number | null>(null);
 
   const { languages, selectedLanguage, code, setCode, handleLanguageChange } = useCodeEditor();
   const {
@@ -46,6 +50,9 @@ const ProblemInBattle: React.FC = () => {
     return () => {
       if (timerRef.current) {
         clearInterval(timerRef.current);
+      }
+      if (pollingRef.current) {
+        clearInterval(pollingRef.current);
       }
     };
   }, [slug]);
@@ -82,6 +89,9 @@ const ProblemInBattle: React.FC = () => {
     
     setTimeRemaining(remaining);
 
+    // Start polling for battle status
+    startBattlePolling(parseInt(battleIdStr));
+
     // Start countdown timer
     timerRef.current = setInterval(() => {
       setTimeRemaining((prev) => {
@@ -92,6 +102,29 @@ const ProblemInBattle: React.FC = () => {
         return prev - 1;
       });
     }, 1000);
+  };
+
+  const startBattlePolling = (battleId: number) => {
+    // Poll every 2 seconds to check if battle is completed
+    pollingRef.current = setInterval(async () => {
+      try {
+        const battle = await battleService.getBattle(battleId);
+        if (battle.status === 'COMPLETED') {
+          // Battle ended by opponent or auto-win
+          if (pollingRef.current) {
+            clearInterval(pollingRef.current);
+          }
+          if (timerRef.current) {
+            clearInterval(timerRef.current);
+          }
+          setBattleData(battle);
+          setShowResults(true);
+          setBattleEnded(true);
+        }
+      } catch (error) {
+        console.error('Error polling battle status:', error);
+      }
+    }, 2000);
   };
 
   const handleTimeUp = async () => {
@@ -499,6 +532,17 @@ const ProblemInBattle: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {showResults && battleData && (
+        <BattleResultsModal
+          battle={battleData}
+          currentUserId={getCurrentUserId() || 0}
+          onClose={() => {
+            setShowResults(false);
+            navigate('/battles');
+          }}
+        />
+      )}
     </div>
   );
 };

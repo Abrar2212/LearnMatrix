@@ -17,6 +17,7 @@ public class NotificationDTO {
     private String type; // NotificationType as string
     private String entityType; // POST, COMMENT, REPLY
     private Long entityId;
+    private String message; // Notification message
     private Boolean isRead;
     private String createdAt;
 }

@@ -75,6 +75,54 @@ public class BattleController {
         return ResponseEntity.ok(battle);
     }
 
+    @PostMapping("/{battleId}/accept")
+    public ResponseEntity<?> acceptBattle(
+            @PathVariable Long battleId,
+            @RequestHeader("Authorization") String authHeader) {
+        Long userId = extractUserIdFromAuth(authHeader);
+        if (userId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
+        }
+        BattleDTO battle = battleService.acceptBattle(battleId, userId);
+        return ResponseEntity.ok(battle);
+    }
+
+    @PostMapping("/{battleId}/join-arena")
+    public ResponseEntity<?> joinArena(
+            @PathVariable Long battleId,
+            @RequestHeader("Authorization") String authHeader) {
+        Long userId = extractUserIdFromAuth(authHeader);
+        if (userId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
+        }
+        BattleDTO battle = battleService.joinArena(battleId, userId);
+        return ResponseEntity.ok(battle);
+    }
+
+    @PostMapping("/{battleId}/surrender")
+    public ResponseEntity<?> surrenderBattle(
+            @PathVariable Long battleId,
+            @RequestHeader("Authorization") String authHeader) {
+        Long userId = extractUserIdFromAuth(authHeader);
+        if (userId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
+        }
+        BattleDTO battle = battleService.surrenderBattle(battleId, userId);
+        return ResponseEntity.ok(battle);
+    }
+
+    @DeleteMapping("/{battleId}")
+    public ResponseEntity<?> cancelBattle(
+            @PathVariable Long battleId,
+            @RequestHeader("Authorization") String authHeader) {
+        Long userId = extractUserIdFromAuth(authHeader);
+        if (userId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
+        }
+        battleService.cancelBattle(battleId, userId);
+        return ResponseEntity.ok("Cancelled");
+    }
+
     @PostMapping("/{battleId}/end")
     public ResponseEntity<?> endBattle(
             @PathVariable Long battleId,

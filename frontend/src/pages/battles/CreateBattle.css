@@ -1,26 +1,39 @@
 .create-battle-page {
-  max-width: 800px;
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 2rem;
-  padding-top: 6rem;
-  background: white;
+  padding: 2.5rem;
+  padding-top: 4rem;
+  background: #ffffff;
 }
 
 .create-battle-container {
   background: #ffffff;
   border-radius: 12px;
-  padding: 2rem;
-  border: 2px solid #e5e7eb;
+  padding: 0;
+  border: 1px solid #e5e7eb;
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  grid-template-areas:
+    "header header"
+    "form aside";
+  gap: 1.5rem;
 }
 
 .create-battle-container h1 {
-  color: #000000;
+  grid-area: header;
+  color: #0f172a;
+  margin: 0;
+  padding: 2.25rem 2.25rem 1.5rem 2.25rem;
+  font-size: 1.75rem;
 }
 
 .battle-form {
+  grid-area: form;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  max-width: 100%;
+  padding: 0 2.25rem 2.25rem 2.25rem;
 }
 
 .form-group {
@@ -36,9 +49,9 @@
 }
 
 .battle-type-selector {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
   gap: 1rem;
+  align-items: stretch;
 }
 
 .type-btn {
@@ -132,19 +145,24 @@
 .problems-list {
   max-height: 300px;
   overflow-y: auto;
-  border: 1px solid #e5e7eb;
-  border-radius: 4px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   background: #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+  padding: 6px;
 }
 
 .problem-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 16px;
-  border-bottom: 1px solid #e5e7eb;
+  padding: 14px 16px;
+  margin: 6px 0;
+  border-radius: 10px;
   cursor: pointer;
   transition: all 0.15s;
+  border: 1px solid #f3f4f6;
+  background: #ffffff;
 }
 
 .problem-item:last-child {
@@ -157,6 +175,8 @@
 
 .problem-item.selected {
   background: #000000;
+  color: #ffffff;
+  border-color: #000000;
 }
 
 .problem-item.selected .problem-title {
@@ -295,4 +315,267 @@
 .submit-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.friends-selector {
+  max-height: 220px;
+  overflow-y: auto;
+  margin-top: 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.friend-select-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-bottom: 1px solid #f3f4f6;
+  cursor: pointer;
+}
+
+.friend-select-item:hover {
+  background: #f9fafb;
+}
+
+.friend-select-item.selected {
+  background: #000000;
+  color: #ffffff;
+}
+
+.friend-select-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.friend-select-info .username {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.friend-select-action {
+  font-weight: 600;
+}
+
+/* Pending Section */
+.pending-section {
+  grid-area: aside;
+  padding: 0;
+  border: 2px solid #d1cccc;
+
+  border-radius: 25px;
+  background: #ffffff;
+  max-height: 800px;
+  overflow-y: auto;
+}
+
+.pending-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  padding: 1.5rem 1.5rem 1rem 1.5rem;
+  color: #000;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.pending-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0 1.5rem 1.5rem 1.5rem;
+}
+
+.pending-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 0;
+  padding: 1.25rem;
+  border: 2px solid #000;
+  transition: all 0.2s;
+}
+
+.pending-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.card-type {
+  font-size: 0.875rem;
+  color: #000;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.card-badge {
+  background: #000;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 0;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.card-body {
+  padding: 0.5rem 0 1rem 0;
+}
+
+.card-title {
+  margin: 0 0 1rem 0;
+  font-size: 1rem;
+  color: #000;
+  font-weight: 700;
+}
+
+.card-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.card-row:last-child {
+  border-bottom: none;
+}
+
+.card-row .label {
+  font-weight: 700;
+  color: #000;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
+}
+
+.card-row .value {
+  color: #000;
+  font-weight: 600;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 2px solid #000;
+}
+
+.opponent-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.card-footer .cancel-btn,
+.card-footer .submit-btn {
+  flex: none;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  border-radius: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+}
+
+/* Modal styles */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  backdrop-filter: blur(4px);
+}
+
+.modal-content {
+  background: #ffffff;
+  padding: 2rem;
+  border-radius: 0;
+  width: 90%;
+  max-width: 420px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+  border: 3px solid #000;
+}
+
+.modal-content p {
+  color: #000;
+  margin: 0;
+  padding: 1rem 0;
+  text-align: center;
+  font-weight: 600;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.modal-content .cancel-btn,
+.modal-content .submit-btn {
+  flex: none;
+  width: 100%;
+  max-width: 320px;
+  border-radius: 0;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+.modal-content .submit-btn {
+  background: #000;
+  color: #fff;
+  border: 3px solid #000;
+}
+
+.modal-content .cancel-btn {
+  background: #fff;
+  color: #000;
+  border: 3px solid #000;
+}
+
+.modal-content .cancel-btn:hover {
+  background: #000;
+  color: #fff;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .create-battle-container {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "header"
+      "form"
+      "aside";
+  }
+
+  .battle-form {
+    max-width: 100%;
+  }
+
+  .pending-section {
+    max-height: 600px;
+  }
+}
+
+.modal-content .cancel-btn,
+.modal-content .submit-btn {
+  flex: none;
+  width: 100%;
+  max-width: 320px;
 }

@@ -16,6 +16,7 @@ import Forum from './pages/forum/Forum';
 import FriendsPage from './pages/friends/FriendsPage';
 import BattlesPage from './pages/battles/BattlesPage';
 import CreateBattle from './pages/battles/CreateBattle';
+import BattleArena from './pages/battles/BattleArena';
 import './index.css';
 
 function App() {
@@ -35,6 +36,7 @@ function App() {
         <Route path="/online-judge/problems/battle/:slug" element={<ProblemInBattle />} />
         <Route path="/battles" element={<BattlesPage />} />
         <Route path="/battles/create" element={<CreateBattle />} />
+        <Route path="/battles/:id" element={<BattleArena />} />
         <Route path="/profile/dashboard" element={<AdminDashboard />} />
         <Route path="/forum" element={<Forum />} />
         <Route path="/friends" element={<FriendsPage />} />

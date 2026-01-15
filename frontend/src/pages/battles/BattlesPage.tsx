@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import battleService, { Battle } from '../../services/battleService';
+import { profileService } from '../../services/profileService';
 import Navbar from '../../components/navbar/navbar';
 import './BattlesPage.css';
 
@@ -9,40 +10,47 @@ const BattlesPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [searchParams] = useSearchParams();
   const defaultTab = searchParams.get('tab') === 'all' ? 'all' : 'active';
-  const [activeTab, setActiveTab] = useState<'all' | 'active'>(defaultTab);
+  const [activeTab, setActiveTab] = useState<'all' | 'active' | 'pending'>(defaultTab === 'all' ? 'all' : 'active');
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
+    (async () => {
+      try {
+        const me = await profileService.getCurrentUser();
+        setCurrentUserId(me.id);
+      } catch (err) {
+        // ignore
+      }
+    })();
+  }, []);
+
+  useEffect(() => {
     loadBattles();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
 
   const loadBattles = async () => {
     try {
       setLoading(true);
-      const data = activeTab === 'active' 
-        ? await battleService.getActiveBattles()
-        : await battleService.getMyBattles();
-      setBattles(data);
-    } catch (error) {
-      console.error('Failed to load battles:', error);
+      let data: Battle[] = [];
+      if (activeTab === 'active') data = await battleService.getActiveBattles();
+      else data = await battleService.getMyBattles();
+      setBattles(data || []);
+    } catch (err) {
+      console.error('Failed to load battles:', err);
+      setBattles([]);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCreateBattle = () => {
-    navigate('/battles/create');
-  };
+  const handleCreateBattle = () => navigate('/battles/create');
 
   const handleJoinBattle = (battle: Battle) => {
     if (battle.status === 'ACTIVE') {
-      // Store battle info in localStorage for the battle arena
-      localStorage.setItem('battleMode', 'true');
-      localStorage.setItem('battleId', battle.battleId.toString());
-      localStorage.setItem('timeLimit', battle.timeLimit.toString());
-      localStorage.setItem('startTime', battle.startTime || new Date().toISOString());
-      
-      navigate(`/online-judge/problems/battle/${battle.problemSlug}`);
+      // Navigate to Battle Arena waiting room instead of directly to problem
+      navigate(`/battles/${battle.battleId}`);
     }
   };
 
@@ -71,49 +79,63 @@ const BattlesPage: React.FC = () => {
       <div className="battles-page">
         <div className="battles-header">
           <h1 className="text-3xl font-bold text-white">My Battles</h1>
-          <button
-            onClick={handleCreateBattle}
-            className="create-battle-btn"
-          >
-            + Create Battle
-          </button>
+          <button onClick={handleCreateBattle} className="create-battle-btn">+ Create Battle</button>
         </div>
 
         <div className="battles-tabs">
-          <button
-            className={`tab ${activeTab === 'active' ? 'active' : ''}`}
-            onClick={() => setActiveTab('active')}
-          >
-            Active Battles
-          </button>
-          <button
-            className={`tab ${activeTab === 'all' ? 'active' : ''}`}
-            onClick={() => setActiveTab('all')}
-          >
-            All Battles
-          </button>
+          <button className={`tab ${activeTab === 'active' ? 'active' : ''}`} onClick={() => setActiveTab('active')}>Active Battles</button>
+          <button className={`tab ${activeTab === 'pending' ? 'active' : ''}`} onClick={() => setActiveTab('pending')}>Pending</button>
+          <button className={`tab ${activeTab === 'all' ? 'active' : ''}`} onClick={() => setActiveTab('all')}>All Battles</button>
         </div>
 
         {loading ? (
           <div className="loading">Loading battles...</div>
+        ) : activeTab === 'pending' ? (
+          <div className="battles-grid">
+            {battles.filter(b => b.status === 'PENDING').map((b) => (
+              <div key={b.battleId} className="pending-card">
+                <div className="card-header">
+                  <div className="card-type">{getBattleTypeIcon(b.battleType)} {b.battleType}</div>
+                  <div className="card-badge">PENDING</div>
+                </div>
+
+                <div className="card-body">
+                  <h3 className="card-title">{b.problemTitle}</h3>
+                  <div className="card-row"><span className="label">Challenger:</span><span className="value">{b.challengerUsername}</span></div>
+                  <div className="card-row"><span className="label">Opponent:</span><span className="value">{b.opponentUsername || '—'}</span></div>
+                  <div className="card-row"><span className="label">Time Limit:</span><span className="value">{b.timeLimit} minutes</span></div>
+                </div>
+
+                <div className="card-footer">
+                  {currentUserId && currentUserId === String(b.challengerId) && (
+                    <button className="cancel-btn" onClick={async () => { await battleService.cancelBattle(b.battleId); loadBattles(); }}>Cancel</button>
+                  )}
+
+                  {currentUserId && currentUserId === String(b.opponentId) && (
+                    <div className="opponent-actions">
+                      <button className="submit-btn" onClick={async () => { 
+                        await battleService.acceptBattle(b.battleId); 
+                        navigate(`/battles/${b.battleId}`);
+                      }}>Accept</button>
+                      <button className="cancel-btn" onClick={async () => { await battleService.cancelBattle(b.battleId); loadBattles(); }}>Decline</button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
         ) : battles.length === 0 ? (
           <div className="no-battles">
             <p>No battles found</p>
-            <button onClick={handleCreateBattle} className="create-first-battle">
-              Create Your First Battle
-            </button>
+            <button onClick={handleCreateBattle} className="create-first-battle">Create Your First Battle</button>
           </div>
         ) : (
           <div className="battles-grid">
             {battles.map((battle) => (
               <div key={battle.battleId} className="battle-card">
                 <div className="battle-card-header">
-                  <span className="battle-type">
-                    {getBattleTypeIcon(battle.battleType)} {battle.battleType}
-                  </span>
-                  <span className={`battle-status ${getStatusColor(battle.status)}`}>
-                    {battle.status}
-                  </span>
+                  <span className="battle-type">{getBattleTypeIcon(battle.battleType)} {battle.battleType}</span>
+                  <span className={`battle-status ${getStatusColor(battle.status)}`}>{battle.status}</span>
                 </div>
 
                 <h3 className="battle-problem-title">{battle.problemTitle}</h3>
@@ -138,29 +160,34 @@ const BattlesPage: React.FC = () => {
                       <div className="info-row">
                         <span className="label">Result:</span>
                         <span className={`value ${battle.winnerUsername ? 'winner' : 'failed'}`}>
-                          {battle.battleType === 'SELF' 
-                            ? (battle.winnerUsername ? '✅ Success' : '❌ Failed')
-                            : (battle.winnerUsername || 'Draw')
-                          }
+                          {battle.battleType === 'SELF' ? (battle.winnerUsername ? '✅ Success' : '❌ Failed') : (battle.winnerUsername || 'Draw')}
                         </span>
                       </div>
                       <div className="info-row">
                         <span className="label">XP Earned:</span>
-                        <span className={`value ${battle.challengerXpEarned >= 0 ? 'xp' : 'xp-penalty'}`}>
-                          {battle.challengerXpEarned > 0 ? `+${battle.challengerXpEarned}` : battle.challengerXpEarned}
+                        <span className={`value ${
+                          (() => {
+                            const userXp = currentUserId === String(battle.challengerId) 
+                              ? battle.challengerXpEarned 
+                              : battle.opponentXpEarned;
+                            return userXp >= 0 ? 'xp' : 'xp-penalty';
+                          })()
+                        }`}>
+                          {(() => {
+                            const userXp = currentUserId === String(battle.challengerId) 
+                              ? battle.challengerXpEarned 
+                              : battle.opponentXpEarned;
+                            return userXp > 0 ? `+${userXp}` : userXp;
+                          })()}
                         </span>
                       </div>
                     </>
                   )}
+
                 </div>
 
                 {battle.status === 'ACTIVE' && (
-                  <button
-                    onClick={() => handleJoinBattle(battle)}
-                    className="join-battle-btn"
-                  >
-                    Join Battle
-                  </button>
+                  <button onClick={() => handleJoinBattle(battle)} className="join-battle-btn">Join Battle</button>
                 )}
               </div>
             ))}

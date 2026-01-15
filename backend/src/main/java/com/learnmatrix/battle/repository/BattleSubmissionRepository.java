@@ -15,5 +15,7 @@ public interface BattleSubmissionRepository extends JpaRepository<BattleSubmissi
     Optional<BattleSubmission> findFirstByBattle_BattleIdAndUser_UserIdOrderBySubmittedAtDesc(Long battleId,
             Long userId);
 
+    List<BattleSubmission> findByBattle_BattleIdAndUser_UserIdOrderBySubmittedAtDesc(Long battleId, Long userId);
+
     List<BattleSubmission> findByUser_UserIdOrderBySubmittedAtDesc(Long userId);
 }

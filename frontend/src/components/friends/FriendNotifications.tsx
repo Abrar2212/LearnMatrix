@@ -70,7 +70,7 @@ const FriendNotifications: React.FC = () => {
     }
   };
 
-  const handleNotificationClick = (notification: GeneralNotification) => {
+  const handleNotificationClick = async (notification: GeneralNotification) => {
     handleMarkAsRead(notification.notificationId);
     
     // Navigate based on notification type
@@ -90,6 +90,16 @@ const FriendNotifications: React.FC = () => {
         // Navigate to post owner's profile
         navigate(`/profile?userId=${notification.userId}`);
         break;
+      case 'BATTLE_INVITE':
+        // Navigate to battles page pending tab to accept/decline
+        navigate('/battles');
+        break;
+      case 'BATTLE_ACCEPTED':
+        // Navigate to battle arena
+        if (notification.entityId) {
+          navigate(`/battles/${notification.entityId}`);
+        }
+        break;
       default:
         break;
     }
@@ -97,6 +107,12 @@ const FriendNotifications: React.FC = () => {
   };
 
   const getNotificationMessage = (notification: GeneralNotification) => {
+    // Use the message from backend if available
+    if (notification.message) {
+      return notification.message;
+    }
+    
+    // Fallback to client-side message generation
     switch (notification.type) {
       case 'FRIEND_REQUEST':
         return `${notification.actorFullName} sent you a friend request`;
@@ -112,6 +128,10 @@ const FriendNotifications: React.FC = () => {
         return `${notification.actorFullName} commented on your post`;
       case 'COMMENT_REPLY':
         return `${notification.actorFullName} replied to your comment`;
+      case 'BATTLE_INVITE':
+        return `${notification.actorFullName} invited you to a battle`;
+      case 'BATTLE_ACCEPTED':
+        return `${notification.actorFullName} accepted your battle invitation`;
       default:
         return 'New notification';
     }
@@ -131,6 +151,10 @@ const FriendNotifications: React.FC = () => {
       case 'POST_COMMENT':
       case 'COMMENT_REPLY':
         return '💬';
+      case 'BATTLE_INVITE':
+        return '⚔️';
+      case 'BATTLE_ACCEPTED':
+        return '🎯';
       default:
         return '🔔';
     }
