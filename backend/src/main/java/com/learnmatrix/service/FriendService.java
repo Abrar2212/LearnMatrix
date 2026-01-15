@@ -338,6 +338,7 @@ public class FriendService {
                 .fullName(friend.getFullName())
                 .email(friend.getEmail())
                 .profilePictureUrl(friend.getProfilePictureUrl())
+                .coverPhotoUrl(friend.getCoverPhotoUrl())
                 .bio(friend.getBio())
                 .title(friend.getTitle())
                 .status(friendship.getStatus())

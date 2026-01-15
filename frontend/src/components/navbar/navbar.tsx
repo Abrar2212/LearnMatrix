@@ -109,21 +109,22 @@ export default function Navbar() {
         >
           Dashboard
         </a>
-        <a
+          <a
           href="#"
-          onClick={(e) => { e.preventDefault(); navigate('/forum'); }}
-          className={`navbar-link ${isActive('/forum') ? 'active' : ''}`}
+          onClick={(e) => {
+            e.preventDefault();
+            if (currentUserId) {
+              navigate(`/profile?userId=${currentUserId}`);
+            } else {
+              navigate('/profile');
+            }
+          }}
+          className={`navbar-link ${location.pathname === '/profile' ? 'active' : ''}`}
         >
-          Forum
+          Profile
         </a>
-        <a
-          href="#"
-          onClick={(e) => { e.preventDefault(); navigate('/chat'); }}
-          className={`navbar-link ${isActive('/chat') ? 'active' : ''}`}
-        >
-          Chat
-          {unreadCount > 0 && <span className="unread-count-badge">{unreadCount}</span>}
-        </a>
+     
+      
         <a
           href="#"
           onClick={(e) => { e.preventDefault(); navigate('/online-judge'); }}
@@ -145,19 +146,21 @@ export default function Navbar() {
         >
           Battles
         </a>
-        <a
+          <a
           href="#"
-          onClick={(e) => {
-            e.preventDefault();
-            if (currentUserId) {
-              navigate(`/profile?userId=${currentUserId}`);
-            } else {
-              navigate('/profile');
-            }
-          }}
-          className={`navbar-link ${location.pathname === '/profile' ? 'active' : ''}`}
+          onClick={(e) => { e.preventDefault(); navigate('/chat'); }}
+          className={`navbar-link ${isActive('/chat') ? 'active' : ''}`}
         >
-          Profile
+          Chat
+          {unreadCount > 0 && <span className="unread-count-badge">{unreadCount}</span>}
+        </a>
+      
+           <a
+          href="#"
+          onClick={(e) => { e.preventDefault(); navigate('/forum'); }}
+          className={`navbar-link ${isActive('/forum') ? 'active' : ''}`}
+        >
+          Forum
         </a>
         <a
           href="#"

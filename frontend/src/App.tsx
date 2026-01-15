@@ -19,11 +19,14 @@ import BattleArena from './pages/battles/BattleArena';
 import ChatPage from './pages/chat/ChatPage';
 import './index.css';
 
+import Home from './pages/home/Home';
+
 function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Auth />} />
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Auth />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/oauth2/redirect" element={<OAuth2RedirectHandler />} />

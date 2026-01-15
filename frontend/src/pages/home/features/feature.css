@@ -1,0 +1,149 @@
+.features-container {
+    padding: 5rem 2rem;
+    background-color: #f8fafc;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+
+}
+
+.features-wrapper {
+    max-width: 1500px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+}
+
+.features-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 2rem;
+}
+
+.header-content {
+    max-width: 600px;
+}
+
+.tag1 {
+    color: #10b981;
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+.features-title {
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: #1e293b;
+    margin: 0;
+}
+
+.features-description {
+    max-width: 400px;
+    color: #64748b;
+    font-size: 1.1rem;
+    line-height: 1.6;
+}
+
+.features-grid-window {
+    width: 100%;
+    overflow: hidden; /* Mask the cards outside the view */
+    position: relative;
+    padding: 1rem 0; /* Space for shadows */
+}
+
+.features-track {
+    display: flex;
+    gap: 1.5rem; /* Reduced gap from 2rem */
+    width: fit-content; /* Ensure it wraps all cards */
+    cursor: grab;
+    user-select: none;
+}
+
+.features-track:active {
+    cursor: grabbing;
+}
+
+/* Base Card Styles */
+.feature-card {
+    /* 
+       Calculation for 3 cards with 1.5rem (24px) gap:
+       (100% - 2 * 1.5rem) / 3 = 33.333% - 1rem
+    */
+    flex: 0 0 calc(33.333% - 1rem); 
+    background: #ffffff;
+    padding: 1.5rem; /* Further reduced padding */
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem; /* Further reduced gap */
+    border: 1px solid rgba(0, 0, 0, 0.03);
+    min-width: 220px; /* Further reduced min-width */
+    max-width: 350px; /* Added max-width to prevent cards from getting too large */
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(16, 185, 129, 0.1);
+    border-color: #10b981;
+}
+
+.icon-wrapper {
+    width: 45px; /* Further reduced */
+    height: 45px; /* Further reduced */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ecfdf5;
+    border-radius: 10px;
+    font-size: 1.3rem; /* Further reduced */
+    color: #10b981;
+    margin-bottom: 0.25rem;
+}
+
+.card-title {
+    font-size: 1.1rem; /* Further reduced */
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0;
+}
+
+.card-description {
+    color: #64748b;
+    line-height: 1.5;
+    margin: 0;
+    font-size: 0.875rem; /* Smaller text */
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+    .feature-card {
+        flex: 0 0 calc(50% - 0.75rem); /* Show 2 cards with half gap adjustment */
+    }
+    .features-title {
+        font-size: 2.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .feature-card {
+        flex: 0 0 100%; /* Show 1 card */
+    }
+    .features-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .features-container {
+        padding: 3rem 1.5rem;
+    }
+}

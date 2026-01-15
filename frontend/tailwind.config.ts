@@ -1,8 +1,6 @@
 import type { Config } from 'tailwindcss'
 
-const withMT = require("@material-tailwind/react/utils/withMT");
-
-export default withMT({
+const config: Config = {
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -15,4 +13,6 @@ export default withMT({
     },
   },
   plugins: [],
-}) as Config;
+}
+
+export default config;

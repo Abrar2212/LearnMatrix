@@ -49,6 +49,22 @@
   font-weight: 600;
 }
 
+.navbar-link::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; /* Position slightly below text */
+  left: 0;
+  width: 0;
+  height: 2px;
+  background-color: #1a1a1a;
+  transition: width 0.3s ease;
+}
+
+.navbar-link:hover::after,
+.navbar-link.active::after {
+  width: 100%;
+}
+
 .navbar-link {
   position: relative;
   display: inline-flex;

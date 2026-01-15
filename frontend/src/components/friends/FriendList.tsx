@@ -12,6 +12,8 @@ const FriendList: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [friendToUnfriend, setFriendToUnfriend] = useState<{ id: number; name: string } | null>(null);
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -56,14 +58,18 @@ const FriendList: React.FC = () => {
     }
   };
 
-  const handleRemoveFriend = async (friendshipId: number) => {
-    if (window.confirm('Are you sure you want to remove this friend?')) {
-      try {
-        await friendService.removeFriend(friendshipId);
-        await loadFriends();
-      } catch (err: any) {
-        alert(err.message || 'Failed to remove friend');
-      }
+  const handleRemoveFriend = (friendshipId: number, friendName: string) => {
+    setFriendToUnfriend({ id: friendshipId, name: friendName });
+  };
+
+  const confirmUnfriend = async () => {
+    if (!friendToUnfriend) return;
+    try {
+      await friendService.removeFriend(friendToUnfriend.id);
+      await loadFriends();
+      setFriendToUnfriend(null); // Close modal
+    } catch (err: any) {
+      alert(err.message || 'Failed to remove friend');
     }
   };
 
@@ -79,61 +85,73 @@ const FriendList: React.FC = () => {
   const renderFriendCard = (friend: Friend, type: 'friend' | 'received' | 'sent') => (
     <div
       key={friend.friendshipId}
-      className="friend-card"
+      className="friend-profile-card"
       onClick={() => navigate(`/profile?userId=${friend.userId}`)}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/profile?userId=${friend.userId}`); }}
     >
-      <div className="friend-avatar">
-        {friend.profilePictureUrl ? (
-          <img src={friend.profilePictureUrl} alt={friend.fullName} />
-        ) : (
-          <div className="avatar-placeholder">
-            {friend.fullName.charAt(0).toUpperCase()}
+      <div className="friend-cover" style={{ backgroundImage: `url(${friend.coverPhotoUrl || 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80'})` }}>
+        <div className="friend-cover-overlay"></div>
+      </div>
+
+      <div className="friend-body">
+        <div className="friend-avatar">
+          {friend.profilePictureUrl ? (
+            <img src={friend.profilePictureUrl} alt={friend.fullName} />
+          ) : (
+            <div className="avatar-placeholder">
+              {friend.fullName.charAt(0).toUpperCase()}
+            </div>
+          )}
+        </div>
+
+        <div className="friend-info-section">
+          <h3 className="friend-name">{friend.fullName}</h3>
+          <p className="friend-username">@{friend.username}</p>
+          <div className="friend-title">{friend.title || '—'}</div>
+          {friend.bio && <p className="friend-bio">{friend.bio}</p>}
+
+          <div className="friend-sections">
+            <div className="friend-section">
+              <div className="section-title">Actions</div>
+              <div className="friend-card-actions">
+                {type === 'friend' && (
+                  <button
+                    className="action-btn remove"
+                    onClick={(e: React.MouseEvent) => { e.stopPropagation(); handleRemoveFriend(friend.friendshipId, friend.fullName); }}
+                  >
+                    Unfriend
+                  </button>
+                )}
+                {type === 'received' && (
+                  <div className="action-row">
+                    <button
+                      className="action-btn accept"
+                      onClick={(e: React.MouseEvent) => { e.stopPropagation(); handleAcceptRequest(friend.friendshipId); }}
+                    >
+                      Accept
+                    </button>
+                    <button
+                      className="action-btn reject"
+                      onClick={(e: React.MouseEvent) => { e.stopPropagation(); handleRejectRequest(friend.friendshipId); }}
+                    >
+                      Reject
+                    </button>
+                  </div>
+                )}
+                {type === 'sent' && (
+                  <button
+                    className="action-btn cancel"
+                    onClick={(e: React.MouseEvent) => { e.stopPropagation(); handleCancelRequest(friend.friendshipId); }}
+                  >
+                    Cancel Request
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
-        )}
-      </div>
-      <div className="friend-info">
-        <h3>{friend.fullName}</h3>
-        <p className="username">@{friend.username}</p>
-        {friend.title && <p className="title">{friend.title}</p>}
-        {friend.bio && <p className="bio">{friend.bio}</p>}
-      </div>
-      <div className="friend-actions">
-        {type === 'friend' && (
-          <ActionButton
-            color="error"
-            onClick={(e: React.MouseEvent) => { e.stopPropagation(); handleRemoveFriend(friend.friendshipId); }}
-          >
-            Remove Friend
-          </ActionButton>
-        )}
-        {type === 'received' && (
-          <>
-            <ActionButton
-              color="success"
-              onClick={(e: React.MouseEvent) => { e.stopPropagation(); handleAcceptRequest(friend.friendshipId); }}
-            >
-              Accept
-            </ActionButton>
-            <ActionButton
-              color="error"
-              variant="outlined"
-              onClick={(e: React.MouseEvent) => { e.stopPropagation(); handleRejectRequest(friend.friendshipId); }}
-            >
-              Reject
-            </ActionButton>
-          </>
-        )}
-        {type === 'sent' && (
-          <ActionButton
-            color="secondary"
-            onClick={(e: React.MouseEvent) => { e.stopPropagation(); handleCancelRequest(friend.friendshipId); }}
-          >
-            Cancel Request
-          </ActionButton>
-        )}
+        </div>
       </div>
     </div>
   );
@@ -203,6 +221,26 @@ const FriendList: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Confirmation Modal */}
+      {friendToUnfriend && (
+        <div className="modal-overlay" onClick={() => setFriendToUnfriend(null)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h3 className="modal-title">Unfriend {friendToUnfriend.name}?</h3>
+            <p className="modal-message">
+              Are you sure you want to remove <strong>{friendToUnfriend.name}</strong> as a friend? This action cannot be undone.
+            </p>
+            <div className="modal-actions">
+              <button className="modal-btn cancel" onClick={() => setFriendToUnfriend(null)}>
+                Cancel
+              </button>
+              <button className="modal-btn confirm" onClick={confirmUnfriend}>
+                Unfriend
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
