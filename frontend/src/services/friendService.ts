@@ -7,6 +7,7 @@ export interface Friend {
   fullName: string;
   email: string;
   profilePictureUrl?: string;
+  coverPhotoUrl?: string;
   bio?: string;
   title?: string;
   status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'BLOCKED';

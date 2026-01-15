@@ -16,9 +16,12 @@
     "@types/stompjs": "^2.3.10",
     "axios": "^1.6.2",
     "emoji-picker-react": "^4.16.1",
+    "flowbite": "^4.0.1",
+    "flowbite-react": "^0.12.16",
     "gsap": "^3.14.2",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
+    "react-icons": "^5.5.0",
     "react-router-dom": "^6.21.0",
     "sockjs-client": "^1.6.1",
     "stompjs": "^2.3.3"

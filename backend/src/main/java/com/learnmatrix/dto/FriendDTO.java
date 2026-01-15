@@ -19,6 +19,7 @@ public class FriendDTO {
     private String fullName;
     private String email;
     private String profilePictureUrl;
+    private String coverPhotoUrl;
     private String bio;
     private String title;
     private FriendshipStatus status;
