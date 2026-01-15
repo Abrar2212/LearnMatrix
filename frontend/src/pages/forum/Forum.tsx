@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import Navbar from '../../components/navbar/navbar';
 import PostCard from '../../components/post/PostCard';
@@ -18,7 +18,8 @@ interface ForumData {
 
 const Forum: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  
+  const navigate = useNavigate();
+
   const [forumData, setForumData] = useState<ForumData | null>(null);
   const [loading, setLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
@@ -29,9 +30,10 @@ const Forum: React.FC = () => {
   const [newReply, setNewReply] = useState<{ [key: string]: string }>({});
   const [replyTargets, setReplyTargets] = useState<Record<string, { parentId: number; topId: number; username: string }>>({});
   const [liking, setLiking] = useState<Record<string, boolean>>({});
-  
+
   // Filters
-  const [searchUserId, setSearchUserId] = useState(searchParams.get('userId') || '');
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
+  const [targetPostId, setTargetPostId] = useState(searchParams.get('postId') || '');
   const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'mostLiked'>(
     (searchParams.get('sortBy') as any) || 'newest'
   );
@@ -56,7 +58,8 @@ const Forum: React.FC = () => {
       const data = await profileService.getForumPosts({
         page: currentPage,
         size: pageSize,
-        userId: searchUserId || undefined,
+        search: searchQuery || undefined,
+        postId: targetPostId || undefined,
         sortBy,
       });
       setForumData(data);
@@ -65,7 +68,7 @@ const Forum: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, searchUserId, sortBy]);
+  }, [currentPage, searchQuery, targetPostId, sortBy]);
 
   useEffect(() => {
     fetchPosts();
@@ -75,13 +78,15 @@ const Forum: React.FC = () => {
   useEffect(() => {
     const params = new URLSearchParams();
     if (currentPage > 0) params.set('page', String(currentPage));
-    if (searchUserId) params.set('userId', searchUserId);
+    if (searchQuery) params.set('search', searchQuery);
+    if (targetPostId) params.set('postId', targetPostId);
     if (sortBy !== 'newest') params.set('sortBy', sortBy);
     setSearchParams(params);
-  }, [currentPage, searchUserId, sortBy, setSearchParams]);
+  }, [currentPage, searchQuery, targetPostId, sortBy, setSearchParams]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    setTargetPostId(''); // Clear post ID filtering when searching
     setCurrentPage(0);
     fetchPosts();
   };
@@ -124,9 +129,9 @@ const Forum: React.FC = () => {
 
   const handleDelete = async (post: ProfilePost) => {
     if (!currentUser || currentUser.id !== post.userId) return;
-    
+
     if (!window.confirm('Are you sure you want to delete this post?')) return;
-    
+
     try {
       await profileService.deletePost(post.userId, post.id);
       fetchPosts();
@@ -140,9 +145,9 @@ const Forum: React.FC = () => {
       setActiveCommentPostId(null);
       return;
     }
-    
+
     setActiveCommentPostId(postId);
-    
+
     // Load comments if not already loaded
     if (!comments[postId]) {
       try {
@@ -174,7 +179,7 @@ const Forum: React.FC = () => {
         [postId]: [comment, ...(prev[postId] || [])],
       }));
       setNewComment(prev => ({ ...prev, [postId]: '' }));
-      
+
       // Update comment count
       setForumData(prev => {
         if (!prev) return prev;
@@ -221,13 +226,13 @@ const Forum: React.FC = () => {
     if (!currentUser) return;
     const likeKey = key ?? `${postId}-${commentId}`;
     if (liking[likeKey]) return;
-    
+
     // Animate
     const btn = e.currentTarget as HTMLElement;
     if (btn) {
-      try { gsap.to(btn, { scale: 1.2, duration: 0.18, yoyo: true, repeat: 1, ease: 'power2.inOut' }); } catch {}
+      try { gsap.to(btn, { scale: 1.2, duration: 0.18, yoyo: true, repeat: 1, ease: 'power2.inOut' }); } catch { }
     }
-    
+
     setLiking(prev => ({ ...prev, [likeKey]: true }));
     try {
       const res = await profileService.likeComment(postUserId, postId, commentId);
@@ -286,25 +291,33 @@ const Forum: React.FC = () => {
   const renderComment = (comment: any, postId: string, postUserId: string) => {
     const key = `${postId}-${comment.id}`;
     const likeKey = `${postId}-${comment.id}`;
-    
+
     return (
       <div key={comment.id} className="forum-comment">
-        <img 
+        <img
           src={comment.profilePicture || `https://api.dicebear.com/7.x/avataaars/svg?seed=${comment.username}`}
           alt={comment.username}
           className="forum-comment-avatar"
+          onClick={() => navigate(`/profile?userId=${comment.userId}`)}
+          style={{ cursor: 'pointer' }}
         />
         <div className="forum-comment-body">
           <div className="forum-comment-content">
-            <span className="forum-comment-username">{comment.username}</span>
+            <span
+              className="forum-comment-username"
+              onClick={() => navigate(`/profile?userId=${comment.userId}`)}
+              style={{ cursor: 'pointer' }}
+            >
+              {comment.username}
+            </span>
             <p className="forum-comment-text">{comment.content}</p>
           </div>
-          
+
           <div className="forum-comment-actions">
             <span className="forum-comment-date">
               {new Date(comment.createdAt).toLocaleDateString()}
             </span>
-            
+
             <button
               className={`forum-action-btn ${(comment.likes || 0) > 0 ? 'liked' : ''} ${liking[likeKey] ? 'disabled' : ''}`}
               onClick={(e) => handleLikeComment(e, postId, postUserId, comment.id, likeKey)}
@@ -315,16 +328,16 @@ const Forum: React.FC = () => {
               </svg>
               <span>{comment.likes || 0}</span>
             </button>
-            
-            <button 
+
+            <button
               className="forum-action-btn"
               onClick={() => setReplyTargets(prev => ({ ...prev, [key]: { parentId: comment.id, topId: comment.id, username: comment.username } }))}
             >
               Reply
             </button>
-            
+
             {currentUser && String(comment.userId) === currentUser.id && (
-              <button 
+              <button
                 className="forum-action-btn delete"
                 onClick={() => handleDeleteComment(postId, postUserId, comment.id)}
               >
@@ -332,7 +345,7 @@ const Forum: React.FC = () => {
               </button>
             )}
           </div>
-          
+
           {replyTargets[key] && (
             <div className="forum-reply-input">
               <input
@@ -346,7 +359,7 @@ const Forum: React.FC = () => {
               <button className="cancel" onClick={() => { setReplyTargets(prev => { const next = { ...prev }; delete next[key]; return next; }); }}>Cancel</button>
             </div>
           )}
-          
+
           {/* Replies */}
           {comment.replies && comment.replies.length > 0 && (
             <div className="forum-replies">
@@ -361,25 +374,33 @@ const Forum: React.FC = () => {
   const renderReply = (reply: any, postId: string, postUserId: string, topCommentId: number) => {
     const key = `${postId}-${reply.userId}-${reply.id}`;
     const likeKey = key;
-    
+
     return (
       <div key={reply.id} className="forum-reply">
-        <img 
+        <img
           src={reply.profilePicture || `https://api.dicebear.com/7.x/avataaars/svg?seed=${reply.username}`}
           alt={reply.username}
           className="forum-comment-avatar small"
+          onClick={() => navigate(`/profile?userId=${reply.userId}`)}
+          style={{ cursor: 'pointer' }}
         />
         <div className="forum-comment-body">
           <div className="forum-comment-content">
-            <span className="forum-comment-username">{reply.username}</span>
+            <span
+              className="forum-comment-username"
+              onClick={() => navigate(`/profile?userId=${reply.userId}`)}
+              style={{ cursor: 'pointer' }}
+            >
+              {reply.username}
+            </span>
             <p className="forum-comment-text">{reply.content}</p>
           </div>
-          
+
           <div className="forum-comment-actions">
             <span className="forum-comment-date">
               {new Date(reply.createdAt).toLocaleDateString()}
             </span>
-            
+
             <button
               className={`forum-action-btn ${(reply.likes || 0) > 0 ? 'liked' : ''} ${liking[likeKey] ? 'disabled' : ''}`}
               onClick={(e) => handleLikeComment(e, postId, postUserId, reply.id, likeKey)}
@@ -390,16 +411,16 @@ const Forum: React.FC = () => {
               </svg>
               <span>{reply.likes || 0}</span>
             </button>
-            
-            <button 
+
+            <button
               className="forum-action-btn"
               onClick={() => setReplyTargets(prev => ({ ...prev, [key]: { parentId: reply.id, topId: topCommentId, username: reply.username } }))}
             >
               Reply
             </button>
-            
+
             {currentUser && String(reply.userId) === currentUser.id && (
-              <button 
+              <button
                 className="forum-action-btn delete"
                 onClick={() => handleDeleteComment(postId, postUserId, reply.id)}
               >
@@ -407,7 +428,7 @@ const Forum: React.FC = () => {
               </button>
             )}
           </div>
-          
+
           {replyTargets[key] && (
             <div className="forum-reply-input">
               <input
@@ -490,121 +511,146 @@ const Forum: React.FC = () => {
   return (
     <div className="forum-container">
       <Navbar />
-      <div className="forum-content">
-        <div className="forum-header">
-          <h1>Community Forum</h1>
-          <p>Explore posts from all users in the community</p>
-        </div>
+      <div className="forum-content-wrapper">
+        <div className="forum-grid-layout">
+          {/* Left Sidebar - Filters */}
+          <aside className="forum-sidebar">
+            <div className="forum-sidebar-card">
+              <h3>Filters</h3>
 
-        <div className="forum-controls">
-          <form className="forum-search" onSubmit={handleSearch}>
-            <input
-              type="text"
-              placeholder="Search by User ID..."
-              value={searchUserId}
-              onChange={(e) => setSearchUserId(e.target.value)}
-              className="forum-search-input"
-            />
-            <button type="submit" className="forum-search-btn">
-              Search
-            </button>
-            {searchUserId && (
-              <button
-                type="button"
-                className="forum-clear-btn"
-                onClick={() => {
-                  setSearchUserId('');
-                  setCurrentPage(0);
-                }}
-              >
-                Clear
-              </button>
-            )}
-          </form>
-
-          <div className="forum-sort">
-            <label>Sort by:</label>
-            <select
-              value={sortBy}
-              onChange={(e) => handleSortChange(e.target.value as any)}
-              className="forum-sort-select"
-            >
-              <option value="newest">Newest First</option>
-              <option value="oldest">Oldest First</option>
-              <option value="mostLiked">Most Liked</option>
-            </select>
-          </div>
-        </div>
-
-        {forumData && (
-          <div className="forum-stats">
-            Showing {forumData.posts.length} of {forumData.totalElements} posts
-            {searchUserId && ` • Filtered by User ID: ${searchUserId}`}
-          </div>
-        )}
-
-        {loading ? (
-          <div className="forum-loading">Loading posts...</div>
-        ) : forumData && forumData.posts.length > 0 ? (
-          <div className="forum-posts">
-            {forumData.posts.map((post) => (
-              <div key={post.id} className="forum-post-wrapper">
-                <PostCard
-                  post={post}
-                  currentUserId={currentUser?.id || undefined}
-                  onLike={() => handleLike(post)}
-                  onComment={() => handleCommentClick(post.id, post.userId)}
-                  onDelete={() => handleDelete(post)}
-                  isLiking={likingPosts.has(post.id)}
-                />
-                
-                {activeCommentPostId === post.id && (
-                  <div className="forum-comments-section">
-                    <div className="forum-comments-list">
-                      {comments[post.id]?.length > 0 ? (
-                        comments[post.id].map((comment) => renderComment(comment, post.id, post.userId))
-                      ) : (
-                        <p className="forum-no-comments">No comments yet. Be the first to comment!</p>
-                      )}
-                    </div>
-                    
-                    <div className="forum-comment-input">
-                      <div className="forum-comment-input-avatar">
-                        {currentUser?.avatar ? (
-                          <img src={currentUser.avatar} alt={currentUser.username} />
-                        ) : (
-                          <span>{(currentUser?.firstName || currentUser?.username || 'U').charAt(0).toUpperCase()}</span>
-                        )}
-                      </div>
-                      <input
-                        type="text"
-                        placeholder="Write a comment..."
-                        value={newComment[post.id] || ''}
-                        onChange={(e) => setNewComment(prev => ({ ...prev, [post.id]: e.target.value }))}
-                        onKeyPress={(e) => {
-                          if (e.key === 'Enter') handleSubmitComment(post.id, post.userId);
-                        }}
-                      />
-                      <button 
-                        onClick={() => handleSubmitComment(post.id, post.userId)}
-                        disabled={!newComment[post.id]?.trim()}
-                      >
-                        Post
-                      </button>
-                    </div>
-                  </div>
+              <form className="forum-filter-group" onSubmit={handleSearch}>
+                <label>Search Posts</label>
+                <div className="forum-search-box">
+                  <input
+                    type="text"
+                    placeholder="Search by name or username..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                  <button type="submit" className="search-icon-btn">
+                    <i className="fas fa-search"></i>
+                  </button>
+                </div>
+                {searchQuery && (
+                  <button
+                    type="button"
+                    className="filter-clear-btn"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setCurrentPage(0);
+                    }}
+                  >
+                    Clear Search
+                  </button>
                 )}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="forum-empty">
-            <p>No posts found</p>
-            {searchUserId && <p>Try clearing the search filter</p>}
-          </div>
-        )}
+                {targetPostId && (
+                  <button
+                    type="button"
+                    className="filter-clear-btn"
+                    style={{ marginTop: '8px' }}
+                    onClick={() => {
+                      setTargetPostId('');
+                      setCurrentPage(0);
+                    }}
+                  >
+                    Show All Posts
+                  </button>
+                )}
+              </form>
 
-        {renderPagination()}
+              <div className="forum-filter-group">
+                <label>Sort By</label>
+                <select
+                  value={sortBy}
+                  onChange={(e) => handleSortChange(e.target.value as any)}
+                  className="forum-select"
+                >
+                  <option value="newest">Newest First</option>
+                  <option value="oldest">Oldest First</option>
+                  <option value="mostLiked">Most Liked</option>
+                </select>
+              </div>
+            </div>
+          </aside>
+
+          {/* Right Main Content - Posts */}
+          <main className="forum-main">
+            <div className="forum-header">
+              <h1>Community Forum</h1>
+              <p>Explore posts from all users in the community</p>
+            </div>
+
+            {forumData && (
+              <div className="forum-stats">
+                Showing {forumData.posts.length} of {forumData.totalElements} posts
+                {searchQuery && ` • Filtered by: ${searchQuery}`}
+              </div>
+            )}
+
+            {loading ? (
+              <div className="forum-loading">Loading posts...</div>
+            ) : forumData && forumData.posts.length > 0 ? (
+              <div className="forum-posts">
+                {forumData.posts.map((post) => (
+                  <div key={post.id} className="forum-post-wrapper">
+                    <PostCard
+                      post={post}
+                      currentUserId={currentUser?.id || undefined}
+                      onLike={() => handleLike(post)}
+                      onComment={() => handleCommentClick(post.id, post.userId)}
+                      onDelete={() => handleDelete(post)}
+                      isLiking={likingPosts.has(post.id)}
+                    />
+
+                    {activeCommentPostId === post.id && (
+                      <div className="forum-comments-section">
+                        <div className="forum-comments-list">
+                          {comments[post.id]?.length > 0 ? (
+                            comments[post.id].map((comment) => renderComment(comment, post.id, post.userId))
+                          ) : (
+                            <p className="forum-no-comments">No comments yet. Be the first to comment!</p>
+                          )}
+                        </div>
+
+                        <div className="forum-comment-input">
+                          <div className="forum-comment-input-avatar">
+                            {currentUser?.avatar ? (
+                              <img src={currentUser.avatar} alt={currentUser.username} />
+                            ) : (
+                              <span>{(currentUser?.firstName || currentUser?.username || 'U').charAt(0).toUpperCase()}</span>
+                            )}
+                          </div>
+                          <input
+                            type="text"
+                            placeholder="Write a comment..."
+                            value={newComment[post.id] || ''}
+                            onChange={(e) => setNewComment(prev => ({ ...prev, [post.id]: e.target.value }))}
+                            onKeyPress={(e) => {
+                              if (e.key === 'Enter') handleSubmitComment(post.id, post.userId);
+                            }}
+                          />
+                          <button
+                            onClick={() => handleSubmitComment(post.id, post.userId)}
+                            disabled={!newComment[post.id]?.trim()}
+                          >
+                            Post
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="forum-empty">
+                <p>No posts found</p>
+                {searchQuery && <p>Try clearing the search filter</p>}
+              </div>
+            )}
+
+            {renderPagination()}
+          </main>
+        </div>
       </div>
     </div>
   );

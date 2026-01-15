@@ -7,6 +7,7 @@ type Props = {
   postId: string;
   topCommentId: number;
   profile: UserProfile;
+  currentUserId?: string | null;
   replyTargets: Record<string, any>;
   setReplyTargets: React.Dispatch<React.SetStateAction<Record<string, any>>>;
   newReply: Record<string, string>;
@@ -20,7 +21,7 @@ type Props = {
 
 
 export default function ReplyItem(props: Props) {
-  const { reply, postId, topCommentId, profile, replyTargets, setReplyTargets, newReply, setNewReply, handleSubmitReply, onLikeComment, onDeleteComment, liking } = props;
+  const { reply, postId, topCommentId, profile, currentUserId, replyTargets, setReplyTargets, newReply, setNewReply, handleSubmitReply, onLikeComment, onDeleteComment, liking } = props;
 
   const key = `${postId}-${reply.userId}-${reply.id}`;
 
@@ -66,7 +67,7 @@ export default function ReplyItem(props: Props) {
           Reply
         </button>
 
-        {profile && String(reply.userId) === profile.id && (
+        {currentUserId && String(reply.userId) === currentUserId && (
           <button className="comment-action-btn delete" onClick={() => onDeleteComment(postId, reply.id)}>Delete</button>
         )}
       </div>

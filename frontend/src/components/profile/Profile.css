@@ -200,6 +200,13 @@
   gap: 4px;
 }
 
+.profile-actions {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+  margin-top: var(--space-sm);
+}
+
 .edit-btn {
   display: inline-flex;
   align-items: center;

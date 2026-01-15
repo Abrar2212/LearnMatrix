@@ -5,12 +5,18 @@
 .vscode/
 *.iml
 
-# Ignore local database dumps or schema files
+# Node
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# Maven / Java
+target/
+backend/target/
+backend/out/
+*.class
+
+# Database
 database/
-# .gitignore - Root
-.DS_Store
-*.log
-.idea/
-.vscode/
-*.iml
-node_modules
+uploads/

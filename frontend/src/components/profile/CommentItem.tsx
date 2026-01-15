@@ -6,6 +6,7 @@ type Props = {
   comment: PostComment;
   postId: string;
   profile: UserProfile;
+  currentUserId?: string | null;
   replyTargets: Record<string, any>;
   setReplyTargets: React.Dispatch<React.SetStateAction<Record<string, any>>>;
   newReply: Record<string, string>;
@@ -19,7 +20,7 @@ type Props = {
 // inline like button will be rendered below
 
 export default function CommentItem(props: Props) {
-  const { comment, postId, profile, replyTargets, setReplyTargets, newReply, setNewReply, handleSubmitReply, onLikeComment, onDeleteComment, liking } = props;
+  const { comment, postId, profile, currentUserId, replyTargets, setReplyTargets, newReply, setNewReply, handleSubmitReply, onLikeComment, onDeleteComment, liking } = props;
 
   const key = `${postId}-${comment.id}`;
 
@@ -59,7 +60,7 @@ export default function CommentItem(props: Props) {
 
         <button className="comment-action-btn" onClick={() => setReplyTargets(prev => ({ ...prev, [key]: { parentId: comment.id, topId: comment.id, username: comment.username } }))}>Reply</button>
 
-        {profile && String(comment.userId) === profile.id && (
+        {currentUserId && String(comment.userId) === currentUserId && (
           <button className="comment-action-btn delete" onClick={() => onDeleteComment(postId, comment.id)}>Delete</button>
         )}
       </div>
