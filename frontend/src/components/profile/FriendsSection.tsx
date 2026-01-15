@@ -15,15 +15,19 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({ userId, isOwnProfile })
   const navigate = useNavigate();
 
   useEffect(() => {
-    loadFriends();
-  }, [userId]);
+    if (isOwnProfile) {
+      loadFriends();
+    } else {
+      setLoading(false);
+    }
+  }, [userId, isOwnProfile]);
 
   const loadFriends = async () => {
     try {
       setLoading(true);
       const friendsData = await friendService.getFriends();
-      setFriends(friendsData.slice(0, 6)); // Show only first 6 friends
-      
+      setFriends(friendsData.slice(0, 3)); // Show only first 3 friends
+
       if (isOwnProfile) {
         const pendingReceived = await friendService.getPendingRequestsReceived();
         setPendingCount(pendingReceived.length);
@@ -50,6 +54,11 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({ userId, isOwnProfile })
         <div className="friends-loading">Loading...</div>
       </div>
     );
+  }
+
+  // Only show friends list to profile owner
+  if (!isOwnProfile) {
+    return null;
   }
 
   return (

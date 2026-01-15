@@ -112,9 +112,31 @@
   transform: translateY(0);
   pointer-events: auto;
 }
+.profile-header-flex {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin-top: 10px;
+}
 .profile-name {
-  margin: 8px 0 6px;
+  margin: 0;
   font-size: 20px;
+}
+.message-btn {
+  padding: 6px 14px;
+  background-color: #000000;
+  color: #ffffff;
+  border: 1px solid #000000;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.message-btn:hover {
+  background-color: #ffffff;
+  color: #000000;
 }
 .profile-title {
   color: #6b7280;

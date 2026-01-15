@@ -3,6 +3,7 @@ package com.learnmatrix.service;
 import com.learnmatrix.dto.FriendDTO;
 import com.learnmatrix.dto.FriendNotificationDTO;
 import com.learnmatrix.entity.FriendNotification;
+import com.learnmatrix.entity.Notification;
 import com.learnmatrix.entity.User;
 import com.learnmatrix.entity.UserFriend;
 import com.learnmatrix.entity.UserFriend.FriendshipStatus;
@@ -27,6 +28,7 @@ public class FriendService {
     private final UserFriendRepository userFriendRepository;
     private final FriendNotificationRepository friendNotificationRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     // Send friend request
     @Transactional
@@ -65,7 +67,7 @@ public class FriendService {
 
         userFriend = userFriendRepository.save(userFriend);
 
-        // Create notification
+        // Create notification (Legacy)
         FriendNotification notification = new FriendNotification();
         notification.setFriendshipId(userFriend.getFriendshipId());
         notification.setRecipientId(friendId);
@@ -74,6 +76,15 @@ public class FriendService {
         notification.setIsRead(false);
         notification.setCreatedAt(LocalDateTime.now());
         friendNotificationRepository.save(notification);
+
+        // Create generic notification (Real-time + Polling)
+        notificationService.createNotification(
+                friendId,
+                userId,
+                Notification.NotificationType.FRIEND_REQUEST,
+                "FRIENDSHIP",
+                userFriend.getFriendshipId(),
+                "sent you a friend request");
 
         return convertToDTO(userFriend, friend, userId);
     }
@@ -100,7 +111,7 @@ public class FriendService {
         friendship.setUpdatedAt(LocalDateTime.now());
         friendship = userFriendRepository.save(friendship);
 
-        // Create notification for requester
+        // Create notification for requester (Legacy)
         FriendNotification notification = new FriendNotification();
         notification.setFriendshipId(friendship.getFriendshipId());
         notification.setRecipientId(friendship.getUserId());
@@ -109,6 +120,15 @@ public class FriendService {
         notification.setIsRead(false);
         notification.setCreatedAt(LocalDateTime.now());
         friendNotificationRepository.save(notification);
+
+        // Create generic notification (Real-time + Polling)
+        notificationService.createNotification(
+                friendship.getUserId(),
+                userId,
+                Notification.NotificationType.FRIEND_ACCEPTED,
+                "FRIENDSHIP",
+                friendship.getFriendshipId(),
+                "accepted your friend request");
 
         User friend = userRepository.findById(friendship.getUserId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -138,7 +158,7 @@ public class FriendService {
         friendship.setUpdatedAt(LocalDateTime.now());
         userFriendRepository.save(friendship);
 
-        // Create notification for requester
+        // Create notification for requester (Legacy)
         FriendNotification notification = new FriendNotification();
         notification.setFriendshipId(friendship.getFriendshipId());
         notification.setRecipientId(friendship.getUserId());
@@ -147,6 +167,15 @@ public class FriendService {
         notification.setIsRead(false);
         notification.setCreatedAt(LocalDateTime.now());
         friendNotificationRepository.save(notification);
+
+        // Create generic notification (Real-time + Polling)
+        notificationService.createNotification(
+                friendship.getUserId(),
+                userId,
+                Notification.NotificationType.FRIEND_REJECTED,
+                "FRIENDSHIP",
+                friendship.getFriendshipId(),
+                "rejected your friend request");
     }
 
     // Remove friend/Cancel request

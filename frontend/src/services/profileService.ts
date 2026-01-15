@@ -175,7 +175,8 @@ class ProfileService {
   async getForumPosts(params: {
     page?: number;
     size?: number;
-    userId?: string;
+    search?: string;
+    postId?: string;
     sortBy?: 'newest' | 'oldest' | 'mostLiked';
   } = {}): Promise<{
     posts: ProfilePost[];
@@ -189,7 +190,8 @@ class ProfileService {
     const queryParams = new URLSearchParams();
     if (params.page !== undefined) queryParams.append('page', String(params.page));
     if (params.size !== undefined) queryParams.append('size', String(params.size));
-    if (params.userId) queryParams.append('userId', params.userId);
+    if (params.search) queryParams.append('search', params.search);
+    if (params.postId) queryParams.append('postId', params.postId);
     if (params.sortBy) queryParams.append('sortBy', params.sortBy);
 
     const response = await profileApi.get(`/api/profile/forum/posts?${queryParams.toString()}`);

@@ -1,4 +1,3 @@
-import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Auth from './pages/auth/Login';
 import ForgotPassword from './pages/auth/ForgotPassword';
@@ -17,6 +16,7 @@ import FriendsPage from './pages/friends/FriendsPage';
 import BattlesPage from './pages/battles/BattlesPage';
 import CreateBattle from './pages/battles/CreateBattle';
 import BattleArena from './pages/battles/BattleArena';
+import ChatPage from './pages/chat/ChatPage';
 import './index.css';
 
 function App() {
@@ -40,6 +40,7 @@ function App() {
         <Route path="/profile/dashboard" element={<AdminDashboard />} />
         <Route path="/forum" element={<Forum />} />
         <Route path="/friends" element={<FriendsPage />} />
+        <Route path="/chat" element={<ChatPage />} />
       </Routes>
     </Router>
   );
