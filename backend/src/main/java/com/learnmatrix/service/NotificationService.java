@@ -22,7 +22,7 @@ public class NotificationService {
 
     @Transactional
     public void createNotification(Long userId, Long actorId, Notification.NotificationType type,
-            String entityType, Long entityId) {
+            String entityType, Long entityId, String message) {
         // Don't create notification if user is acting on their own content
         if (userId.equals(actorId)) {
             return;
@@ -42,6 +42,7 @@ public class NotificationService {
         notification.setType(type);
         notification.setEntityType(entityType);
         notification.setEntityId(entityId);
+        notification.setMessage(message);
         notification.setIsRead(false);
         notification.setCreatedAt(LocalDateTime.now());
 
@@ -90,6 +91,7 @@ public class NotificationService {
         dto.setType(notification.getType().name());
         dto.setEntityType(notification.getEntityType());
         dto.setEntityId(notification.getEntityId());
+        dto.setMessage(notification.getMessage());
         dto.setIsRead(notification.getIsRead());
         dto.setCreatedAt(notification.getCreatedAt().toString());
 

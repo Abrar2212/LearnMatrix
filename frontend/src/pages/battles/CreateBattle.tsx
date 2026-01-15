@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import battleService from '../../services/battleService';
+import battleService, { Battle } from '../../services/battleService';
 import { onlineJudgeService, Problem } from '../../services/onlineJudgeService';
+import friendService, { Friend } from '../../services/friendService';
+import { profileService } from '../../services/profileService';
 import Navbar from '../../components/navbar/navbar';
 import ProblemsTable from '../../components/online-judge/ProblemsTable';
 import './CreateBattle.css';
@@ -12,7 +14,14 @@ const CreateBattle: React.FC = () => {
   const [selectedProblem, setSelectedProblem] = useState<number | null>(null);
   const [timeLimit, setTimeLimit] = useState<number>(30);
   const [opponentId, setOpponentId] = useState<string>('');
+  const [friends, setFriends] = useState<Friend[]>([]);
+  const [friendSearch, setFriendSearch] = useState<string>('');
+  const [selectedFriend, setSelectedFriend] = useState<Friend | null>(null);
   const [loading, setLoading] = useState(false);
+  const [pendingInvitations, setPendingInvitations] = useState<Battle[]>([]);
+  const [loadingPending, setLoadingPending] = useState<boolean>(false);
+  const [showModal, setShowModal] = useState<boolean>(false);
+  const [modalMessage, setModalMessage] = useState<string>('');
   const [loadingProblems, setLoadingProblems] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();
@@ -20,6 +29,23 @@ const CreateBattle: React.FC = () => {
   useEffect(() => {
     loadProblems();
   }, []);
+
+  useEffect(() => {
+    if (battleType === 'FRIEND') {
+      loadFriends();
+    }
+    // always refresh pending invitations when viewing the form
+    loadPendingInvitations();
+    // load current user id
+    (async () => {
+      try {
+        const me = await profileService.getCurrentUser();
+        setCurrentUserId(me.id);
+      } catch (err) {
+        console.error('Failed to load current user:', err);
+      }
+    })();
+  }, [battleType]);
 
   const loadProblems = async () => {
     try {
@@ -40,12 +66,14 @@ const CreateBattle: React.FC = () => {
     e.preventDefault();
     
     if (!selectedProblem) {
-      alert('Please select a problem');
+      setModalMessage('Please select a problem');
+      setShowModal(true);
       return;
     }
 
     if (battleType === 'FRIEND' && !opponentId) {
-      alert('Please enter opponent ID for friend battle');
+      setModalMessage('Please select an opponent for friend battle');
+      setShowModal(true);
       return;
     }
 
@@ -55,7 +83,7 @@ const CreateBattle: React.FC = () => {
         problemId: selectedProblem,
         battleType,
         timeLimit,
-        opponentId: battleType === 'FRIEND' ? parseInt(opponentId) : undefined,
+        opponentId: battleType === 'FRIEND' ? (selectedFriend ? selectedFriend.userId : parseInt(opponentId)) : undefined,
       });
 
       // For SELF battles, start immediately and navigate to battle arena
@@ -73,15 +101,73 @@ const CreateBattle: React.FC = () => {
           navigate(`/online-judge/problems/battle/${problem.slug}`);
         }
       } else {
-        // For FRIEND battles, navigate back to battles list
-        alert('Battle invitation sent!');
-        navigate('/battles');
+        // For FRIEND battles, show popup and refresh pending list
+        setModalMessage('Battle invitation sent!');
+        setShowModal(true);
+        await loadPendingInvitations();
       }
-    } catch (error) {
+    } catch (error: any) {
+      // Show detailed server error when available
       console.error('Failed to create battle:', error);
-      alert('Failed to create battle');
+      const serverMessage = error?.response?.data || error?.message || 'Failed to create battle';
+      const status = error?.response?.status;
+      setModalMessage(status ? `Failed to create battle (${status}): ${JSON.stringify(serverMessage)}` : `Failed to create battle: ${JSON.stringify(serverMessage)}`);
+      setShowModal(true);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadPendingInvitations = async () => {
+    try {
+      setLoadingPending(true);
+      const all = await battleService.getMyBattles();
+      const pend = (all || []).filter((b: Battle) => b.battleType === 'FRIEND' && b.status === 'PENDING');
+      setPendingInvitations(pend);
+    } catch (err) {
+      console.error('Failed to load pending invitations:', err);
+      setPendingInvitations([]);
+    } finally {
+      setLoadingPending(false);
+    }
+  };
+
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+
+  const handleCancelBattle = async (battleId: number) => {
+    try {
+      await battleService.cancelBattle(battleId);
+      setModalMessage('Invitation cancelled');
+      setShowModal(true);
+      await loadPendingInvitations();
+    } catch (err) {
+      console.error('Failed to cancel battle:', err);
+      setModalMessage('Failed to cancel invitation');
+      setShowModal(true);
+    }
+  };
+
+  const handleAcceptBattle = async (battleId: number) => {
+    try {
+      await battleService.acceptBattle(battleId);
+      setModalMessage('Invitation accepted');
+      setShowModal(true);
+      await loadPendingInvitations();
+      // Optionally navigate to battles list or start
+    } catch (err) {
+      console.error('Failed to accept battle:', err);
+      setModalMessage('Failed to accept invitation');
+      setShowModal(true);
+    }
+  };
+
+  const loadFriends = async () => {
+    try {
+      const data = await friendService.getFriends();
+      setFriends(data || []);
+    } catch (err) {
+      console.error('Failed to load friends:', err);
+      setFriends([]);
     }
   };
 
@@ -209,14 +295,45 @@ const CreateBattle: React.FC = () => {
             {battleType === 'FRIEND' && (
               <div className="form-group">
                 <label className="form-label">Opponent User ID</label>
+                <p className="text-sm text-gray-600 mb-2">Search and select a friend by username</p>
                 <input
-                  type="number"
-                  value={opponentId}
-                  onChange={(e) => setOpponentId(e.target.value)}
-                  placeholder="Enter opponent's user ID"
+                  type="text"
+                  placeholder="Search friends by username or name..."
+                  value={friendSearch}
+                  onChange={(e) => setFriendSearch(e.target.value)}
                   className="form-input"
-                  required
                 />
+
+                <div className="friends-selector">
+                  {friends.length === 0 ? (
+                    <p className="text-sm text-gray-600 mt-2">You have no friends to challenge.</p>
+                  ) : (
+                    friends
+                      .filter((f) =>
+                        f.username.toLowerCase().includes(friendSearch.toLowerCase()) ||
+                        f.fullName.toLowerCase().includes(friendSearch.toLowerCase())
+                      )
+                      .slice(0, 50)
+                      .map((f) => (
+                        <div
+                          key={f.friendshipId}
+                          className={`friend-select-item ${selectedFriend && selectedFriend.userId === f.userId ? 'selected' : ''}`}
+                          onClick={() => { setSelectedFriend(f); setOpponentId(f.userId.toString()); }}
+                        >
+                          <div className="friend-select-info">
+                            <strong>{f.fullName}</strong>
+                            <span className="username">@{f.username}</span>
+                          </div>
+                          <div className="friend-select-action">
+                            {selectedFriend && selectedFriend.userId === f.userId ? 'Selected' : 'Select'}
+                          </div>
+                        </div>
+                      ))
+                  )}
+                </div>
+                {selectedFriend && (
+                  <p className="text-sm text-green-600 mt-2">Selected opponent: {selectedFriend.fullName} (@{selectedFriend.username})</p>
+                )}
               </div>
             )}
 
@@ -239,6 +356,59 @@ const CreateBattle: React.FC = () => {
               </button>
             </div>
           </form>
+          {/* Pending Invitations Section */}
+          <div className="pending-section">
+            <h2 className="pending-title">Pending</h2>
+            {loadingPending ? (
+              <p className="text-sm text-gray-600">Loading pending invitations...</p>
+            ) : pendingInvitations.length === 0 ? (
+              <p className="text-sm text-gray-600">No pending invitations.</p>
+              ) : (
+              <div className="pending-list">
+                {pendingInvitations.map((b) => (
+                  <div key={b.battleId} className="pending-card">
+                    <div className="card-header">
+                      <div className="card-type">⚔️ FRIEND</div>
+                      <div className="card-badge">PENDING</div>
+                    </div>
+
+                    <div className="card-body">
+                      <h3 className="card-title">{b.problemTitle}</h3>
+
+                      <div className="card-row"><span className="label">Challenger:</span><span className="value">{b.challengerUsername}</span></div>
+                      <div className="card-row"><span className="label">Opponent:</span><span className="value">{b.opponentUsername || '—'}</span></div>
+                      <div className="card-row"><span className="label">Time Limit:</span><span className="value">{b.timeLimit} minutes</span></div>
+                    </div>
+
+                    <div className="card-footer">
+                      {currentUserId && currentUserId === String(b.challengerId) && (
+                        <button className="cancel-btn" onClick={() => handleCancelBattle(b.battleId)}>Cancel</button>
+                      )}
+
+                      {currentUserId && currentUserId === String(b.opponentId) && (
+                        <div className="opponent-actions">
+                          <button className="submit-btn" onClick={() => handleAcceptBattle(b.battleId)}>Accept</button>
+                          <button className="cancel-btn" onClick={() => handleCancelBattle(b.battleId)}>Decline</button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Modal popup for messages */}
+          {showModal && (
+            <div className="modal-backdrop" onClick={() => setShowModal(false)}>
+              <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                <p>{modalMessage}</p>
+                <div className="modal-actions">
+                  <button className="cancel-btn" onClick={() => setShowModal(false)}>Close</button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

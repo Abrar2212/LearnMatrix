@@ -25,4 +25,6 @@ public class BattleDTO {
     private Integer challengerXpEarned;
     private Integer opponentXpEarned;
     private LocalDateTime createdAt;
+    private Boolean challengerInArena;
+    private Boolean opponentInArena;
 }

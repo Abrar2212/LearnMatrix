@@ -34,6 +34,9 @@ public class Notification {
     @Column(name = "entity_id")
     private Long entityId; // ID of post, comment, or reply
 
+    @Column(name = "message", length = 500)
+    private String message; // Descriptive notification message
+
     @Column(name = "is_read")
     private Boolean isRead = false;
 
@@ -51,6 +54,8 @@ public class Notification {
         FRIEND_REQUEST,
         FRIEND_ACCEPTED,
         FRIEND_REJECTED,
+        BATTLE_INVITE,
+        BATTLE_ACCEPTED,
         POST_LIKE,
         COMMENT_LIKE,
         POST_COMMENT,

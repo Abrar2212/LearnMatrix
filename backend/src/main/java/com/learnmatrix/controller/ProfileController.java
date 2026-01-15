@@ -439,12 +439,15 @@ public class ProfileController {
                 likedNow = true;
 
                 // Create notification for post owner
+                Optional<User> likerOpt = userRepository.findById(authenticatedUserId);
+                String likerName = likerOpt.map(User::getUsername).orElse("Someone");
                 notificationService.createNotification(
                         post.getUserId(),
                         authenticatedUserId,
                         Notification.NotificationType.POST_LIKE,
                         "POST",
-                        postId);
+                        postId,
+                        likerName + " liked your post");
             }
 
             UserPost updated = userPostRepository.save(post);
@@ -489,12 +492,15 @@ public class ProfileController {
             userPostRepository.save(post);
 
             // Create notification for post owner
+            Optional<User> commenterOpt = userRepository.findById(authenticatedUserId);
+            String commenterName = commenterOpt.map(User::getUsername).orElse("Someone");
             notificationService.createNotification(
                     post.getUserId(),
                     authenticatedUserId,
                     Notification.NotificationType.POST_COMMENT,
                     "POST",
-                    postId);
+                    postId,
+                    commenterName + " commented on your post");
 
             // Get user info for response
             Optional<User> userOpt = userRepository.findById(authenticatedUserId);
@@ -575,12 +581,15 @@ public class ProfileController {
 
             // Create notification for parent comment owner (reuse already fetched
             // parentComment)
+            Optional<User> replierOpt = userRepository.findById(authenticatedUserId);
+            String replierName = replierOpt.map(User::getUsername).orElse("Someone");
             notificationService.createNotification(
                     parentComment.getUserId(),
                     authenticatedUserId,
                     Notification.NotificationType.COMMENT_REPLY,
                     "COMMENT",
-                    commentId);
+                    commentId,
+                    replierName + " replied to your comment");
 
             // Get user info for response
             Optional<User> userOpt = userRepository.findById(authenticatedUserId);
@@ -653,12 +662,15 @@ public class ProfileController {
                 comment.setLikes(comment.getLikes() + 1);
 
                 // Create notification for comment owner
+                Optional<User> commentLikerOpt = userRepository.findById(authenticatedUserId);
+                String commentLikerName = commentLikerOpt.map(User::getUsername).orElse("Someone");
                 notificationService.createNotification(
                         comment.getUserId(),
                         authenticatedUserId,
                         Notification.NotificationType.COMMENT_LIKE,
                         "COMMENT",
-                        commentId);
+                        commentId,
+                        commentLikerName + " liked your comment");
             }
 
             PostComment updated = postCommentRepository.save(comment);

@@ -26,6 +26,8 @@ export interface Battle {
   challengerXpEarned: number;
   opponentXpEarned: number;
   createdAt: string;
+  challengerInArena?: boolean;
+  opponentInArena?: boolean;
 }
 
 export interface SubmitBattleCodeRequest {
@@ -86,6 +88,30 @@ const battleService = {
 
   getActiveBattles: async (): Promise<Battle[]> => {
     const response = await api.get('/battles/active');
+    return response.data;
+  },
+
+  // Cancel a battle (creator or opponent can cancel/decline)
+  cancelBattle: async (battleId: number): Promise<any> => {
+    const response = await api.delete(`/battles/${battleId}`);
+    return response.data;
+  },
+
+  // Accept a pending friend battle (opponent)
+  acceptBattle: async (battleId: number): Promise<Battle> => {
+    const response = await api.post(`/battles/${battleId}/accept`);
+    return response.data;
+  },
+
+  // Mark that current user has joined the battle arena
+  joinArena: async (battleId: number): Promise<Battle> => {
+    const response = await api.post(`/battles/${battleId}/join-arena`);
+    return response.data;
+  },
+
+  // Surrender the battle (gives win to opponent)
+  surrenderBattle: async (battleId: number): Promise<Battle> => {
+    const response = await api.post(`/battles/${battleId}/surrender`);
     return response.data;
   },
 

@@ -57,6 +57,12 @@ public class Battle {
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    @Column(name = "challenger_in_arena")
+    private Boolean challengerInArena = false;
+
+    @Column(name = "opponent_in_arena")
+    private Boolean opponentInArena = false;
+
     public enum BattleType {
         SELF, FRIEND, RANDOM
     }

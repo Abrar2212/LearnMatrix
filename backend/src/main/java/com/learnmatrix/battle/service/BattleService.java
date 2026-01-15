@@ -17,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import com.learnmatrix.service.NotificationService;
+import com.learnmatrix.entity.Notification;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -28,6 +30,7 @@ public class BattleService {
     private final BattleSubmissionRepository battleSubmissionRepository;
     private final ProblemRepository problemRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     @Transactional
     public BattleDTO createBattle(CreateBattleRequest request, Long userId) {
@@ -54,6 +57,140 @@ public class BattleService {
         }
 
         battle = battleRepository.save(battle);
+        // Create notification for opponent when inviting for a friend battle
+        if (request.getBattleType() == BattleType.FRIEND && request.getOpponentId() != null) {
+            String message = String.format("%s invited you to a battle on problem: %s",
+                    challenger.getUsername(), problem.getTitle());
+            notificationService.createNotification(
+                    battle.getOpponent().getUserId(),
+                    challenger.getUserId(),
+                    Notification.NotificationType.BATTLE_INVITE,
+                    "BATTLE",
+                    battle.getBattleId(),
+                    message);
+        }
+        return convertToDTO(battle);
+    }
+
+    @Transactional
+    public BattleDTO acceptBattle(Long battleId, Long userId) {
+        Battle battle = battleRepository.findById(battleId)
+                .orElseThrow(() -> new RuntimeException("Battle not found"));
+
+        if (battle.getOpponent() == null || !battle.getOpponent().getUserId().equals(userId)) {
+            throw new RuntimeException("Only the opponent can accept this battle");
+        }
+
+        if (battle.getStatus() != BattleStatus.PENDING) {
+            throw new RuntimeException("Battle is not in a pending state");
+        }
+
+        battle.setStatus(BattleStatus.ACTIVE);
+        battle.setStartTime(LocalDateTime.now());
+        battle = battleRepository.save(battle);
+
+        // Notify challenger that opponent accepted
+        String message = String.format("%s accepted your battle invitation for problem: %s",
+                battle.getOpponent().getUsername(), battle.getProblem().getTitle());
+        notificationService.createNotification(
+                battle.getChallenger().getUserId(),
+                battle.getOpponent().getUserId(),
+                Notification.NotificationType.BATTLE_ACCEPTED,
+                "BATTLE",
+                battle.getBattleId(),
+                message);
+
+        return convertToDTO(battle);
+    }
+
+    @Transactional
+    public BattleDTO joinArena(Long battleId, Long userId) {
+        Battle battle = battleRepository.findById(battleId)
+                .orElseThrow(() -> new RuntimeException("Battle not found"));
+
+        Long challengerId = battle.getChallenger().getUserId();
+        Long opponentId = battle.getOpponent() != null ? battle.getOpponent().getUserId() : null;
+
+        if (!challengerId.equals(userId) && (opponentId == null || !opponentId.equals(userId))) {
+            throw new RuntimeException("You are not a participant in this battle");
+        }
+
+        if (battle.getStatus() != BattleStatus.ACTIVE) {
+            throw new RuntimeException("Battle is not active");
+        }
+
+        // Mark the player as joined in the arena
+        if (challengerId.equals(userId)) {
+            battle.setChallengerInArena(true);
+        } else if (opponentId != null && opponentId.equals(userId)) {
+            battle.setOpponentInArena(true);
+        }
+
+        // Start the battle timer when BOTH players have joined
+        if (battle.getChallengerInArena() && battle.getOpponentInArena() && battle.getStartTime() == null) {
+            battle.setStartTime(LocalDateTime.now());
+        }
+
+        battle = battleRepository.save(battle);
+        return convertToDTO(battle);
+    }
+
+    @Transactional
+    public void cancelBattle(Long battleId, Long userId) {
+        Battle battle = battleRepository.findById(battleId)
+                .orElseThrow(() -> new RuntimeException("Battle not found"));
+
+        Long challengerId = battle.getChallenger().getUserId();
+        Long opponentId = battle.getOpponent() != null ? battle.getOpponent().getUserId() : null;
+
+        if (!challengerId.equals(userId) && (opponentId == null || !opponentId.equals(userId))) {
+            throw new RuntimeException("Only participants can cancel this battle");
+        }
+
+        battle.setStatus(BattleStatus.CANCELLED);
+        battleRepository.save(battle);
+
+        // Clean up any related notifications
+        notificationService.deleteByEntity("BATTLE", battleId);
+    }
+
+    @Transactional
+    public BattleDTO surrenderBattle(Long battleId, Long userId) {
+        Battle battle = battleRepository.findById(battleId)
+                .orElseThrow(() -> new RuntimeException("Battle not found"));
+
+        if (battle.getStatus() != BattleStatus.ACTIVE) {
+            throw new RuntimeException("Battle is not active");
+        }
+
+        Long challengerId = battle.getChallenger().getUserId();
+        Long opponentId = battle.getOpponent() != null ? battle.getOpponent().getUserId() : null;
+
+        if (!challengerId.equals(userId) && (opponentId == null || !opponentId.equals(userId))) {
+            throw new RuntimeException("You are not a participant in this battle");
+        }
+
+        // Set winner as the other player
+        if (challengerId.equals(userId)) {
+            battle.setWinner(battle.getOpponent());
+            battle.setOpponentXpEarned(100); // Winner gets XP
+            battle.setChallengerXpEarned(-30); // Surrenderer loses XP
+        } else {
+            battle.setWinner(battle.getChallenger());
+            battle.setChallengerXpEarned(100);
+            battle.setOpponentXpEarned(-30);
+        }
+
+        battle.setStatus(BattleStatus.COMPLETED);
+        battle.setEndTime(LocalDateTime.now());
+        battle = battleRepository.save(battle);
+
+        // Update user XP
+        updateUserXP(battle.getChallenger(), battle.getChallengerXpEarned());
+        if (battle.getOpponent() != null) {
+            updateUserXP(battle.getOpponent(), battle.getOpponentXpEarned());
+        }
+
         return convertToDTO(battle);
     }
 
@@ -101,76 +238,139 @@ public class BattleService {
     }
 
     private void calculateBattleResults(Battle battle) {
-        BattleSubmission challengerSubmission = battleSubmissionRepository
-                .findFirstByBattle_BattleIdAndUser_UserIdOrderBySubmittedAtDesc(
-                        battle.getBattleId(), battle.getChallenger().getUserId())
-                .orElse(null);
+        // Get all submissions for both players
+        List<BattleSubmission> challengerSubmissions = battleSubmissionRepository
+                .findByBattle_BattleIdAndUser_UserIdOrderBySubmittedAtDesc(
+                        battle.getBattleId(), battle.getChallenger().getUserId());
+
+        BattleSubmission challengerBest = challengerSubmissions.isEmpty() ? null : challengerSubmissions.get(0);
+        int challengerSubmissionCount = challengerSubmissions.size();
 
         if (battle.getBattleType() == BattleType.SELF) {
             // Check if submission status is "Accepted" or "ACCEPTED" (case-insensitive)
-            boolean isAccepted = challengerSubmission != null &&
-                    challengerSubmission.getStatus() != null &&
-                    challengerSubmission.getStatus().equalsIgnoreCase("Accepted");
+            boolean isAccepted = challengerBest != null &&
+                    challengerBest.getStatus() != null &&
+                    challengerBest.getStatus().equalsIgnoreCase("Accepted");
 
             if (isAccepted) {
-                int xpEarned = calculateXP(battle, challengerSubmission);
+                int xpEarned = calculateXP(battle, challengerBest);
                 battle.setChallengerXpEarned(xpEarned);
                 battle.setWinner(battle.getChallenger());
 
                 // Update user XP
-                User challenger = battle.getChallenger();
-                challenger.setTotalXp(challenger.getTotalXp() + xpEarned);
-                userRepository.save(challenger);
+                updateUserXP(battle.getChallenger(), xpEarned);
             } else {
-                battle.setChallengerXpEarned(-10); // Penalty for failure
-                User challenger = battle.getChallenger();
-                challenger.setTotalXp(Math.max(0, challenger.getTotalXp() - 10));
-                userRepository.save(challenger);
+                // Penalty based on submission count
+                int penalty = Math.min(10 + (challengerSubmissionCount * 5), 50);
+                battle.setChallengerXpEarned(-penalty);
+                updateUserXP(battle.getChallenger(), -penalty);
             }
         } else if (battle.getBattleType() == BattleType.FRIEND && battle.getOpponent() != null) {
-            BattleSubmission opponentSubmission = battleSubmissionRepository
-                    .findFirstByBattle_BattleIdAndUser_UserIdOrderBySubmittedAtDesc(
-                            battle.getBattleId(), battle.getOpponent().getUserId())
-                    .orElse(null);
+            List<BattleSubmission> opponentSubmissions = battleSubmissionRepository
+                    .findByBattle_BattleIdAndUser_UserIdOrderBySubmittedAtDesc(
+                            battle.getBattleId(), battle.getOpponent().getUserId());
+
+            BattleSubmission opponentBest = opponentSubmissions.isEmpty() ? null : opponentSubmissions.get(0);
+            int opponentSubmissionCount = opponentSubmissions.size();
+
+            // Check status case-insensitively
+            boolean challengerAccepted = challengerBest != null &&
+                    challengerBest.getStatus() != null &&
+                    challengerBest.getStatus().equalsIgnoreCase("Accepted");
+
+            boolean opponentAccepted = opponentBest != null &&
+                    opponentBest.getStatus() != null &&
+                    opponentBest.getStatus().equalsIgnoreCase("Accepted");
 
             int challengerXP = 0;
             int opponentXP = 0;
 
-            // Check status case-insensitively
-            boolean challengerAccepted = challengerSubmission != null &&
-                    challengerSubmission.getStatus() != null &&
-                    challengerSubmission.getStatus().equalsIgnoreCase("Accepted");
+            // Determine winner and award XP
+            if (challengerAccepted && opponentAccepted) {
+                // Both solved - compare times/scores
+                int challengerScore = calculateXP(battle, challengerBest);
+                int opponentScore = calculateXP(battle, opponentBest);
 
-            boolean opponentAccepted = opponentSubmission != null &&
-                    opponentSubmission.getStatus() != null &&
-                    opponentSubmission.getStatus().equalsIgnoreCase("Accepted");
+                if (challengerScore > opponentScore) {
+                    challengerXP = 100; // Winner
+                    opponentXP = -30; // Loser
+                    battle.setWinner(battle.getChallenger());
+                } else if (opponentScore > challengerScore) {
+                    challengerXP = -30; // Loser
+                    opponentXP = 100; // Winner
+                    battle.setWinner(battle.getOpponent());
+                } else {
+                    // Draw - both get smaller reward
+                    challengerXP = 50;
+                    opponentXP = 50;
+                }
+            } else if (challengerAccepted) {
+                // Only challenger solved
+                challengerXP = 100;
+                opponentXP = -30;
+                battle.setWinner(battle.getChallenger());
+            } else if (opponentAccepted) {
+                // Only opponent solved
+                challengerXP = -30;
+                opponentXP = 100;
+                battle.setWinner(battle.getOpponent());
+            } else {
+                // Neither solved - determine winner based on who did better (fewer submissions
+                // = better)
+                if (challengerSubmissionCount < opponentSubmissionCount) {
+                    // Challenger tried less, wins
+                    challengerXP = 100;
+                    opponentXP = -30;
+                    battle.setWinner(battle.getChallenger());
+                } else if (opponentSubmissionCount < challengerSubmissionCount) {
+                    // Opponent tried less, wins
+                    challengerXP = -30;
+                    opponentXP = 100;
+                    battle.setWinner(battle.getOpponent());
+                } else {
+                    // Same number of attempts - check if they have any submissions at all
+                    if (challengerSubmissionCount == 0 && opponentSubmissionCount == 0) {
+                        // Both did nothing - draw with penalties
+                        challengerXP = -30;
+                        opponentXP = -30;
+                    } else {
+                        // Same attempts, compare best scores
+                        int challengerScore = challengerBest != null && challengerBest.getScore() != null
+                                ? challengerBest.getScore().intValue()
+                                : 0;
+                        int opponentScore = opponentBest != null && opponentBest.getScore() != null
+                                ? opponentBest.getScore().intValue()
+                                : 0;
 
-            if (challengerAccepted) {
-                challengerXP = calculateXP(battle, challengerSubmission);
-            }
-
-            if (opponentAccepted) {
-                opponentXP = calculateXP(battle, opponentSubmission);
+                        if (challengerScore > opponentScore) {
+                            challengerXP = 100;
+                            opponentXP = -30;
+                            battle.setWinner(battle.getChallenger());
+                        } else if (opponentScore > challengerScore) {
+                            challengerXP = -30;
+                            opponentXP = 100;
+                            battle.setWinner(battle.getOpponent());
+                        } else {
+                            // Exactly equal - draw
+                            challengerXP = -30;
+                            opponentXP = -30;
+                        }
+                    }
+                }
             }
 
             battle.setChallengerXpEarned(challengerXP);
             battle.setOpponentXpEarned(opponentXP);
 
-            if (challengerXP > opponentXP) {
-                battle.setWinner(battle.getChallenger());
-            } else if (opponentXP > challengerXP) {
-                battle.setWinner(battle.getOpponent());
-            }
-
             // Update user XPs
-            User challenger = battle.getChallenger();
-            challenger.setTotalXp(challenger.getTotalXp() + challengerXP);
-            userRepository.save(challenger);
-
-            User opponent = battle.getOpponent();
-            opponent.setTotalXp(opponent.getTotalXp() + opponentXP);
-            userRepository.save(opponent);
+            updateUserXP(battle.getChallenger(), challengerXP);
+            updateUserXP(battle.getOpponent(), opponentXP);
         }
+    }
+
+    private void updateUserXP(User user, int xpChange) {
+        user.setTotalXp(Math.max(0, user.getTotalXp() + xpChange));
+        userRepository.save(user);
     }
 
     private int calculateXP(Battle battle, BattleSubmission submission) {
@@ -237,6 +437,41 @@ public class BattleService {
         submission.setMemoryUsed(request.getMemoryUsed());
 
         submission = battleSubmissionRepository.save(submission);
+
+        // Auto-determine winner if this submission is 100% accurate
+        if ("ACCEPTED".equalsIgnoreCase(request.getStatus()) ||
+                (request.getTestCasesPassed() != null && request.getTotalTestCases() != null &&
+                        request.getTestCasesPassed().equals(request.getTotalTestCases()))) {
+
+            // Check if battle is still active
+            if (battle.getStatus() == BattleStatus.ACTIVE) {
+                Long challengerId = battle.getChallenger().getUserId();
+                Long opponentId = battle.getOpponent() != null ? battle.getOpponent().getUserId() : null;
+
+                // Set winner
+                battle.setWinner(user);
+                battle.setStatus(BattleStatus.COMPLETED);
+                battle.setEndTime(LocalDateTime.now());
+
+                // Calculate XP
+                if (challengerId.equals(userId)) {
+                    battle.setChallengerXpEarned(100); // Winner gets more XP
+                    battle.setOpponentXpEarned(-30); // Loser loses XP
+                } else {
+                    battle.setOpponentXpEarned(100);
+                    battle.setChallengerXpEarned(-30);
+                }
+
+                battle = battleRepository.save(battle);
+
+                // Update user XP
+                updateUserXP(battle.getChallenger(), battle.getChallengerXpEarned());
+                if (battle.getOpponent() != null) {
+                    updateUserXP(battle.getOpponent(), battle.getOpponentXpEarned());
+                }
+            }
+        }
+
         return convertToSubmissionDTO(submission);
     }
 
@@ -274,6 +509,8 @@ public class BattleService {
         dto.setChallengerXpEarned(battle.getChallengerXpEarned());
         dto.setOpponentXpEarned(battle.getOpponentXpEarned());
         dto.setCreatedAt(battle.getCreatedAt());
+        dto.setChallengerInArena(battle.getChallengerInArena());
+        dto.setOpponentInArena(battle.getOpponentInArena());
 
         return dto;
     }
