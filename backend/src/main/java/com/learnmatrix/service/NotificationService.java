@@ -25,7 +25,12 @@ public class NotificationService {
     public void createNotification(Long userId, Long actorId, Notification.NotificationType type,
             String entityType, Long entityId, String message) {
         // Don't create notification if user is acting on their own content
-        if (userId.equals(actorId)) {
+        // Exception: System/Admin notifications where we might use self as actor
+        if (userId.equals(actorId) &&
+                !type.equals(Notification.NotificationType.APP_APPROVED) &&
+                !type.equals(Notification.NotificationType.APP_REJECTED) &&
+                !type.equals(Notification.NotificationType.PROB_APPROVED) &&
+                !type.equals(Notification.NotificationType.PROB_REJECTED)) {
             return;
         }
 
@@ -52,10 +57,18 @@ public class NotificationService {
         // Send real-time notification
         userRepository.findById(userId).ifPresent(user -> {
             NotificationDTO dto = convertToDTO(savedNotification);
-            messagingTemplate.convertAndSendToUser(
-                    user.getUsername(),
-                    "/queue/notifications",
-                    dto);
+            System.out.println("Sending notification to user: " + user.getUsername() + ", type: " + type);
+            try {
+                messagingTemplate.convertAndSendToUser(
+                        user.getUsername(),
+                        "/queue/notifications",
+                        dto);
+                System.out.println(
+                        "Notification sent via WebSocket to /user/" + user.getUsername() + "/queue/notifications");
+            } catch (Exception e) {
+                System.err.println("Failed to send WebSocket notification: " + e.getMessage());
+                e.printStackTrace();
+            }
         });
     }
 

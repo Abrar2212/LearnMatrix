@@ -59,7 +59,7 @@ button {
   text-transform: uppercase;
   transition: all 0.3s ease;
   cursor: pointer;
-  width: 190px;
+ 
 }
 
 button:hover {

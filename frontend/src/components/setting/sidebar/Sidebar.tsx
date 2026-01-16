@@ -63,22 +63,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activeItem, onItemClick, isAdmin }) =
           ))}
         </div>
 
-        {isAdmin && adminItems.length > 0 && (
-          <div className="sidebar-section">
-            <div className="sidebar-section-title" style={{ color: '#f59e0b' }}>Admin</div>
-            {adminItems.map((item) => (
-              <a
-                key={item.label}
-                href="#"
-                onClick={(e) => handleClick(e, item.label)}
-                className={`sidebar-item ${activeItem === item.label ? 'active' : ''}`}
-                style={{ color: '#f59e0b' }}
-              >
-                {item.label}
-              </a>
-            ))}
-          </div>
-        )}
+        
 
 
       </nav>

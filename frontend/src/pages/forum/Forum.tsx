@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import gsap from 'gsap';
 // Kept if needed by other logic, but usually we remove. PostModal uses its own Modal? PostModal uses reusable Modal. 
@@ -39,12 +39,32 @@ const Forum: React.FC = () => {
 
   // Filters
   const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(searchQuery);
   const [targetPostId, setTargetPostId] = useState(searchParams.get('postId') || '');
   const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'mostLiked'>(
     (searchParams.get('sortBy') as any) || 'newest'
   );
   const [currentPage, setCurrentPage] = useState(Number(searchParams.get('page')) || 0);
   const pageSize = 10;
+  const isInitialMount = useRef(true);
+
+  // Debounce search query
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+    }, 200);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchQuery]);
+
+  // Reset page when search query changes
+  useEffect(() => {
+    if (!isInitialMount.current && searchQuery !== searchParams.get('search')) {
+      setCurrentPage(0);
+    }
+  }, [debouncedSearchQuery]);
 
   useEffect(() => {
     const fetchCurrentUser = async () => {
@@ -64,37 +84,51 @@ const Forum: React.FC = () => {
       const data = await profileService.getForumPosts({
         page: currentPage,
         size: pageSize,
-        search: searchQuery || undefined,
+        search: debouncedSearchQuery || undefined,
         postId: targetPostId || undefined,
         sortBy,
       });
       setForumData(data);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to fetch forum posts:', err);
+      // Set empty data on error to prevent UI break
+      setForumData({
+        posts: [],
+        currentPage: 0,
+        totalPages: 0,
+        totalElements: 0,
+        size: pageSize,
+        hasNext: false,
+        hasPrevious: false
+      });
     } finally {
       setLoading(false);
     }
-  }, [currentPage, searchQuery, targetPostId, sortBy]);
+  }, [currentPage, debouncedSearchQuery, targetPostId, sortBy]);
 
   useEffect(() => {
     fetchPosts();
+    isInitialMount.current = false;
   }, [fetchPosts]);
 
-  // Update URL params when filters change
+  // Update URL params when filters change (throttled)
   useEffect(() => {
-    const params = new URLSearchParams();
-    if (currentPage > 0) params.set('page', String(currentPage));
-    if (searchQuery) params.set('search', searchQuery);
-    if (targetPostId) params.set('postId', targetPostId);
-    if (sortBy !== 'newest') params.set('sortBy', sortBy);
-    setSearchParams(params);
-  }, [currentPage, searchQuery, targetPostId, sortBy, setSearchParams]);
+    const handler = setTimeout(() => {
+      const params = new URLSearchParams();
+      if (currentPage > 0) params.set('page', String(currentPage));
+      if (debouncedSearchQuery) params.set('search', debouncedSearchQuery);
+      if (targetPostId) params.set('postId', targetPostId);
+      if (sortBy !== 'newest') params.set('sortBy', sortBy);
+      setSearchParams(params, { replace: true });
+    }, 50);
+    
+    return () => clearTimeout(handler);
+  }, [currentPage, debouncedSearchQuery, targetPostId, sortBy]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    setTargetPostId(''); // Clear post ID filtering when searching
+    setTargetPostId('');
     setCurrentPage(0);
-    fetchPosts();
   };
 
   const handleSortChange = (newSort: 'newest' | 'oldest' | 'mostLiked') => {
@@ -397,18 +431,16 @@ const Forum: React.FC = () => {
             <div className="forum-sidebar-card">
               <h3>Filters</h3>
 
-              <form className="forum-filter-group" onSubmit={handleSearch}>
+              <div className="forum-filter-group">
                 <label>Search Posts</label>
                 <div className="forum-search-box">
                   <input
                     type="text"
-                    placeholder="Search by name or username..."
+                    placeholder="Search by username or name..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
+                    autoComplete="off"
                   />
-                  <button type="submit" className="search-icon-btn">
-                    <i className="fas fa-search"></i>
-                  </button>
                 </div>
                 {searchQuery && (
                   <button
@@ -416,6 +448,7 @@ const Forum: React.FC = () => {
                     className="filter-clear-btn"
                     onClick={() => {
                       setSearchQuery('');
+                      setDebouncedSearchQuery('');
                       setCurrentPage(0);
                     }}
                   >
@@ -435,7 +468,7 @@ const Forum: React.FC = () => {
                     Show All Posts
                   </button>
                 )}
-              </form>
+              </div>
 
               <div className="forum-filter-group">
                 <label>Sort By</label>

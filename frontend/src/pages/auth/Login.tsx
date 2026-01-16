@@ -96,7 +96,7 @@ export default function Auth() {
         <div className="mobile-tab-nav">
           <button
             type="button"
-            className={`tab-btn ${!isSignUp ? 'active' : ''}`}
+            className={`tab-btn bt1 ${!isSignUp ? 'active' : ''}`}
             onClick={() => {
               setIsSignUp(false);
               setError('');
@@ -107,7 +107,7 @@ export default function Auth() {
           </button>
           <button
             type="button"
-            className={`tab-btn ${isSignUp ? 'active' : ''}`}
+            className={`tab-btn btn1 ${isSignUp ? 'active' : ''}`}
             onClick={() => {
               setIsSignUp(true);
               setError('');

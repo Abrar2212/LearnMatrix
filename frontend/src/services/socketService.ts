@@ -92,7 +92,9 @@ class SocketService {
         const subscriptionLogic = () => {
             if (this.stompClient && this.connected) {
                 console.log(`📡 Subscribing to notifications for ${username}`);
-                const subscription = this.stompClient.subscribe(`/user/${username}/queue/notifications`, (payload: any) => {
+                // Subscribe to the standard user destination path
+                // Spring converts /user/queue/notifications -> /queue/notifications-user[session]
+                const subscription = this.stompClient.subscribe(`/user/queue/notifications`, (payload: any) => {
                     const notification = JSON.parse(payload.body);
                     console.log('🔔 Notification received:', notification);
                     onNotificationReceived(notification);

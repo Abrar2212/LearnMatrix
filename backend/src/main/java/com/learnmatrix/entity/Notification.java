@@ -59,6 +59,12 @@ public class Notification {
         POST_LIKE,
         COMMENT_LIKE,
         POST_COMMENT,
-        COMMENT_REPLY
+        COMMENT_REPLY,
+        CONTRIB_APP,
+        APP_APPROVED,
+        APP_REJECTED,
+        CONTRIB_PROB,
+        PROB_APPROVED,
+        PROB_REJECTED
     }
 }

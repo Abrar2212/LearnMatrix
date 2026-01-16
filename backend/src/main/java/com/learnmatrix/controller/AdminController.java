@@ -21,6 +21,7 @@ public class AdminController {
 
     private final ContributorApplicationService applicationService;
     private final ContributorProblemService problemService;
+    private final com.learnmatrix.service.ProfileService profileService;
 
     @GetMapping("/applications")
     public ResponseEntity<List<ContributorApplicationDTO>> getAllApplications() {
@@ -80,5 +81,22 @@ public class AdminController {
         String notes = body != null ? body.get("notes") : null;
         Problem rejected = problemService.rejectProblem(problemId, notes);
         return ResponseEntity.ok(rejected);
+    }
+
+    @DeleteMapping("/problems/{problemId}")
+    public ResponseEntity<?> deleteProblem(@PathVariable Long problemId) {
+        problemService.deleteProblem(problemId);
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/contributors")
+    public ResponseEntity<List<com.learnmatrix.dto.ProfileDTO>> getAllContributors() {
+        return ResponseEntity.ok(profileService.getAllContributors());
+    }
+
+    @PostMapping("/contributors/{userId}/revoke")
+    public ResponseEntity<?> revokeContributor(@PathVariable Long userId) {
+        profileService.revokeContributorStatus(userId);
+        return ResponseEntity.ok().build();
     }
 }

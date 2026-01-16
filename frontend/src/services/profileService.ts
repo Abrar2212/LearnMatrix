@@ -294,6 +294,23 @@ class ProfileService {
     return response.data;
   }
 
+  async deleteProblem(problemId: number): Promise<void> {
+    await profileApi.delete(`/api/admin/problems/${problemId}`);
+  }
+
+  async getContributors(): Promise<UserProfile[]> {
+    const response = await profileApi.get('/api/admin/contributors');
+    // Map response if necessary, assuming API returns User entities or DTOs compatible with UserProfile
+    // The API returns ProfileDTOs, which mapResponse handles if format matches. 
+    // Let's assume response.data is List<ProfileDTO>.
+    // Verify ProfileDTO vs UserProfile: ProfileDTO fields match UserProfile interface mostly.
+    return response.data;
+  }
+
+  async revokeContributor(userId: string): Promise<void> {
+    await profileApi.post(`/api/admin/contributors/${userId}/revoke`);
+  }
+
   async checkUsernameAvailability(username: string): Promise<{ available: boolean; message: string }> {
     const response = await profileApi.get('/api/profile/check-username', {
       params: { username }
