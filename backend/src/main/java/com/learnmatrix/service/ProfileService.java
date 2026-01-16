@@ -5,6 +5,7 @@ import com.learnmatrix.entity.User;
 import com.learnmatrix.repository.UserRepository;
 import com.learnmatrix.onlinejudge.repository.SubmissionRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +16,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ProfileService {
 
     private final UserRepository userRepository;
@@ -109,6 +111,32 @@ public class ProfileService {
         user.setCoverPhotoUrl(coverUrl);
         userRepository.save(user);
         return coverUrl;
+    }
+
+    @Transactional
+    public void revokeContributorStatus(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (Boolean.TRUE.equals(user.getIsContributor())) {
+            log.info("Revoking contributor status for user {}", userId);
+            user.setIsContributor(false);
+            // Remove contributor role (Role ID 2) if present
+            if (user.getRoles() != null) {
+                user.getRoles().removeIf(role -> role.getRoleId() == 2);
+            }
+            userRepository.save(user);
+            log.info("Contributor status revoked and saved for user {}", userId);
+        } else {
+            log.warn("User {} is not a contributor, skipping revocation", userId);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProfileDTO> getAllContributors() {
+        return userRepository.findByIsContributorTrue().stream()
+                .map(this::mapToProfileDTO)
+                .collect(Collectors.toList());
     }
 
     private ProfileDTO mapToProfileDTO(User user) {

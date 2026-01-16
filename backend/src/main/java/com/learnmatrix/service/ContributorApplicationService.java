@@ -21,6 +21,7 @@ public class ContributorApplicationService {
 
     private final ContributorApplicationRepository applicationRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     @Transactional
     public ContributorApplicationDTO submitApplication(Long userId, ContributorApplicationDTO dto) {
@@ -51,6 +52,18 @@ public class ContributorApplicationService {
 
         application = applicationRepository.save(application);
         log.info("Application submitted successfully with ID: {}", application.getId());
+
+        // Notify Admins
+        List<User> admins = userRepository.findByIsAdminTrue();
+        for (User admin : admins) {
+            notificationService.createNotification(
+                    admin.getUserId(),
+                    userId,
+                    com.learnmatrix.entity.Notification.NotificationType.CONTRIB_APP,
+                    "APPLICATION",
+                    application.getId(),
+                    user.getFullName() + " applied to be a contributor");
+        }
 
         return convertToDTO(application);
     }
@@ -115,6 +128,15 @@ public class ContributorApplicationService {
         user.setIsContributor(true);
         userRepository.save(user);
 
+        // Notify User
+        notificationService.createNotification(
+                user.getUserId(),
+                user.getUserId(), // System/Self notification
+                com.learnmatrix.entity.Notification.NotificationType.APP_APPROVED,
+                "APPLICATION",
+                application.getId(),
+                "Your contributor application has been approved!");
+
         log.info("User {} granted contributor access", user.getUserId());
         return application;
     }
@@ -126,11 +148,24 @@ public class ContributorApplicationService {
         ContributorApplication application = applicationRepository.findById(applicationId)
                 .orElseThrow(() -> new RuntimeException("Application not found"));
 
+        User user = userRepository.findById(application.getUserId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
         application.setStatus(ContributorApplication.ApplicationStatus.REJECTED);
         application.setReviewedAt(LocalDateTime.now());
         application.setAdminNotes(notes);
 
         application = applicationRepository.save(application);
+
+        // Notify User
+        notificationService.createNotification(
+                user.getUserId(),
+                user.getUserId(),
+                com.learnmatrix.entity.Notification.NotificationType.APP_REJECTED,
+                "APPLICATION",
+                application.getId(),
+                "Your contributor application has been rejected.");
+
         return application;
     }
 

@@ -27,6 +27,7 @@ public class ContributorProblemService {
     private final ProblemRepository problemRepository;
     private final UserRepository userRepository;
     private final ObjectMapper objectMapper;
+    private final NotificationService notificationService;
 
     @Transactional
     public ContributorProblemDTO createProblem(Long userId, ContributorProblemDTO dto) {
@@ -37,8 +38,10 @@ public class ContributorProblemService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         if (!Boolean.TRUE.equals(user.getIsContributor())) {
+            log.error("User {} is not a contributor. isContributor = {}", userId, user.getIsContributor());
             throw new RuntimeException("User is not a contributor");
         }
+        log.info("User {} is a contributor. Authorized to create problem.", userId);
 
         // Check if slug already exists
         if (problemRepository.existsBySlug(dto.getSlug())) {
@@ -67,6 +70,19 @@ public class ContributorProblemService {
         problem = problemRepository.save(problem);
 
         log.info("Problem created successfully with ID: {}", problem.getProblemId());
+
+        // Notify Admins
+        List<User> admins = userRepository.findByIsAdminTrue();
+        for (User admin : admins) {
+            notificationService.createNotification(
+                    admin.getUserId(),
+                    userId,
+                    com.learnmatrix.entity.Notification.NotificationType.CONTRIB_PROB,
+                    "PROBLEM",
+                    problem.getProblemId(),
+                    user.getFullName() + " submitted a new problem: " + problem.getTitle());
+        }
+
         return convertToDTO(problem);
     }
 
@@ -121,6 +137,15 @@ public class ContributorProblemService {
 
         problem = problemRepository.save(problem);
 
+        // Notify Creator
+        notificationService.createNotification(
+                problem.getCreatedBy(),
+                problem.getCreatedBy(),
+                com.learnmatrix.entity.Notification.NotificationType.PROB_APPROVED,
+                "PROBLEM",
+                problem.getProblemId(),
+                "Your problem \"" + problem.getTitle() + "\" has been approved!");
+
         return problem;
     }
 
@@ -136,7 +161,29 @@ public class ContributorProblemService {
 
         problem = problemRepository.save(problem);
 
+        // Notify Creator
+        notificationService.createNotification(
+                problem.getCreatedBy(),
+                problem.getCreatedBy(),
+                com.learnmatrix.entity.Notification.NotificationType.PROB_REJECTED,
+                "PROBLEM",
+                problem.getProblemId(),
+                "Your problem \"" + problem.getTitle() + "\" has been rejected.");
+
         return problem;
+    }
+
+    @Transactional
+    public void deleteProblem(Long problemId) {
+        log.info("Deleting problem: {}", problemId);
+        Problem problem = problemRepository.findById(problemId)
+                .orElseThrow(() -> new RuntimeException("Problem not found"));
+
+        // Clean up related data if necessary (e.g., test cases, submissions)
+        // For now, assuming cascade delete or manual cleanup isn't strictly enforced by
+        // DB constraints yet
+        // A safer approach might be to soft delete by setting isActive=false
+        problemRepository.delete(problem);
     }
 
     private ContributorProblemDTO convertToDTO(Problem problem) {
