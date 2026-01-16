@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { scrollToSection } from '../../utils/scrollUtils';
 import './navbar.css';
 
 export default function NavbarBeforeLogin() {
@@ -15,24 +16,8 @@ export default function NavbarBeforeLogin() {
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
-    const scrollToSection = (sectionId: string) => {
-        // If not on home page, navigate to home first
-        if (location.pathname !== '/') {
-            navigate('/');
-            // Wait for navigation to complete, then scroll
-            setTimeout(() => {
-                const element = document.getElementById(sectionId);
-                if (element) {
-                    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-            }, 100);
-        } else {
-            // Already on home page, just scroll
-            const element = document.getElementById(sectionId);
-            if (element) {
-                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        }
+    const scrollToSectionHandler = (sectionId: string) => {
+        scrollToSection(sectionId, location, navigate);
     };
 
     const scrollToTop = () => {
@@ -65,21 +50,21 @@ export default function NavbarBeforeLogin() {
                 </a>
                 <a
                     href="#features"
-                    onClick={(e) => { e.preventDefault(); scrollToSection('features'); }}
+                    onClick={(e) => { e.preventDefault(); scrollToSectionHandler('features'); }}
                     className="navbar-link"
                 >
                     Features
                 </a>
                 <a
                     href="#about"
-                    onClick={(e) => { e.preventDefault(); scrollToSection('about'); }}
+                    onClick={(e) => { e.preventDefault(); scrollToSectionHandler('about'); }}
                     className="navbar-link"
                 >
                     About
                 </a>
                 <a
                     href="#contact"
-                    onClick={(e) => { e.preventDefault(); scrollToSection('contact'); }}
+                    onClick={(e) => { e.preventDefault(); scrollToSectionHandler('contact'); }}
                     className="navbar-link"
                 >
                     Contact

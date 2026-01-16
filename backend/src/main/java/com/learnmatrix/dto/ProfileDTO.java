@@ -30,6 +30,7 @@ public class ProfileDTO {
     private String facebook;
     private String twitter;
     private List<String> skills;
+    private String gender;
     private LocalDateTime joinedDate;
     private Boolean isPublic;
     private Boolean isContributor;
@@ -66,6 +67,7 @@ public class ProfileDTO {
         private String facebook;
         private String twitter;
         private List<String> skills;
+        private String gender;
         private Boolean isPublic;
     }
 }

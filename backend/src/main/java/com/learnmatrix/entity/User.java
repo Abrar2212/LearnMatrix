@@ -73,6 +73,9 @@ public class User {
     @Column(name = "skills")
     private String skills;
 
+    @Column(name = "gender")
+    private String gender; // "MALE" or "FEMALE"
+
     @Column(name = "total_xp")
     private Integer totalXp = 0;
 

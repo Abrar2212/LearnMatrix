@@ -41,6 +41,7 @@ export interface UserProfile {
   facebook?: string;
   twitter?: string;
   skills: string[];
+  gender?: string;
   joinedDate: string;
   isPublic: boolean;
   isContributor?: boolean;
@@ -110,6 +111,7 @@ class ProfileService {
       facebook: profileData.facebook,
       twitter: profileData.twitter,
       skills: profileData.skills,
+      gender: profileData.gender,
       isPublic: profileData.isPublic,
     });
     return this.mapResponse(response.data);
@@ -309,7 +311,7 @@ class ProfileService {
       lastName: data.lastName || '',
       title: data.title || '',
       bio: data.bio || '',
-      avatar: data.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`,
+      avatar: data.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${data.gender === 'FEMALE' ? 'female' : 'male'}`,
       coverPhoto: data.coverPhoto || 'https://images.unsplash.com/photo-1557683316-973673baf926?w=1200',
       location: data.location || '',
       company: data.company || '',
@@ -320,6 +322,7 @@ class ProfileService {
       facebook: data.facebook || data.facebookUrl || '',
       twitter: data.twitter || data.twitterUrl || '',
       skills: data.skills || [],
+      gender: data.gender || 'MALE',
       joinedDate: data.joinedDate || new Date().toISOString(),
       isPublic: data.isPublic !== false,
       isContributor: !!data.isContributor,

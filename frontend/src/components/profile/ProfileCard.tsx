@@ -81,7 +81,10 @@ const ProfileCard: React.FC = () => {
       </div>
       <div className="profile-body">
         <div className="profile-avatar">
-          <img src={profile.avatar} alt={name} />
+          <img
+            src={profile.avatar}
+            alt={name}
+          />
           <div className="avatar-overlay">
             <button className="overlay-circle" onClick={() => avatarInputRef.current?.click()} aria-label="Upload avatar">{uploading.avatar ? '...' : 'Upload'}</button>
           </div>
@@ -117,7 +120,7 @@ const ProfileCard: React.FC = () => {
             <div className="section-title">Contact</div>
             {profile.email && <div className="section-row">Email: <a href={`mailto:${profile.email}`}>{profile.email}</a></div>}
             {profile.location && <div className="section-row">Location: {profile.location}</div>}
-          
+
             <div className="social-icons">
               {/* LinkedIn */}
               {profile.linkedin ? (

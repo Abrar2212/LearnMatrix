@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { gsap, ScrollTrigger } from 'gsap/all';
+import { scrollToSection } from '../../../utils/scrollUtils';
 import './hero.css';
 import heroImg from '../../../assets/images/hero.png';
 
@@ -119,7 +120,8 @@ const Hero = () => {
                     <div className="hero-buttons" ref={buttonsRef}>
                         <button
                             className="hero-btn"
-                            onClick={() => navigate('/Feature')}
+                            onClick={(e) => { e.preventDefault(); scrollToSection('features'); }}
+
                         >
                             Explore more
                         </button>

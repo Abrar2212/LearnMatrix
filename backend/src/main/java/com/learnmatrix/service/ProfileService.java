@@ -80,6 +80,11 @@ public class ProfileService {
         if (request.getSkills() != null) {
             user.setSkills(String.join(",", request.getSkills()));
         }
+        if (request.getGender() != null) {
+            System.out.println("Updating gender to: " + request.getGender());
+            user.setGender(request.getGender());
+            System.out.println("Gender after set: " + user.getGender());
+        }
 
         User savedUser = userRepository.save(user);
         System.out.println("User saved with username: " + savedUser.getUsername());
@@ -145,6 +150,7 @@ public class ProfileService {
                 .facebook(user.getFacebook())
                 .twitter(user.getTwitter())
                 .skills(skillsList)
+                .gender(user.getGender())
                 .joinedDate(user.getCreatedAt())
                 .isPublic(true)
                 .isContributor(user.getIsContributor() != null ? user.getIsContributor() : false)

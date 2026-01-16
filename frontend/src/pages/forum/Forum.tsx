@@ -1,11 +1,13 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import gsap from 'gsap';
- // Kept if needed by other logic, but usually we remove. PostModal uses its own Modal? PostModal uses reusable Modal. 
+// Kept if needed by other logic, but usually we remove. PostModal uses its own Modal? PostModal uses reusable Modal. 
 import PostComposer from '../../components/post/PostComposer';
 import PostModal from '../../components/post/PostModal';
 import Navbar from '../../components/navbar/navbar';
 import PostCard from '../../components/post/PostCard';
+import CommentItem from '../../components/profile/CommentItem';
+import CommentInput from '../../components/profile/CommentInput';
 import { profileService, ProfilePost, PostComment, UserProfile } from '../../services/profileService';
 import Footer from '../home/footer/footer';
 import './Forum.css';
@@ -22,7 +24,6 @@ interface ForumData {
 
 const Forum: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate();
 
   const [forumData, setForumData] = useState<ForumData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -30,9 +31,7 @@ const Forum: React.FC = () => {
   const [likingPosts, setLikingPosts] = useState<Set<string>>(new Set());
   const [activeCommentPostId, setActiveCommentPostId] = useState<string | null>(null);
   const [comments, setComments] = useState<{ [postId: string]: PostComment[] }>({});
-  const [newComment, setNewComment] = useState<{ [postId: string]: string }>({});
-  const [newReply, setNewReply] = useState<{ [key: string]: string }>({});
-  const [replyTargets, setReplyTargets] = useState<Record<string, { parentId: number; topId: number; username: string }>>({});
+  // renderComment, renderReply, newComment, newReply, replyTargets removed; handled by modular components
   const [liking, setLiking] = useState<Record<string, boolean>>({});
 
   // Create Post Modal State
@@ -175,9 +174,8 @@ const Forum: React.FC = () => {
     }
   };
 
-  const handleSubmitComment = async (postId: string, postUserId: string) => {
-    const content = newComment[postId]?.trim();
-    if (!content || !currentUser) return;
+  const handleSubmitComment = async (postId: string, postUserId: string, content: string) => {
+    if (!content.trim() || !currentUser) return;
 
     try {
       const comment = await profileService.createComment(postUserId, postId, content);
@@ -185,7 +183,6 @@ const Forum: React.FC = () => {
         ...prev,
         [postId]: [comment, ...(prev[postId] || [])],
       }));
-      setNewComment(prev => ({ ...prev, [postId]: '' }));
 
       // Update comment count
       setForumData(prev => {
@@ -202,13 +199,16 @@ const Forum: React.FC = () => {
     }
   };
 
-  const handleSubmitReply = async (postId: string, postUserId: string, parentId: number, topId: number, inputKey: string) => {
-    if (!newReply[inputKey]?.trim() || !currentUser) return;
+  const handleSubmitReply = async (postId: string, parentId: number, topId: number, content: string) => {
+    if (!content.trim() || !currentUser) return;
+
+    // We need the post author ID (postUserId) to call createReply. 
+    // In Forum.tsx, we can find it from forumData.
+    const post = forumData?.posts.find(p => p.id === postId);
+    if (!post) return;
+
     try {
-      const target = replyTargets[inputKey];
-      const mention = target ? `@${target.username} ` : '';
-      const contentToSend = `${mention}${newReply[inputKey]}`;
-      const reply = await profileService.createReply(postUserId, postId, parentId, contentToSend);
+      const reply = await profileService.createReply(post.userId, postId, parentId, content);
       setComments(prev => ({
         ...prev,
         [postId]: prev[postId].map(c => c.id === topId ? { ...c, replies: [...(c.replies || []), reply] } : c),
@@ -220,10 +220,6 @@ const Forum: React.FC = () => {
           posts: prev.posts.map(p => p.id === postId ? { ...p, comments: p.comments + 1 } : p),
         };
       });
-      setNewReply(prev => ({ ...prev, [inputKey]: '' }));
-      const next = { ...replyTargets };
-      delete next[inputKey];
-      setReplyTargets(next);
     } catch (err) {
       console.error('Failed to submit reply:', err);
     }
@@ -293,165 +289,6 @@ const Forum: React.FC = () => {
     } catch (err) {
       console.error('Failed to delete comment:', err);
     }
-  };
-
-  const renderComment = (comment: any, postId: string, postUserId: string) => {
-    const key = `${postId}-${comment.id}`;
-    const likeKey = `${postId}-${comment.id}`;
-
-    return (
-      <div key={comment.id} className="forum-comment">
-        <img
-          src={comment.profilePicture || `https://api.dicebear.com/7.x/avataaars/svg?seed=${comment.username}`}
-          alt={comment.username}
-          className="forum-comment-avatar"
-          onClick={() => navigate(`/profile?userId=${comment.userId}`)}
-          style={{ cursor: 'pointer' }}
-        />
-        <div className="forum-comment-body">
-          <div className="forum-comment-content">
-            <span
-              className="forum-comment-username"
-              onClick={() => navigate(`/profile?userId=${comment.userId}`)}
-              style={{ cursor: 'pointer' }}
-            >
-              {comment.username}
-            </span>
-            <p className="forum-comment-text">{comment.content}</p>
-          </div>
-
-          <div className="forum-comment-actions">
-            <span className="forum-comment-date">
-              {new Date(comment.createdAt).toLocaleDateString()}
-            </span>
-
-            <button
-              className={`forum-action-btn ${(comment.likes || 0) > 0 ? 'liked' : ''} ${liking[likeKey] ? 'disabled' : ''}`}
-              onClick={(e) => handleLikeComment(e, postId, postUserId, comment.id, likeKey)}
-              disabled={!!liking[likeKey]}
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill={(comment.likes || 0) > 0 ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" xmlns="http://www.w3.org/2000/svg">
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-              </svg>
-              <span>{comment.likes || 0}</span>
-            </button>
-
-            <button
-              className="forum-action-btn"
-              onClick={() => setReplyTargets(prev => ({ ...prev, [key]: { parentId: comment.id, topId: comment.id, username: comment.username } }))}
-            >
-              Reply
-            </button>
-
-            {currentUser && String(comment.userId) === currentUser.id && (
-              <button
-                className="forum-action-btn delete"
-                onClick={() => handleDeleteComment(postId, postUserId, comment.id)}
-              >
-                Delete
-              </button>
-            )}
-          </div>
-
-          {replyTargets[key] && (
-            <div className="forum-reply-input">
-              <input
-                type="text"
-                placeholder={`Reply to @${comment.username}...`}
-                value={newReply[key] || ''}
-                onChange={(e) => setNewReply(prev => ({ ...prev, [key]: e.target.value }))}
-                onKeyPress={(e) => { if (e.key === 'Enter') handleSubmitReply(postId, postUserId, comment.id, comment.id, key); }}
-              />
-              <button onClick={() => handleSubmitReply(postId, postUserId, comment.id, comment.id, key)} disabled={!newReply[key]?.trim()}>Reply</button>
-              <button className="cancel" onClick={() => { setReplyTargets(prev => { const next = { ...prev }; delete next[key]; return next; }); }}>Cancel</button>
-            </div>
-          )}
-
-          {/* Replies */}
-          {comment.replies && comment.replies.length > 0 && (
-            <div className="forum-replies">
-              {comment.replies.map((reply: any) => renderReply(reply, postId, postUserId, comment.id))}
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  };
-
-  const renderReply = (reply: any, postId: string, postUserId: string, topCommentId: number) => {
-    const key = `${postId}-${reply.userId}-${reply.id}`;
-    const likeKey = key;
-
-    return (
-      <div key={reply.id} className="forum-reply">
-        <img
-          src={reply.profilePicture || `https://api.dicebear.com/7.x/avataaars/svg?seed=${reply.username}`}
-          alt={reply.username}
-          className="forum-comment-avatar small"
-          onClick={() => navigate(`/profile?userId=${reply.userId}`)}
-          style={{ cursor: 'pointer' }}
-        />
-        <div className="forum-comment-body">
-          <div className="forum-comment-content">
-            <span
-              className="forum-comment-username"
-              onClick={() => navigate(`/profile?userId=${reply.userId}`)}
-              style={{ cursor: 'pointer' }}
-            >
-              {reply.username}
-            </span>
-            <p className="forum-comment-text">{reply.content}</p>
-          </div>
-
-          <div className="forum-comment-actions">
-            <span className="forum-comment-date">
-              {new Date(reply.createdAt).toLocaleDateString()}
-            </span>
-
-            <button
-              className={`forum-action-btn ${(reply.likes || 0) > 0 ? 'liked' : ''} ${liking[likeKey] ? 'disabled' : ''}`}
-              onClick={(e) => handleLikeComment(e, postId, postUserId, reply.id, likeKey)}
-              disabled={!!liking[likeKey]}
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill={(reply.likes || 0) > 0 ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" xmlns="http://www.w3.org/2000/svg">
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-              </svg>
-              <span>{reply.likes || 0}</span>
-            </button>
-
-            <button
-              className="forum-action-btn"
-              onClick={() => setReplyTargets(prev => ({ ...prev, [key]: { parentId: reply.id, topId: topCommentId, username: reply.username } }))}
-            >
-              Reply
-            </button>
-
-            {currentUser && String(reply.userId) === currentUser.id && (
-              <button
-                className="forum-action-btn delete"
-                onClick={() => handleDeleteComment(postId, postUserId, reply.id)}
-              >
-                Delete
-              </button>
-            )}
-          </div>
-
-          {replyTargets[key] && (
-            <div className="forum-reply-input">
-              <input
-                type="text"
-                placeholder={`Reply to @${reply.username}...`}
-                value={newReply[key] || ''}
-                onChange={(e) => setNewReply(prev => ({ ...prev, [key]: e.target.value }))}
-                onKeyPress={(e) => { if (e.key === 'Enter') handleSubmitReply(postId, postUserId, reply.id, topCommentId, key); }}
-              />
-              <button onClick={() => handleSubmitReply(postId, postUserId, reply.id, topCommentId, key)} disabled={!newReply[key]?.trim()}>Reply</button>
-              <button className="cancel" onClick={() => { setReplyTargets(prev => { const next = { ...prev }; delete next[key]; return next; }); }}>Cancel</button>
-            </div>
-          )}
-        </div>
-      </div>
-    );
   };
 
   const renderPagination = () => {
@@ -623,7 +460,7 @@ const Forum: React.FC = () => {
             </div>
 
             {/* Post Composer (Input) */}
-         
+
 
             {forumData && (
               <div className="forum-stats">
@@ -632,7 +469,7 @@ const Forum: React.FC = () => {
               </div>
             )}
 
-               {currentUser && (
+            {currentUser && (
               <div style={{ marginBottom: '24px' }}>
                 <PostComposer
                   profile={currentUser}
@@ -660,35 +497,30 @@ const Forum: React.FC = () => {
                       <div className="forum-comments-section">
                         <div className="forum-comments-list">
                           {comments[post.id]?.length > 0 ? (
-                            comments[post.id].map((comment) => renderComment(comment, post.id, post.userId))
+                            comments[post.id].map((comment) => (
+                              <CommentItem
+                                key={comment.id}
+                                comment={comment}
+                                postId={post.id}
+                                profile={currentUser!} // currentUser is the viewer/author of replies here
+                                currentUserId={currentUser?.id}
+                                onLikeComment={(e, pId, cId, k) => handleLikeComment(e, pId, currentUser!.id, cId, k)}
+                                onDeleteComment={(pId, cId) => handleDeleteComment(pId, currentUser!.id, cId)}
+                                handleSubmitReply={handleSubmitReply}
+                                liking={liking}
+                              />
+                            ))
                           ) : (
                             <p className="forum-no-comments">No comments yet. Be the first to comment!</p>
                           )}
                         </div>
 
-                        <div className="forum-comment-input">
-                          <div className="forum-comment-input-avatar">
-                            {currentUser?.avatar ? (
-                              <img src={currentUser.avatar} alt={currentUser.username} />
-                            ) : (
-                              <span>{(currentUser?.firstName || currentUser?.username || 'U').charAt(0).toUpperCase()}</span>
-                            )}
-                          </div>
-                          <input
-                            type="text"
-                            placeholder="Write a comment..."
-                            value={newComment[post.id] || ''}
-                            onChange={(e) => setNewComment(prev => ({ ...prev, [post.id]: e.target.value }))}
-                            onKeyPress={(e) => {
-                              if (e.key === 'Enter') handleSubmitComment(post.id, post.userId);
-                            }}
+                        <div className="forum-comment-input-area">
+                          <CommentInput
+                            avatar={currentUser?.avatar}
+                            username={currentUser?.username}
+                            onSubmit={(content) => handleSubmitComment(post.id, post.userId, content)}
                           />
-                          <button
-                            onClick={() => handleSubmitComment(post.id, post.userId)}
-                            disabled={!newComment[post.id]?.trim()}
-                          >
-                            Post
-                          </button>
                         </div>
                       </div>
                     )}
