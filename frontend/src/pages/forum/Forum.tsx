@@ -1,9 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
+ // Kept if needed by other logic, but usually we remove. PostModal uses its own Modal? PostModal uses reusable Modal. 
+import PostComposer from '../../components/post/PostComposer';
+import PostModal from '../../components/post/PostModal';
 import Navbar from '../../components/navbar/navbar';
 import PostCard from '../../components/post/PostCard';
 import { profileService, ProfilePost, PostComment, UserProfile } from '../../services/profileService';
+import Footer from '../home/footer/footer';
 import './Forum.css';
 
 interface ForumData {
@@ -30,6 +34,9 @@ const Forum: React.FC = () => {
   const [newReply, setNewReply] = useState<{ [key: string]: string }>({});
   const [replyTargets, setReplyTargets] = useState<Record<string, { parentId: number; topId: number; username: string }>>({});
   const [liking, setLiking] = useState<Record<string, boolean>>({});
+
+  // Create Post Modal State
+  const [showCreateModal, setShowCreateModal] = useState(false);
 
   // Filters
   const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
@@ -507,6 +514,41 @@ const Forum: React.FC = () => {
       </div>
     );
   };
+  /* Create Post Handler using Profile components */
+  const handleCreatePost = async (postData: { title: string; content: string; tags: string; images: File[] }) => {
+    if (!currentUser) return;
+
+    try {
+      let imageUrl: string | undefined = undefined;
+      // Handle image upload if supported by service/backend
+      if (postData.images && postData.images.length > 0) {
+        // Assuming uploadPostImages exists (it does in profileService)
+        const imageUrls = await profileService.uploadPostImages(currentUser.id, postData.images);
+        imageUrl = imageUrls.join('|||'); // Simple join for storage
+      }
+
+      const created = await profileService.createPost(currentUser.id, {
+        title: postData.title,
+        content: postData.content,
+        tags: postData.tags.split(',').map(t => t.trim()).filter(t => t),
+        imageUrl: imageUrl
+      });
+
+      // Optimistically add to list
+      setForumData(prev => {
+        if (!prev) return null;
+        return {
+          ...prev,
+          posts: [created, ...prev.posts],
+          totalElements: prev.totalElements + 1
+        };
+      });
+
+      setShowCreateModal(false);
+    } catch (err) {
+      console.error('Failed to create post:', err);
+    }
+  };
 
   return (
     <div className="forum-container">
@@ -580,10 +622,22 @@ const Forum: React.FC = () => {
               <p>Explore posts from all users in the community</p>
             </div>
 
+            {/* Post Composer (Input) */}
+         
+
             {forumData && (
               <div className="forum-stats">
                 Showing {forumData.posts.length} of {forumData.totalElements} posts
                 {searchQuery && ` • Filtered by: ${searchQuery}`}
+              </div>
+            )}
+
+               {currentUser && (
+              <div style={{ marginBottom: '24px' }}>
+                <PostComposer
+                  profile={currentUser}
+                  onOpen={() => setShowCreateModal(true)}
+                />
               </div>
             )}
 
@@ -652,6 +706,14 @@ const Forum: React.FC = () => {
           </main>
         </div>
       </div>
+      <Footer />
+
+      {/* Reuse PostModal from Profile */}
+      <PostModal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onSubmit={handleCreatePost}
+      />
     </div>
   );
 };

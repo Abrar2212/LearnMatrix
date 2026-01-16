@@ -5,7 +5,8 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: "Lato", "Montserrat", sans-serif;
+  font-family: "Lato";
+  
 }
 
 html {
@@ -17,41 +18,27 @@ body {
   overflow-x: hidden;
 }
 
-/* Smooth scrolling for all scrollable elements */
-* {
-  scroll-behavior: smooth;
-}
-
-/* WebKit smooth scrolling */
-::-webkit-scrollbar {
-  width: 10px;
-}
-
-::-webkit-scrollbar-track {
-  background: #f1f1f1;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #888;
-  border-radius: 5px;
-  transition: background 0.3s ease;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #555;
-}
-
+/* Global Background Gradient - Change here to update entire project */
 body {
-  font-family: "Lato", "Montserrat", sans-serif;
-  background: var(--bg-secondary);
+  font-family: "Lato";
+  background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%) !important;
+  background-attachment: fixed !important;
+  min-height: 100vh;
   color: var(--text-primary);
+}
+
+/* Apply gradient to main app container */
+#root {
+  background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
 }
 
 input,
 textarea,
 button,
 select {
-  font-family: "Lato", "Montserrat", sans-serif;
+  font-family: "Lato";
 }
 
 /* Remove uppercase text-transform from all buttons globally */

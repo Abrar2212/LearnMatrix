@@ -27,6 +27,7 @@ public class ProfileDTO {
     private String phone;
     private String github;
     private String linkedin;
+    private String facebook;
     private String twitter;
     private List<String> skills;
     private LocalDateTime joinedDate;
@@ -51,6 +52,7 @@ public class ProfileDTO {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class ProfileUpdateRequest {
+        private String username;
         private String firstName;
         private String lastName;
         private String title;
@@ -61,6 +63,7 @@ public class ProfileDTO {
         private String phone;
         private String github;
         private String linkedin;
+        private String facebook;
         private String twitter;
         private List<String> skills;
         private Boolean isPublic;

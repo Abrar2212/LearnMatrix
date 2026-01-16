@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { onlineJudgeService } from '../../../services/onlineJudgeService';
+import { onlineJudgeService } from '../../services/onlineJudgeService';
 import './SubmissionsChart.css';
 
 interface ChartData {
@@ -87,7 +87,7 @@ const SubmissionsChart: React.FC = () => {
   return (
     <div className="submissions-chart">
       <h3>Submission Statistics</h3>
-      
+
       {chartData.total === 0 ? (
         <div className="no-data">
           <p>No submissions yet. Start coding to see your statistics!</p>
@@ -117,8 +117,8 @@ const SubmissionsChart: React.FC = () => {
                 <span className="chart-value">{chartData.accepted} ({getPercentage(chartData.accepted)}%)</span>
               </div>
               <div className="chart-bar">
-                <div 
-                  className="chart-fill accepted" 
+                <div
+                  className="chart-fill accepted"
                   style={{ width: `${getPercentage(chartData.accepted)}%` }}
                 ></div>
               </div>
@@ -133,8 +133,8 @@ const SubmissionsChart: React.FC = () => {
                 <span className="chart-value">{chartData.wrongAnswer} ({getPercentage(chartData.wrongAnswer)}%)</span>
               </div>
               <div className="chart-bar">
-                <div 
-                  className="chart-fill wrong-answer" 
+                <div
+                  className="chart-fill wrong-answer"
                   style={{ width: `${getPercentage(chartData.wrongAnswer)}%` }}
                 ></div>
               </div>
@@ -149,8 +149,8 @@ const SubmissionsChart: React.FC = () => {
                 <span className="chart-value">{chartData.timeLimit} ({getPercentage(chartData.timeLimit)}%)</span>
               </div>
               <div className="chart-bar">
-                <div 
-                  className="chart-fill time-limit" 
+                <div
+                  className="chart-fill time-limit"
                   style={{ width: `${getPercentage(chartData.timeLimit)}%` }}
                 ></div>
               </div>
@@ -165,8 +165,8 @@ const SubmissionsChart: React.FC = () => {
                 <span className="chart-value">{chartData.runtimeError} ({getPercentage(chartData.runtimeError)}%)</span>
               </div>
               <div className="chart-bar">
-                <div 
-                  className="chart-fill runtime-error" 
+                <div
+                  className="chart-fill runtime-error"
                   style={{ width: `${getPercentage(chartData.runtimeError)}%` }}
                 ></div>
               </div>
@@ -181,8 +181,8 @@ const SubmissionsChart: React.FC = () => {
                 <span className="chart-value">{chartData.compileError} ({getPercentage(chartData.compileError)}%)</span>
               </div>
               <div className="chart-bar">
-                <div 
-                  className="chart-fill compile-error" 
+                <div
+                  className="chart-fill compile-error"
                   style={{ width: `${getPercentage(chartData.compileError)}%` }}
                 ></div>
               </div>

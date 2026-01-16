@@ -100,7 +100,7 @@ const Hero = () => {
 
 
     return (
-        <div className="hero-container" ref={containerRef}>
+        <div className="hero-container" id="hero" ref={containerRef}>
             <div className="hero-wrapper">
                 {/* Left Content */}
                 <div className="hero-text-section">

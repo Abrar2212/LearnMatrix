@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import Navbar from '../components/navbar/navbar';
-import Submissions from '../components/profile/submission/Submissions';
-import SubmissionsChart from '../components/profile/submission/SubmissionsChart';
+import Submissions from '../components/submission/Submissions';
+import SubmissionsChart from '../components/submission/SubmissionsChart';
 import { profileService } from '../services/profileService';
+import Footer from './home/footer/footer';
 import './SubmissionsPage.css';
 
 const SubmissionsPage: React.FC = () => {
@@ -63,7 +64,7 @@ const SubmissionsPage: React.FC = () => {
               <p>Problems Solved</p>
               {stats.totalSubmissions > 0 && (
                 <div className="stat-progress">
-                  <div 
+                  <div
                     className="stat-progress-bar solved"
                     style={{ width: `${Math.min(100, (stats.problemsSolved / 100) * 100)}%` }}
                   />
@@ -83,7 +84,7 @@ const SubmissionsPage: React.FC = () => {
               <p>Total Submissions</p>
               {stats.totalSubmissions > 0 && (
                 <div className="stat-progress">
-                  <div 
+                  <div
                     className="stat-progress-bar submissions"
                     style={{ width: `${Math.min(100, (stats.totalSubmissions / 200) * 100)}%` }}
                   />
@@ -102,7 +103,7 @@ const SubmissionsPage: React.FC = () => {
               <h3>{stats.acceptanceRate.toFixed(1)}%</h3>
               <p>Acceptance Rate</p>
               <div className="stat-progress">
-                <div 
+                <div
                   className="stat-progress-bar acceptance"
                   style={{ width: `${stats.acceptanceRate}%` }}
                 />
@@ -121,7 +122,7 @@ const SubmissionsPage: React.FC = () => {
               <h3>0</h3>
               <p>Current Streak</p>
               <div className="stat-progress">
-                <div 
+                <div
                   className="stat-progress-bar streak"
                   style={{ width: '0%' }}
                 />
@@ -140,6 +141,7 @@ const SubmissionsPage: React.FC = () => {
           <Submissions showHeader={true} limit={50} />
         </div>
       </div>
+      <Footer />
     </div>
   );
 };

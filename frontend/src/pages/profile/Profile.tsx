@@ -12,6 +12,7 @@ import AddFriendButton from '../../components/friends/AddFriendButton';
 import PostsList from '../../components/profile/PostsList';
 import PostComposer from '../../components/post/PostComposer';
 import ProfileSidebar from '../../components/profile/ProfileSidebar';
+import Footer from '../home/footer/footer';
 import '../../components/profile/Profile.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -110,8 +111,43 @@ const Profile: React.FC = () => {
 
   // header/scroll animations
   useEffect(() => {
-    // Header animation can be added here if needed
-  }, []);
+    if (loading) return; // Don't animate if still loading
+
+    // Slight delay to ensure DOM is ready
+    const timer = setTimeout(() => {
+      const ctx = gsap.context(() => {
+        // Safe check for refs
+        if (headerRef.current) {
+          gsap.from(headerRef.current, {
+            y: -30,
+            opacity: 0,
+            duration: 0.8,
+            ease: 'power3.out'
+          });
+        }
+
+        const elementsToAnimate = [
+          profileCardRef.current,
+          sidebarRef.current,
+          '.profile-main-column'
+        ].filter(Boolean); // Filter out nulls
+
+        if (elementsToAnimate.length > 0) {
+          gsap.from(elementsToAnimate, {
+            y: 30,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.1,
+            ease: 'power3.out',
+            delay: 0.2
+          });
+        }
+      });
+      return () => ctx.revert();
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, [loading]); // Re-run when loading finishes
 
 
 
@@ -151,7 +187,7 @@ const Profile: React.FC = () => {
       <div className="profile-page-container">
         <Navbar />
         <div className="profile-loading">
-          <div className="loading-spinner"></div>
+          <i className="fas fa-spinner fa-spin"></i>
           <p>Loading profile...</p>
         </div>
       </div>
@@ -202,7 +238,12 @@ const Profile: React.FC = () => {
             </div>
 
             <div className="profile-identity">
-              <h1 className="profile-name">{fullName}</h1>
+              <h1 className="profile-name">
+                {fullName}
+                <span style={{ fontSize: '1rem', color: '#6b7280', fontWeight: 'normal', marginLeft: '12px' }}>
+                  @{profile.username}
+                </span>
+              </h1>
               <p className="profile-title">{profile.title || 'LearnMatrix Member'}</p>
               {profile.location && (
                 <p className="profile-location">
@@ -222,33 +263,42 @@ const Profile: React.FC = () => {
 
         {/* Profile Details Card */}
         <div ref={profileCardRef} className="profile-card">
-          <div className="card-row">
-            {/* Contact Section */}
-            <div className="contact-section">
-              {profile.email && (
-                <div className="contact-item">
-                  <EmailIcon />
-                  <span>{profile.email}</span>
-                </div>
-              )}
-              {profile.phone && (
-                <div className="contact-item">
-                  <PhoneIcon />
-                  <span>{profile.phone}</span>
-                </div>
-              )}
-              {profile.website && (
-                <div className="contact-item">
-                  <WebsiteIcon />
-                  <a href={profile.website} target="_blank" rel="noopener noreferrer">
-                    {profile.website.replace(/^https?:\/\//, '')}
-                  </a>
-                </div>
-              )}
+          <div className="card-row" style={{ alignItems: 'flex-start' }}>
+            {/* Left Column: Bio & Contact */}
+            <div className="profile-details-column" style={{ flex: 1, minWidth: '300px' }}>
+              {/* Bio Section */}
+              <div className="profile-bio-section" style={{ marginBottom: '16px' }}>
+                <h3 style={{ fontSize: '0.875rem', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>Bio</h3>
+                <p style={{ color: '#374151', lineHeight: '1.5', fontSize: '1rem', whiteSpace: 'pre-wrap', margin: 0 }}>{profile.bio || 'No bio yet.'}</p>
+              </div>
+
+              {/* Contact Section */}
+              <div className="contact-section">
+                {profile.email && (
+                  <div className="contact-item">
+                    <EmailIcon />
+                    <span>{profile.email}</span>
+                  </div>
+                )}
+                {profile.phone && (
+                  <div className="contact-item">
+                    <PhoneIcon />
+                    <span>{profile.phone}</span>
+                  </div>
+                )}
+                {profile.website && (
+                  <div className="contact-item">
+                    <WebsiteIcon />
+                    <a href={profile.website} target="_blank" rel="noopener noreferrer">
+                      {profile.website.replace(/^https?:\/\//, '')}
+                    </a>
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Social Links */}
-            <div className="social-section">
+            {/* Right Column: Social Links */}
+            <div className="social-section" style={{ marginLeft: 'auto', alignSelf: 'flex-start' }}>
               {profile.github && (
                 <a href={profile.github} target="_blank" rel="noopener noreferrer" className="social-btn github">
                   <GithubIcon />
@@ -264,6 +314,11 @@ const Profile: React.FC = () => {
                   <TwitterIcon />
                 </a>
               )}
+              {profile.facebook && (
+                <a href={profile.facebook} target="_blank" rel="noopener noreferrer" className="social-btn facebook">
+                  <FacebookIcon />
+                </a>
+              )}
             </div>
           </div>
         </div>
@@ -273,10 +328,7 @@ const Profile: React.FC = () => {
           {/* Main Content - Left Side */}
           <div className="profile-main-column">
             {/* Bio Section */}
-            <div className="info-card bio-card">
-              <h3>About</h3>
-              <p>{profile.bio || 'No bio yet.'}</p>
-            </div>
+
 
             {isOwnProfile && (
               <PostComposer profile={profile} onOpen={() => setIsCreatingPost(true)} />
@@ -297,6 +349,8 @@ const Profile: React.FC = () => {
       {isCreatingPost && (
         <PostModal isOpen={isCreatingPost} onClose={() => setIsCreatingPost(false)} onSubmit={handleCreatePost} />
       )}
+
+      <Footer />
     </div>
   );
 };
@@ -347,6 +401,12 @@ const LinkedinIcon = () => (
 const TwitterIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  </svg>
+);
+
+const FacebookIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036c-2.148 0-2.797 1.603-2.797 2.898v1.074h5.37l-.785 3.668h-4.585v7.98H9.1z"></path>
   </svg>
 );
 

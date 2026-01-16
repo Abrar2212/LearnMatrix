@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import {profileService, UserProfile } from '../../../services/profileService';
+import { profileService, UserProfile } from '../../../services/profileService';
+import Toast from '../../common/Toast';
 import './ProfileForm.css';
 
 interface ProfileFormProps {
@@ -8,12 +9,18 @@ interface ProfileFormProps {
 
 const ProfileForm: React.FC<ProfileFormProps> = ({ onAlert }) => {
   const [loading, setLoading] = useState(true);
+  const [showToast, setShowToast] = useState(false);
+  const [usernameStatus, setUsernameStatus] = useState<{
+    checking: boolean;
+    available: boolean | null;
+    message: string;
+  }>({ checking: false, available: null, message: '' });
+  const [originalUsername, setOriginalUsername] = useState('');
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
-    email: '',
     username: '',
-    dateOfBirth: '',
+    skills: '',
     phone: '',
     bio: '',
     linkedin: '',
@@ -28,15 +35,15 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ onAlert }) => {
         setFormData({
           firstName: profile.firstName || '',
           lastName: profile.lastName || '',
-          email: profile.email || '',
           username: profile.username || '',
-          dateOfBirth: (profile as any).dateOfBirth || '',
+          skills: profile.skills?.join(', ') || '',
           phone: profile.phone || '',
           bio: profile.bio || '',
           linkedin: (profile as any).linkedin || (profile as any).linkedinUrl || '',
           facebook: (profile as any).facebook || '',
           github: (profile as any).github || (profile as any).githubUrl || ''
         });
+        setOriginalUsername(profile.username || '');
       } catch (error) {
         console.error('Failed to load profile:', error);
       } finally {
@@ -46,6 +53,26 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ onAlert }) => {
 
     loadProfile();
   }, []);
+
+  // Check username availability with debouncing
+  useEffect(() => {
+    const checkUsername = async () => {
+      const username = formData.username.trim();
+      if (!username || username === originalUsername) {
+        setUsernameStatus({ checking: false, available: null, message: '' });
+        return;
+      }
+      setUsernameStatus({ checking: true, available: null, message: 'Checking...' });
+      try {
+        const result = await profileService.checkUsernameAvailability(username);
+        setUsernameStatus({ checking: false, available: result.available, message: result.message });
+      } catch (error) {
+        setUsernameStatus({ checking: false, available: null, message: 'Error checking username' });
+      }
+    };
+    const timeoutId = setTimeout(checkUsername, 500);
+    return () => clearTimeout(timeoutId);
+  }, [formData.username, originalUsername]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -57,12 +84,26 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ onAlert }) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (usernameStatus.available === false) {
+      onAlert?.('danger');
+      return;
+    }
     try {
       const profile = await profileService.getCurrentUser();
-      await profileService.updateUserProfile(profile.id, {
-        ...formData
-      } as any);
-      onAlert?.('success');
+      const usernameChanged = formData.username !== originalUsername;
+      const skillsArray = formData.skills ? formData.skills.split(',').map(s => s.trim()).filter(s => s) : [];
+      await profileService.updateUserProfile(profile.id, { ...formData, skills: skillsArray } as any);
+      if (usernameChanged) {
+        setShowToast(true);
+        setTimeout(() => {
+          localStorage.removeItem('accessToken');
+          localStorage.removeItem('refreshToken');
+          localStorage.removeItem('token');
+          window.location.href = '/login';
+        }, 2500);
+      } else {
+        onAlert?.('success');
+      }
     } catch (error) {
       console.error('Failed to update profile:', error);
       onAlert?.('danger');
@@ -109,18 +150,6 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ onAlert }) => {
 
       <div className="form-row">
         <div className="form-group">
-          <label htmlFor="email">Email *</label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-group">
           <label htmlFor="username">Username *</label>
           <input
             type="text"
@@ -129,21 +158,31 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ onAlert }) => {
             value={formData.username}
             onChange={handleChange}
             required
+            className={usernameStatus.available === false ? 'error' : ''}
+          />
+          {usernameStatus.message && (
+            <span className={`username-status ${usernameStatus.checking ? 'checking' :
+                usernameStatus.available ? 'available' : 'unavailable'
+              }`}>
+              {usernameStatus.message}
+            </span>
+          )}
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="skills">Skills</label>
+          <input
+            type="text"
+            id="skills"
+            name="skills"
+            value={formData.skills}
+            onChange={handleChange}
+            placeholder="e.g., JavaScript, React, Python (comma-separated)"
           />
         </div>
       </div>
 
       <div className="form-row">
-        <div className="form-group">
-          <label htmlFor="dateOfBirth">Date of Birth *</label>
-          <input
-            type="date"
-            id="dateOfBirth"
-            name="dateOfBirth"
-            value={formData.dateOfBirth}
-            onChange={handleChange}
-          />
-        </div>
 
         <div className="form-group">
           <label htmlFor="phone">Phone Number *</label>
@@ -215,6 +254,14 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ onAlert }) => {
           Submit
         </button>
       </div>
+      {showToast && (
+        <Toast
+          message="Username updated successfully! Redirecting to login..."
+          type="success"
+          duration={2500}
+          onClose={() => setShowToast(false)}
+        />
+      )}
     </form>
   );
 };

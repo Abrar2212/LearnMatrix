@@ -39,36 +39,53 @@ public class ProfileService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
+        System.out.println("=== UPDATE PROFILE DEBUG ===");
+        System.out.println("User ID: " + userId);
+        System.out.println("Current username: " + user.getUsername());
+        System.out.println("Requested username: " + request.getUsername());
+
+        // Update username if provided and different from current
+        if (request.getUsername() != null && !request.getUsername().equals(user.getUsername())) {
+            System.out.println("Username is different, checking availability...");
+            // Check if username is already taken by another user
+            if (userRepository.existsByUsername(request.getUsername())) {
+                System.out.println("Username already taken!");
+                throw new RuntimeException("Username already taken");
+            }
+            System.out.println("Username available, updating from '" + user.getUsername() + "' to '"
+                    + request.getUsername() + "'");
+            user.setUsername(request.getUsername());
+        } else {
+            System.out.println("Username not changed (null or same as current)");
+        }
+
         // Update user fields
         if (request.getFirstName() != null || request.getLastName() != null) {
             String firstName = request.getFirstName() != null ? request.getFirstName() : "";
             String lastName = request.getLastName() != null ? request.getLastName() : "";
             user.setFullName((firstName + " " + lastName).trim());
         }
-        if (request.getTitle() != null)
-            user.setTitle(request.getTitle());
         if (request.getBio() != null)
             user.setBio(request.getBio());
-        if (request.getLocation() != null)
-            user.setLocation(request.getLocation());
-        if (request.getCompany() != null)
-            user.setCompany(request.getCompany());
-        if (request.getWebsite() != null)
-            user.setWebsite(request.getWebsite());
         if (request.getPhone() != null)
             user.setPhone(request.getPhone());
         if (request.getGithub() != null)
             user.setGithub(request.getGithub());
         if (request.getLinkedin() != null)
             user.setLinkedin(request.getLinkedin());
+        if (request.getFacebook() != null)
+            user.setFacebook(request.getFacebook());
         if (request.getTwitter() != null)
             user.setTwitter(request.getTwitter());
         if (request.getSkills() != null) {
             user.setSkills(String.join(",", request.getSkills()));
         }
 
-        userRepository.save(user);
-        return mapToProfileDTO(user);
+        User savedUser = userRepository.save(user);
+        System.out.println("User saved with username: " + savedUser.getUsername());
+        System.out.println("=== END UPDATE DEBUG ===");
+
+        return mapToProfileDTO(savedUser);
     }
 
     @Transactional
@@ -125,6 +142,7 @@ public class ProfileService {
                 .phone(user.getPhone())
                 .github(user.getGithub())
                 .linkedin(user.getLinkedin())
+                .facebook(user.getFacebook())
                 .twitter(user.getTwitter())
                 .skills(skillsList)
                 .joinedDate(user.getCreatedAt())

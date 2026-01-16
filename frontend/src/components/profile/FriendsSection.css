@@ -69,6 +69,7 @@
 .friends-grid {
   display: flex !important;
   flex-direction: row !important;
+  flex-wrap: nowrap !important;
   justify-content: space-between;
   gap: 0.5rem;
 }
