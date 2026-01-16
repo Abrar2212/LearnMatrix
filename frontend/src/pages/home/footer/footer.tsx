@@ -46,7 +46,7 @@ const Footer = () => {
                     <div className="footer-section">
                         <h4 className="footer-heading">Resources</h4>
                         <ul className="footer-links">
-                            
+
                             <li><a href="">Community Forum</a></li>
                             <li><a href="">Leaderboard</a></li>
                             <li><a href="">Code Battle</a></li>

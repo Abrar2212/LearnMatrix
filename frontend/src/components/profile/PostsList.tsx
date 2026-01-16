@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { profileService, ProfilePost, PostComment, UserProfile } from '../../services/profileService';
 import PostCard from '../post/PostCard';
 import CommentItem from './CommentItem';
-import ReplyItem from './ReplyItem';
+import CommentInput from './CommentInput';
 import './Profile.css';
 
 type Props = {
@@ -16,10 +16,7 @@ const PostsList: React.FC<Props> = ({ profile, refreshSignal, currentUserId }) =
   const [posts, setPosts] = useState<ProfilePost[]>([]);
   const [activeCommentPostId, setActiveCommentPostId] = useState<string | null>(null);
   const [comments, setComments] = useState<{ [postId: string]: PostComment[] }>({});
-  const [newComment, setNewComment] = useState<{ [postId: string]: string }>({});
-  const [newReply, setNewReply] = useState<{ [key: string]: string }>({});
-  const [replyTargets, setReplyTargets] = useState<Record<string, { parentId: number; topId: number; username: string }>>({});
-  // Emoji picker removed; comments/replies use simple like button as in PostCard
+  // newComment, newReply, and replyTargets removed; handled locally in components
   const [liking, setLiking] = useState<Record<string, boolean>>({});
 
   const fetchPosts = async () => {
@@ -96,31 +93,24 @@ const PostsList: React.FC<Props> = ({ profile, refreshSignal, currentUserId }) =
     }
   };
 
-  const handleSubmitComment = async (postId: string) => {
-    if (!newComment[postId]?.trim()) return;
+  /* handleSubmitComment updated to use profile.id as userId */
+  const handleSubmitComment = async (postId: string, content: string) => {
+    if (!content.trim()) return;
     try {
-      const comment = await profileService.createComment(profile.id, postId, newComment[postId]);
+      const comment = await profileService.createComment(profile.id, postId, content);
       setComments(prev => ({ ...prev, [postId]: [comment, ...(prev[postId] || [])] }));
       setPosts(ps => ps.map(p => p.id === postId ? { ...p, comments: p.comments + 1 } : p));
-      setNewComment(prev => ({ ...prev, [postId]: '' }));
     } catch (err) {
       console.error('Error creating comment:', err);
     }
   };
 
-  const handleSubmitReply = async (postId: string, parentId: number, topId: number, inputKey: string) => {
-    if (!newReply[inputKey]?.trim()) return;
+  const handleSubmitReply = async (postId: string, parentId: number, topId: number, content: string) => {
+    if (!content.trim()) return;
     try {
-      const target = replyTargets[inputKey];
-      const mention = target ? `@${target.username} ` : '';
-      const contentToSend = `${mention}${newReply[inputKey]}`;
-      const reply = await profileService.createReply(profile.id, postId, parentId, contentToSend);
+      const reply = await profileService.createReply(profile.id, postId, parentId, content);
       setComments(prev => ({ ...prev, [postId]: prev[postId].map(c => c.id === topId ? { ...c, replies: [...(c.replies || []), reply] } : c) }));
       setPosts(ps => ps.map(p => p.id === postId ? { ...p, comments: p.comments + 1 } : p));
-      setNewReply(prev => ({ ...prev, [inputKey]: '' }));
-      const next = { ...replyTargets };
-      delete next[inputKey];
-      setReplyTargets(next);
     } catch (err) {
       console.error('Error creating reply:', err);
     }
@@ -161,7 +151,7 @@ const PostsList: React.FC<Props> = ({ profile, refreshSignal, currentUserId }) =
     <div className="posts-list">
       {posts.length > 0 ? (
         posts.map(post => (
-          <div key={post.id}>
+          <div key={post.id} className="post-wrapper">
             <PostCard
               post={post}
               currentUserId={currentUserId ?? undefined}
@@ -175,52 +165,29 @@ const PostsList: React.FC<Props> = ({ profile, refreshSignal, currentUserId }) =
               <div className="comments-section">
                 <div className="comments-list" data-post-id={post.id}>
                   {comments[post.id]?.map((comment: any) => (
-                    <div key={comment.id}>
-                      <CommentItem
-                        comment={comment}
-                        postId={post.id}
-                        profile={profile}
-                        currentUserId={currentUserId}
-                        replyTargets={replyTargets}
-                        setReplyTargets={setReplyTargets}
-                        newReply={newReply}
-                        setNewReply={setNewReply}
-                        handleSubmitReply={handleSubmitReply}
-                        onLikeComment={(e, pId, cId, k) => handleLike(e, pId, cId, k)}
-                        onDeleteComment={handleDeleteComment}
-                        liking={liking}
-                      />
-
-                      {comment.replies && comment.replies.length > 0 && (
-                        <div className="replies-list">
-                          {comment.replies.map((reply: any) => (
-                            <ReplyItem
-                              key={reply.id}
-                              reply={reply}
-                              postId={post.id}
-                              topCommentId={comment.id}
-                              profile={profile}
-                              currentUserId={currentUserId}
-                              replyTargets={replyTargets}
-                              setReplyTargets={setReplyTargets}
-                              newReply={newReply}
-                              setNewReply={setNewReply}
-                              handleSubmitReply={handleSubmitReply}
-                              onLikeComment={(e, pId, cId, k) => handleLike(e, pId, cId, k)}
-                              onDeleteComment={handleDeleteComment}
-                              liking={liking}
-                            />
-                          ))}
-                        </div>
-                      )}
-                    </div>
+                    <CommentItem
+                      key={comment.id}
+                      comment={comment}
+                      postId={post.id}
+                      profile={profile} // this represents current user context here
+                      currentUserId={currentUserId}
+                      onLikeComment={(e, pId, cId, k) => handleLike(e, pId, cId, k)}
+                      onDeleteComment={handleDeleteComment}
+                      handleSubmitReply={handleSubmitReply}
+                      liking={liking}
+                    />
                   ))}
+                  {(!comments[post.id] || comments[post.id].length === 0) && (
+                    <p className="no-comments">No comments yet. Be the first to comment!</p>
+                  )}
                 </div>
 
-                <div className="comment-input-wrapper bottom">
-                  <div className="comment-avatar-small">{profile.avatar ? <img src={profile.avatar} alt={profile.username} /> : <span>{(profile.firstName || profile.username || 'U').charAt(0).toUpperCase()}</span>}</div>
-                  <div className="comment-input-inner"><input type="text" placeholder="Write your comment..." value={newComment[post.id] || ''} onChange={(e) => setNewComment(prev => ({ ...prev, [post.id]: e.target.value }))} onKeyPress={(e) => { if (e.key === 'Enter') handleSubmitComment(post.id); }} /></div>
-                  <button className="submit-comment-btn" onClick={() => handleSubmitComment(post.id)} disabled={!newComment[post.id]?.trim()}>Post</button>
+                <div className="comment-input-area">
+                  <CommentInput
+                    avatar={profile.avatar}
+                    username={profile.username}
+                    onSubmit={(content) => handleSubmitComment(post.id, content)}
+                  />
                 </div>
               </div>
             )}

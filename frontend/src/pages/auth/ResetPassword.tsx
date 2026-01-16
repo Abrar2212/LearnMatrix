@@ -54,7 +54,7 @@ export default function ResetPassword() {
     try {
       const response = await authService.resetPassword(token!, newPassword);
       setSuccess(response.message);
-      
+
       // Redirect to login immediately
       navigate('/');
     } catch (err: any) {

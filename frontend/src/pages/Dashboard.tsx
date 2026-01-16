@@ -374,7 +374,7 @@ export default function Dashboard() {
             </button>
           </div>
 
-          <div className="feature-card" onClick={() => navigate('/community')}>
+          <div className="feature-card" onClick={() => navigate('/forum')}>
             <div className="feature-icon">
               <i className="fas fa-comments"></i>
             </div>

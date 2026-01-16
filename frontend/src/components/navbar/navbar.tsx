@@ -109,7 +109,7 @@ export default function Navbar() {
         >
           Dashboard
         </a>
-          <a
+        <a
           href="#"
           onClick={(e) => {
             e.preventDefault();
@@ -123,8 +123,8 @@ export default function Navbar() {
         >
           Profile
         </a>
-     
-      
+
+
         <a
           href="#"
           onClick={(e) => { e.preventDefault(); navigate('/online-judge'); }}
@@ -146,7 +146,7 @@ export default function Navbar() {
         >
           Battles
         </a>
-          <a
+        <a
           href="#"
           onClick={(e) => { e.preventDefault(); navigate('/chat'); }}
           className={`navbar-link ${isActive('/chat') ? 'active' : ''}`}
@@ -154,8 +154,8 @@ export default function Navbar() {
           Chat
           {unreadCount > 0 && <span className="unread-count-badge">{unreadCount}</span>}
         </a>
-      
-           <a
+
+        <a
           href="#"
           onClick={(e) => { e.preventDefault(); navigate('/forum'); }}
           className={`navbar-link ${isActive('/forum') ? 'active' : ''}`}

@@ -31,10 +31,10 @@ export default function OAuth2RedirectHandler() {
   }, [navigate]);
 
   return (
-    <div style={{ 
-      display: 'flex', 
-      justifyContent: 'center', 
-      alignItems: 'center', 
+    <div style={{
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
       height: '100vh',
       fontFamily: 'Montserrat, sans-serif'
     }}>

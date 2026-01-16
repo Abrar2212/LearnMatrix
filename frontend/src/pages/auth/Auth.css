@@ -1,4 +1,4 @@
-/* Auth Page Styles */
+Auth Page Styles
 
 * {
   box-sizing: border-box;
@@ -48,7 +48,7 @@ a {
 }
 
 button {
-  border-radius: 20px;
+  border-radius: 7px;
   border: 1px solid #000000;
   background-color: #000000;
   color: #ffffff;
@@ -59,6 +59,7 @@ button {
   text-transform: uppercase;
   transition: all 0.3s ease;
   cursor: pointer;
+  width: 190px;
 }
 
 button:hover {
@@ -374,24 +375,6 @@ button:disabled {
     margin-top: 0;
   }
 
-  .tab-btn {
-    flex: 1;
-    max-width: 150px;
-    padding: 14px 28px;
-    background: white;
-    border: 2px solid transparent !important;
-    border-radius: 25px;
-    font-size: 15px;
-    font-weight: 600;
-    color: #999;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
-    text-transform: none;
-    letter-spacing: normal;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    margin-bottom: 0;
-  }
 
   .tab-btn:hover {
     transform: none !important;
@@ -554,7 +537,7 @@ button:disabled {
     background: white;
     border: 2px solid #ff416c;
     color: #ff416c;
-    border-radius: 12px;
+    border-radius: 5px;
     font-weight: 600;
     box-shadow: none;
     transition: all 0.2s ease;
@@ -616,7 +599,7 @@ button:disabled {
     padding: 16px 40px;
     font-size: 16px;
     background: white;
-    border: 2px solid #e0e0e0;
+    border: 2px solid #850505;
     color: #333;
     border-radius: 12px;
     font-weight: 600;

@@ -21,6 +21,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ onAlert }) => {
     lastName: '',
     username: '',
     skills: '',
+    gender: 'MALE',
     phone: '',
     bio: '',
     linkedin: '',
@@ -37,6 +38,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ onAlert }) => {
           lastName: profile.lastName || '',
           username: profile.username || '',
           skills: profile.skills?.join(', ') || '',
+          gender: profile.gender || 'MALE',
           phone: profile.phone || '',
           bio: profile.bio || '',
           linkedin: (profile as any).linkedin || (profile as any).linkedinUrl || '',
@@ -74,7 +76,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ onAlert }) => {
     return () => clearTimeout(timeoutId);
   }, [formData.username, originalUsername]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
@@ -92,6 +94,12 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ onAlert }) => {
       const profile = await profileService.getCurrentUser();
       const usernameChanged = formData.username !== originalUsername;
       const skillsArray = formData.skills ? formData.skills.split(',').map(s => s.trim()).filter(s => s) : [];
+
+      console.log('=== PROFILE UPDATE DEBUG ===');
+      console.log('Gender value:', formData.gender);
+      console.log('Full formData:', formData);
+      console.log('============================');
+
       await profileService.updateUserProfile(profile.id, { ...formData, skills: skillsArray } as any);
       if (usernameChanged) {
         setShowToast(true);
@@ -162,7 +170,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ onAlert }) => {
           />
           {usernameStatus.message && (
             <span className={`username-status ${usernameStatus.checking ? 'checking' :
-                usernameStatus.available ? 'available' : 'unavailable'
+              usernameStatus.available ? 'available' : 'unavailable'
               }`}>
               {usernameStatus.message}
             </span>
@@ -183,6 +191,18 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ onAlert }) => {
       </div>
 
       <div className="form-row">
+        <div className="form-group">
+          <label htmlFor="gender">Gender</label>
+          <select
+            id="gender"
+            name="gender"
+            value={formData.gender}
+            onChange={handleChange}
+          >
+            <option value="MALE">Male</option>
+            <option value="FEMALE">Female</option>
+          </select>
+        </div>
 
         <div className="form-group">
           <label htmlFor="phone">Phone Number *</label>
