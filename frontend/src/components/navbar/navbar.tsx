@@ -5,13 +5,14 @@ import { profileService } from '../../services/profileService';
 import { chatService } from '../../services/chatService';
 import { socketService } from '../../services/socketService';
 import Search from './Search';
-import FriendNotifications from '../friends/FriendNotifications';
+import FriendNotifications from '../notification/FriendNotifications';
 import './navbar.css';
 
 export default function Navbar() {
   const [openNav, setOpenNav] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [unreadCount, setUnreadCount] = useState<number>(0);
   const navigate = useNavigate();
   const location = useLocation();
@@ -20,7 +21,10 @@ export default function Navbar() {
     const fetchCurrentUserId = async () => {
       try {
         const user = await profileService.getCurrentUser();
+        // console.log("Navbar: Current User fetched:", user);
+        // console.log("Navbar: Is Admin?", user.isAdmin);
         setCurrentUserId(user.id);
+        setIsAdmin(!!user.isAdmin);
 
         // Fetch unread count
         const count = await chatService.getUnreadCount(user.username);
@@ -32,7 +36,24 @@ export default function Navbar() {
     fetchCurrentUserId();
 
     // Listen for custom unread count update event
-    const handleUnreadCountUpdate = async () => {
+    const handleUnreadCountUpdate = async (event?: Event) => {
+      // Optimistic update if event has details
+      const customEvent = event as CustomEvent;
+      if (customEvent && customEvent.detail) {
+        const { action, count } = customEvent.detail;
+        if (action === 'INCREMENT') {
+          setUnreadCount(prev => prev + 1);
+          return;
+        } else if (action === 'DECREMENT') {
+          setUnreadCount(prev => Math.max(0, prev - (count || 1)));
+          return;
+        } else if (action === 'CLEAR') {
+          setUnreadCount(0);
+          return;
+        }
+      }
+
+      // Fallback: Fetch from server (used for polling or initial load)
       try {
         const user = authService.getCurrentUser();
         if (user) {
@@ -50,13 +71,14 @@ export default function Navbar() {
       socketService.connect(user.username, authService.getToken());
     }
 
-    window.addEventListener('unreadCountUpdate', handleUnreadCountUpdate);
+    // Cast the listener to EventListener to satisfy TypeScript event types
+    window.addEventListener('unreadCountUpdate', handleUnreadCountUpdate as EventListener);
 
     // Poll for unread count every 30 seconds as backup
     const interval = setInterval(handleUnreadCountUpdate, 30000);
 
     return () => {
-      window.removeEventListener('unreadCountUpdate', handleUnreadCountUpdate);
+      window.removeEventListener('unreadCountUpdate', handleUnreadCountUpdate as EventListener);
       clearInterval(interval);
       // Don't disconnect here to avoid breaking chat page? 
       // Actually, if we navigate away, Navbar stays mounted?
@@ -109,7 +131,7 @@ export default function Navbar() {
         >
           Dashboard
         </a>
-          <a
+        <a
           href="#"
           onClick={(e) => {
             e.preventDefault();
@@ -123,8 +145,18 @@ export default function Navbar() {
         >
           Profile
         </a>
-     
-      
+
+        {isAdmin && (
+          <a
+            href="#"
+            onClick={(e) => { e.preventDefault(); navigate('/profile/dashboard'); }}
+            className={`navbar-link admin-link ${isActive('/profile/dashboard') ? 'active' : ''}`}
+            style={{ color: '#ef4444', fontWeight: 'bold' }}
+          >
+            Admin Dashboard
+          </a>
+        )}
+
         <a
           href="#"
           onClick={(e) => { e.preventDefault(); navigate('/online-judge'); }}
@@ -146,7 +178,7 @@ export default function Navbar() {
         >
           Battles
         </a>
-          <a
+        <a
           href="#"
           onClick={(e) => { e.preventDefault(); navigate('/chat'); }}
           className={`navbar-link ${isActive('/chat') ? 'active' : ''}`}
@@ -154,8 +186,8 @@ export default function Navbar() {
           Chat
           {unreadCount > 0 && <span className="unread-count-badge">{unreadCount}</span>}
         </a>
-      
-           <a
+
+        <a
           href="#"
           onClick={(e) => { e.preventDefault(); navigate('/forum'); }}
           className={`navbar-link ${isActive('/forum') ? 'active' : ''}`}

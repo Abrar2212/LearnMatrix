@@ -63,6 +63,34 @@
   min-height: 60px;
 }
 
+.form-group input.error {
+  border-color: #ef4444;
+}
+
+.form-group input.error:focus {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.username-status {
+  font-size: var(--text-sm);
+  margin-top: 4px;
+  font-weight: var(--font-medium);
+}
+
+.username-status.checking {
+  color: #6b7280;
+}
+
+.username-status.available {
+  color: #10b981;
+}
+
+.username-status.unavailable {
+  color: #ef4444;
+}
+
+
 .form-actions {
   display: flex;
   justify-content: flex-end;

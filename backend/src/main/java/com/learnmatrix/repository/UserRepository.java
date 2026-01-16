@@ -25,4 +25,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
             "LOWER(u.username) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
             "LOWER(u.fullName) LIKE LOWER(CONCAT('%', :query, '%'))")
     List<User> searchByUsernameOrFullName(@Param("query") String query);
+
+    List<User> findByIsAdminTrue();
+
+    List<User> findByIsContributorTrue();
 }

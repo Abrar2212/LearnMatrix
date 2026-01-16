@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { authService } from '../../services/authService';
 
 export default function OAuth2RedirectHandler() {
   const navigate = useNavigate();
@@ -32,10 +31,10 @@ export default function OAuth2RedirectHandler() {
   }, [navigate]);
 
   return (
-    <div style={{ 
-      display: 'flex', 
-      justifyContent: 'center', 
-      alignItems: 'center', 
+    <div style={{
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
       height: '100vh',
       fontFamily: 'Montserrat, sans-serif'
     }}>

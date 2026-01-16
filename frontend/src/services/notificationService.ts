@@ -7,7 +7,7 @@ export interface GeneralNotification {
   actorUsername: string;
   actorFullName: string;
   actorProfilePicture?: string;
-  type: 'FRIEND_REQUEST' | 'FRIEND_ACCEPTED' | 'FRIEND_REJECTED' | 'POST_LIKE' | 'COMMENT_LIKE' | 'POST_COMMENT' | 'COMMENT_REPLY' | 'BATTLE_INVITE' | 'BATTLE_ACCEPTED';
+  type: 'FRIEND_REQUEST' | 'FRIEND_ACCEPTED' | 'FRIEND_REJECTED' | 'POST_LIKE' | 'COMMENT_LIKE' | 'POST_COMMENT' | 'COMMENT_REPLY' | 'BATTLE_INVITE' | 'BATTLE_ACCEPTED' | 'CONTRIB_APP' | 'APP_APPROVED' | 'APP_REJECTED' | 'CONTRIB_PROB' | 'PROB_APPROVED' | 'PROB_REJECTED';
   entityType?: string;
   entityId?: number;
   message?: string;

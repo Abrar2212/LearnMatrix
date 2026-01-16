@@ -5,6 +5,7 @@ import com.learnmatrix.entity.User;
 import com.learnmatrix.repository.UserRepository;
 import com.learnmatrix.onlinejudge.repository.SubmissionRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +16,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ProfileService {
 
     private final UserRepository userRepository;
@@ -39,36 +41,58 @@ public class ProfileService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
+        System.out.println("=== UPDATE PROFILE DEBUG ===");
+        System.out.println("User ID: " + userId);
+        System.out.println("Current username: " + user.getUsername());
+        System.out.println("Requested username: " + request.getUsername());
+
+        // Update username if provided and different from current
+        if (request.getUsername() != null && !request.getUsername().equals(user.getUsername())) {
+            System.out.println("Username is different, checking availability...");
+            // Check if username is already taken by another user
+            if (userRepository.existsByUsername(request.getUsername())) {
+                System.out.println("Username already taken!");
+                throw new RuntimeException("Username already taken");
+            }
+            System.out.println("Username available, updating from '" + user.getUsername() + "' to '"
+                    + request.getUsername() + "'");
+            user.setUsername(request.getUsername());
+        } else {
+            System.out.println("Username not changed (null or same as current)");
+        }
+
         // Update user fields
         if (request.getFirstName() != null || request.getLastName() != null) {
             String firstName = request.getFirstName() != null ? request.getFirstName() : "";
             String lastName = request.getLastName() != null ? request.getLastName() : "";
             user.setFullName((firstName + " " + lastName).trim());
         }
-        if (request.getTitle() != null)
-            user.setTitle(request.getTitle());
         if (request.getBio() != null)
             user.setBio(request.getBio());
-        if (request.getLocation() != null)
-            user.setLocation(request.getLocation());
-        if (request.getCompany() != null)
-            user.setCompany(request.getCompany());
-        if (request.getWebsite() != null)
-            user.setWebsite(request.getWebsite());
         if (request.getPhone() != null)
             user.setPhone(request.getPhone());
         if (request.getGithub() != null)
             user.setGithub(request.getGithub());
         if (request.getLinkedin() != null)
             user.setLinkedin(request.getLinkedin());
+        if (request.getFacebook() != null)
+            user.setFacebook(request.getFacebook());
         if (request.getTwitter() != null)
             user.setTwitter(request.getTwitter());
         if (request.getSkills() != null) {
             user.setSkills(String.join(",", request.getSkills()));
         }
+        if (request.getGender() != null) {
+            System.out.println("Updating gender to: " + request.getGender());
+            user.setGender(request.getGender());
+            System.out.println("Gender after set: " + user.getGender());
+        }
 
-        userRepository.save(user);
-        return mapToProfileDTO(user);
+        User savedUser = userRepository.save(user);
+        System.out.println("User saved with username: " + savedUser.getUsername());
+        System.out.println("=== END UPDATE DEBUG ===");
+
+        return mapToProfileDTO(savedUser);
     }
 
     @Transactional
@@ -87,6 +111,32 @@ public class ProfileService {
         user.setCoverPhotoUrl(coverUrl);
         userRepository.save(user);
         return coverUrl;
+    }
+
+    @Transactional
+    public void revokeContributorStatus(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (Boolean.TRUE.equals(user.getIsContributor())) {
+            log.info("Revoking contributor status for user {}", userId);
+            user.setIsContributor(false);
+            // Remove contributor role (Role ID 2) if present
+            if (user.getRoles() != null) {
+                user.getRoles().removeIf(role -> role.getRoleId() == 2);
+            }
+            userRepository.save(user);
+            log.info("Contributor status revoked and saved for user {}", userId);
+        } else {
+            log.warn("User {} is not a contributor, skipping revocation", userId);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProfileDTO> getAllContributors() {
+        return userRepository.findByIsContributorTrue().stream()
+                .map(this::mapToProfileDTO)
+                .collect(Collectors.toList());
     }
 
     private ProfileDTO mapToProfileDTO(User user) {
@@ -125,8 +175,10 @@ public class ProfileService {
                 .phone(user.getPhone())
                 .github(user.getGithub())
                 .linkedin(user.getLinkedin())
+                .facebook(user.getFacebook())
                 .twitter(user.getTwitter())
                 .skills(skillsList)
+                .gender(user.getGender())
                 .joinedDate(user.getCreatedAt())
                 .isPublic(true)
                 .isContributor(user.getIsContributor() != null ? user.getIsContributor() : false)

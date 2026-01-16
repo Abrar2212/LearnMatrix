@@ -1,45 +1,55 @@
 import React from 'react';
 import gsap from 'gsap';
+import { useNavigate } from 'react-router-dom';
 import { UserProfile, PostComment } from '../../services/profileService';
+import CommentInput from './CommentInput';
+import ReplyItem from './ReplyItem';
 
 type Props = {
   comment: PostComment;
   postId: string;
-  profile: UserProfile;
+  profile: UserProfile; // actually currentUser
   currentUserId?: string | null;
-  replyTargets: Record<string, any>;
-  setReplyTargets: React.Dispatch<React.SetStateAction<Record<string, any>>>;
-  newReply: Record<string, string>;
-  setNewReply: React.Dispatch<React.SetStateAction<Record<string, string>>>;
-  handleSubmitReply: (postId: string, parentId: number, topId: number, inputKey: string) => void;
   onLikeComment: (e: React.MouseEvent<HTMLButtonElement>, postId: string, commentId: number, key?: string) => void;
   onDeleteComment: (postId: string, commentId: number) => void;
+  handleSubmitReply: (postId: string, parentId: number, topId: number, content: string) => void;
   liking: Record<string, boolean>;
 };
 
 // inline like button will be rendered below
 
 export default function CommentItem(props: Props) {
-  const { comment, postId, profile, currentUserId, replyTargets, setReplyTargets, newReply, setNewReply, handleSubmitReply, onLikeComment, onDeleteComment, liking } = props;
+  const { comment, postId, profile, currentUserId, onLikeComment, onDeleteComment, handleSubmitReply, liking } = props;
+  const navigate = useNavigate();
+  const [showReplyInput, setShowReplyInput] = React.useState(false);
 
   const key = `${postId}-${comment.id}`;
-
   const likeKey = `${postId}-${comment.id}`;
+
   const handleLikeClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (liking[likeKey]) return;
     const btn = e.currentTarget as HTMLElement;
     if (btn) {
-      try { gsap.to(btn, { scale: 1.2, duration: 0.18, yoyo: true, repeat: 1, ease: 'power2.inOut' }); } catch {}
+      try { gsap.to(btn, { scale: 1.2, duration: 0.18, yoyo: true, repeat: 1, ease: 'power2.inOut' }); } catch { }
     }
     onLikeComment(e, postId, comment.id, likeKey);
+  };
+
+  const handleProfileClick = () => {
+    navigate(`/profile?userId=${comment.userId}`);
   };
 
   return (
     <div key={comment.id} className="comment-item">
       <div className="comment-header">
-        <img src={comment.profilePicture || `https://api.dicebear.com/7.x/avataaars/svg?seed=${comment.username}`} alt={comment.username} className="comment-avatar" />
+        <img
+          src={comment.profilePicture || `https://api.dicebear.com/7.x/avataaars/svg?seed=${comment.username}`}
+          alt={comment.username}
+          className="comment-avatar clickable"
+          onClick={handleProfileClick}
+        />
         <div className="comment-info">
-          <span className="comment-username">{comment.username}</span>
+          <span className="comment-username clickable" onClick={handleProfileClick}>{comment.username}</span>
           <span className="comment-date">{new Date(comment.createdAt).toLocaleDateString()}</span>
         </div>
       </div>
@@ -58,27 +68,50 @@ export default function CommentItem(props: Props) {
           <span>{comment.likes || 0}</span>
         </button>
 
-        <button className="comment-action-btn" onClick={() => setReplyTargets(prev => ({ ...prev, [key]: { parentId: comment.id, topId: comment.id, username: comment.username } }))}>Reply</button>
+        <button className="comment-action-btn" onClick={() => setShowReplyInput(!showReplyInput)}>
+          {showReplyInput ? 'Cancel' : 'Reply'}
+        </button>
 
         {currentUserId && String(comment.userId) === currentUserId && (
           <button className="comment-action-btn delete" onClick={() => onDeleteComment(postId, comment.id)}>Delete</button>
         )}
       </div>
 
-      {replyTargets[key] && (
-        <div className="reply-input-wrapper new-reply">
-          <div className="comment-avatar-small">
-            {profile.avatar ? <img src={profile.avatar} alt={profile.username} /> : <span>{(profile.firstName || profile.username || 'U').charAt(0).toUpperCase()}</span>}
-          </div>
-          <div className="comment-input-inner">
-            <input type="text" placeholder={`Reply to ${comment.username}...`} value={newReply[key] || ''} onChange={(e) => setNewReply(prev => ({ ...prev, [key]: e.target.value }))} onKeyPress={(e) => { if (e.key === 'Enter') handleSubmitReply(postId, comment.id, comment.id, key); }} />
-          </div>
-          <button className="submit-reply-btn" onClick={() => handleSubmitReply(postId, comment.id, comment.id, key)} disabled={!newReply[key]?.trim()}>Reply</button>
-          <button className="cancel-reply-btn" onClick={() => { setReplyTargets(prev => { const next = { ...prev }; delete next[key]; return next; }); }}>Cancel</button>
+      {showReplyInput && (
+        <div className="nested-reply-input">
+          <CommentInput
+            placeholder={`Reply to ${comment.username}...`}
+            avatar={profile.avatar}
+            username={profile.username}
+            onSubmit={(content) => {
+              handleSubmitReply(postId, comment.id, comment.id, content);
+              setShowReplyInput(false);
+            }}
+            onCancel={() => setShowReplyInput(false)}
+            autoFocus
+          />
         </div>
       )}
 
-      
+      {/* Render Replies */}
+      {comment.replies && comment.replies.length > 0 && (
+        <div className="comment-replies">
+          {comment.replies.map(reply => (
+            <ReplyItem
+              key={reply.id}
+              reply={reply}
+              postId={postId}
+              topCommentId={comment.id}
+              profile={profile}
+              currentUserId={currentUserId}
+              onLikeComment={onLikeComment}
+              onDeleteComment={onDeleteComment}
+              handleSubmitReply={handleSubmitReply}
+              liking={liking}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

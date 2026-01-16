@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import battleService, { Battle } from '../../services/battleService';
 import { profileService } from '../../services/profileService';
 import BattleResultsModal from '../../components/battle/BattleResultsModal';
+import Footer from '../home/footer/footer';
 import './BattleArena.css';
 
 const BattleArena: React.FC = () => {
@@ -84,7 +85,7 @@ const BattleArena: React.FC = () => {
         // Battle is active, now check if both players are in arena
         const challenger = battleData.challengerId;
         const opponent = battleData.opponentId;
-        
+
         if (opponent && challenger) {
           // Start polling to check if both players have joined arena
           startPollingBattleStatus(battleId, userId, challenger, opponent);
@@ -108,7 +109,7 @@ const BattleArena: React.FC = () => {
 
   const startPollingBattleStatus = (battleId: number, userId: number, challengerId?: number, opponentId?: number) => {
     // Poll every 1.5 seconds for battle status changes
-    pollingIntervalRef.current = setInterval(async () => {
+    pollingIntervalRef.current = window.setInterval(async () => {
       try {
         const updatedBattle = await battleService.getBattle(battleId);
         setBattle(updatedBattle);
@@ -117,7 +118,7 @@ const BattleArena: React.FC = () => {
           // Check if both players have joined the arena using backend data
           const challengerJoined = updatedBattle.challengerInArena;
           const opponentJoined = updatedBattle.opponentInArena;
-          
+
           console.log('Polling status - Challenger:', challengerJoined, 'Opponent:', opponentJoined);
 
           if (challengerJoined && opponentJoined) {
@@ -170,7 +171,7 @@ const BattleArena: React.FC = () => {
     }, 1500);
 
     // Set timeout to stop polling after 5 minutes
-    timeoutRef.current = setTimeout(() => {
+    timeoutRef.current = window.setTimeout(() => {
       if (pollingIntervalRef.current) {
         clearInterval(pollingIntervalRef.current);
       }
@@ -184,7 +185,7 @@ const BattleArena: React.FC = () => {
     localStorage.setItem('battleId', String(battleData.battleId));
     localStorage.setItem('timeLimit', String(battleData.timeLimit));
     localStorage.setItem('startTime', battleData.startTime || new Date().toISOString());
-    
+
     // Redirect to the problem in battle mode
     navigate(`/online-judge/problems/battle/${battleData.problemSlug}?battleId=${battleData.battleId}`);
   };
@@ -331,7 +332,7 @@ const BattleArena: React.FC = () => {
           {battle.status === 'ACTIVE' && !bothPlayersReady && (
             <p className="sub-waiting-text">Please wait while the other player joins...</p>
           )}
-          
+
           {battle.status === 'PENDING' && (
             <div className="battle-details">
               <div className="detail-item">
@@ -371,6 +372,7 @@ const BattleArena: React.FC = () => {
           surrendered={surrendered}
         />
       )}
+      <Footer />
     </div>
   );
 };

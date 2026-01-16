@@ -3,8 +3,10 @@
 .profile-page-container {
   min-height: 100vh;
   background: var(--bg-secondary);
+  
 }
 
+/* Loading & Error States */
 /* Loading & Error States */
 .profile-loading,
 .profile-error {
@@ -12,18 +14,19 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: calc(100vh - 70px);
-  gap: var(--space-md);
+  min-height: 60vh;
+  gap: 1rem;
   padding: var(--space-lg);
 }
 
-.loading-spinner {
-  width: 48px;
-  height: 48px;
-  border: 3px solid var(--border-light);
-  border-top-color: var(--color-primary);
-  border-radius: var(--radius-full);
-  animation: spin 0.8s linear infinite;
+.profile-loading i {
+  font-size: 3rem;
+  color: #3b82f6; /* Matching usage in Dashboard, or var(--color-primary) if preferred */
+}
+
+.profile-loading p {
+  font-size: 1.125rem;
+  color: #6b7280;
 }
 
 .profile-error .error-icon {
@@ -110,38 +113,36 @@
 /* Header Section */
 .profile-header-section {
   background: var(--bg-primary);
-  border-radius: var(--radius-xl);
+  border-radius: 24px;
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.05);
   margin-bottom: var(--space-md);
+  position: relative;
 }
 
 .cover-photo {
-  height: 220px;
+  height: 320px;
   background-color: var(--color-primary);
   background-size: cover;
   background-position: center;
   position: relative;
   width: 100%;
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  -webkit-background-clip: padding-box;
-  background-clip: padding-box;
 }
 
 .cover-gradient {
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 50%, #0a0a0a 100%);
+  background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.6) 100%);
 }
 
 .profile-header-content {
   display: flex;
   align-items: flex-end;
-  gap: var(--space-lg);
-  padding: 0 var(--space-lg) var(--space-lg);
-  margin-top: -60px;
+  gap: 24px;
+  padding: 0 32px 32px;
+  margin-top: -80px;
   position: relative;
+  z-index: 1;
 }
 
 .avatar-container {
@@ -149,92 +150,106 @@
 }
 
 .avatar-image {
-  width: 130px;
-  height: 130px;
-  border-radius: var(--radius-full);
-  border: 5px solid var(--bg-primary);
-  box-shadow: var(--shadow-lg);
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  border: 6px solid var(--bg-primary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   object-fit: cover;
+  background: var(--bg-primary);
 }
 
 .avatar-placeholder {
-  width: 130px;
-  height: 130px;
-  border-radius: var(--radius-full);
-  border: 5px solid var(--bg-primary);
-  box-shadow: var(--shadow-lg);
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  border: 6px solid var(--bg-primary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  background: linear-gradient(135deg, #111 0%, #333 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-white);
-  font-size: 52px;
-  font-weight: var(--font-bold);
+  color: white;
+  font-size: 64px;
+  font-weight: 700;
 }
 
 .profile-identity {
   flex: 1;
-  padding-bottom: var(--space-sm);
+  padding-bottom: 8px;
 }
 
 .profile-name {
   margin: 0;
-  font-size: var(--text-2xl);
-  font-weight: var(--font-bold);
-  color: var(--text-primary);
-  line-height: 1.2;
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--text-primary); /* Will be dark text usually, but check contrast if overlapping cover? No, it's below cover effectively due to margin-top structure usually, but here it looks like overlap. Wait, current CSS margin-top -60px overlaps. If text is black, it needs to be careful. */
+  /* Re-reading: profile-header-content is margin-top: -80px. Avatar is 160px. So top half overlaps cover, bottom half is in white. Text is to the right. flex-end alignment. */
+  /* If text is in the white area, it's fine. If it overlaps cover, it needs to be white. */
+  /* Usually margin-top on header-content pulls it UP. */
+  /* Let's assume standard "Facebook style" where avatar overlaps, but text is below or next to it in the white bar. */
+  /* With align-items: flex-end, and padding-bottom, text sits at bottom of header-content div. */
+  /* If header-section has background white, and cover is above it. */
+  /* margin-top -80px on content pulls the whole content block up. */
+  /* Avatar overlaps cover. Text might be beside avatar. */
+  /* I'll stick to var(--text-primary) for now, assuming white background. */
+  color: #111827;
+  letter-spacing: -0.02em;
 }
 
 .profile-title {
   margin: 4px 0 0;
-  font-size: var(--text-base);
-  color: var(--text-secondary);
+  font-size: 1.1rem;
+  color: #4b5563;
+  font-weight: 500;
 }
 
 .profile-location {
-  margin: var(--space-sm) 0 0;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  color: #6b7280;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  font-weight: 500;
 }
 
 .profile-actions {
   display: flex;
-  gap: var(--space-sm);
+  gap: 12px;
   align-items: center;
-  margin-top: var(--space-sm);
+  margin-bottom: 12px;
 }
 
 .edit-btn {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-sm);
-  padding: 12px 24px;
-  background: var(--color-primary);
-  color: var(--text-white);
+  gap: 8px;
+  padding: 10px 20px;
+  background: #111827;
+  color: white;
   border: none;
-  border-radius: var(--radius-md);
-  font-size: var(--text-sm);
-  font-weight: var(--font-medium);
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: all var(--transition-normal);
-  margin-bottom: var(--space-sm);
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
 }
 
 .edit-btn:hover {
-  background: var(--color-primary-hover);
+  background: #000;
   transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 8px 16px rgba(0,0,0,0.15);
 }
 
 /* Profile Card */
 .profile-card {
   background: var(--bg-primary);
-  border-radius: var(--radius-lg);
-  padding: var(--space-lg);
-  box-shadow: var(--shadow-sm);
+  border-radius: 20px;
+  padding: 24px 32px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(0,0,0,0.04);
   margin-bottom: var(--space-md);
 }
 
@@ -294,6 +309,9 @@
 }
 .social-btn.twitter {
   background: var(--color-primary);
+}
+.social-btn.facebook {
+  background: #1877f2;
 }
 
 .social-btn:hover {
@@ -1023,6 +1041,133 @@
   box-shadow: var(--shadow-md);
 }
 
+/* Comment Component Styles (shared across Forum and Profile) */
+.comment-replies {
+  margin-left: 20px;
+  border-left: 2px solid #f3f4f6;
+  padding-left: 12px;
+  margin-top: 12px;
+}
+
+.nested-reply-input {
+  margin-left: 20px;
+  margin-top: 12px;
+  padding-left: 12px;
+  border-left: 2px solid #3b82f6;
+}
+
+/* CommentInput Styles */
+.comment-input-container {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #f9fafb;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+}
+
+.comment-input-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #3b82f6;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.comment-input-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.comment-input-field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.comment-input-field input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: all 0.2s;
+  background: white;
+}
+
+.comment-input-field input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.comment-input-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.comment-submit-btn {
+  padding: 6px 16px;
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.comment-submit-btn:hover:not(:disabled) {
+  background: #2563eb;
+}
+
+.comment-submit-btn:disabled {
+  background: #93c5fd;
+  cursor: not-allowed;
+}
+
+.comment-cancel-btn {
+  padding: 6px 12px;
+  background: transparent;
+  color: #6b7280;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.comment-cancel-btn:hover {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.mention {
+  color: #3b82f6;
+  font-weight: 600;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.clickable:hover {
+  text-decoration: underline;
+  opacity: 0.8;
+}
+
 /* Responsive */
 @media (max-width: 640px) {
   .profile-main-content {
@@ -1042,10 +1187,6 @@
     width: 110px;
     height: 110px;
     font-size: 44px;
-  }
-
-  .profile-identity {
-    padding-bottom: 0;
   }
 
   .profile-name {
@@ -1376,11 +1517,6 @@
   font-size: var(--text-xs);
   font-weight: 500;
   cursor: pointer;
-
-  .comment-action-btn.disabled {
-    opacity: 0.6;
-    pointer-events: none;
-  }
   display: flex;
   align-items: center;
   gap: 4px;
@@ -1388,6 +1524,12 @@
   border-radius: var(--radius-sm);
   transition: all 0.2s;
 }
+
+.comment-action-btn:disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
 
 .comment-action-btn:hover {
   background: var(--bg-hover);

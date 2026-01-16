@@ -126,7 +126,7 @@ const ContributorPanel: React.FC = () => {
   const updateTestCase = (index: number, field: keyof TestCase, value: any) => {
     setFormData(prev => ({
       ...prev,
-      testCases: prev.testCases.map((tc, i) => 
+      testCases: prev.testCases.map((tc, i) =>
         i === index ? { ...tc, [field]: value } : tc
       )
     }));
@@ -159,14 +159,14 @@ const ContributorPanel: React.FC = () => {
     if (!formData.sampleOutput.trim()) return 'Sample output is required';
     if (!formData.solution.trim()) return 'C++ solution is required';
     if (formData.testCases.length === 0) return 'At least one test case is required';
-    
+
     for (let i = 0; i < formData.testCases.length; i++) {
       const tc = formData.testCases[i];
       if (!tc.input.trim() || !tc.expectedOutput.trim()) {
         return `Test case ${i + 1} is incomplete`;
       }
     }
-    
+
     return null;
   };
 
@@ -178,14 +178,14 @@ const ContributorPanel: React.FC = () => {
     }
 
     if (!profile) return;
-    
+
     setSubmitting(true);
     setMessage(null);
-    
+
     try {
       await profileService.createContributorProblem(profile.id, formData);
       setMessage({ text: 'Problem submitted successfully! It is now pending admin approval.', type: 'success' });
-      
+
       // Reset form
       setFormData({
         title: '',
@@ -205,7 +205,7 @@ const ContributorPanel: React.FC = () => {
       });
       setTagsInput('');
       setShowForm(false);
-      
+
       // Reload problems
       await loadMyProblems(profile.id);
     } catch (err: any) {
@@ -223,23 +223,23 @@ const ContributorPanel: React.FC = () => {
     }
 
     if (!profile) return;
-    
+
     setSubmitting(true);
     setMessage(null);
-    
+
     try {
       await profileService.submitContributorApplication(profile.id, applicationData);
-      setMessage({ 
-        text: 'Application submitted successfully! We will review your application and get back to you soon.', 
-        type: 'success' 
+      setMessage({
+        text: 'Application submitted successfully! We will review your application and get back to you soon.',
+        type: 'success'
       });
-      
+
       // Reset form
       setApplicationData({
         motivation: '',
         experience: ''
       });
-      
+
       // Reload application status
       await loadApplicationStatus(profile.id);
     } catch (error: any) {
@@ -298,7 +298,7 @@ const ContributorPanel: React.FC = () => {
         <div className="contributor-header">
           <h2>Contributor Access</h2>
           {!applicationStatus && (
-            <button 
+            <button
               className="btn-apply-modern"
               onClick={() => setShowApplicationForm(true)}
             >
@@ -306,7 +306,7 @@ const ContributorPanel: React.FC = () => {
             </button>
           )}
         </div>
-        
+
         {message && (
           <div className={`message-box message-${message.type}`}>
             {message.text}
@@ -318,10 +318,24 @@ const ContributorPanel: React.FC = () => {
             <div className="status-row">
               <div className="status-info">
                 <span className="status-label">Application Status</span>
-                {getApplicationStatusBadge(applicationStatus.status)}
+                {/* Check for Revoked State: Approved app but isContributor is false */}
+                {applicationStatus.status === 'APPROVED' && !profile?.isContributor ? (
+                  <span style={{
+                    padding: '4px 12px',
+                    borderRadius: '12px',
+                    fontSize: '12px',
+                    fontWeight: '600',
+                    color: '#ef4444',
+                    backgroundColor: '#fee2e2'
+                  }}>
+                    Revoked
+                  </span>
+                ) : (
+                  getApplicationStatusBadge(applicationStatus.status)
+                )}
               </div>
               <div className="status-date">
-                Applied on {new Date(applicationStatus.createdAt).toLocaleDateString()}
+                {applicationStatus.status === 'APPROVED' && !profile?.isContributor ? 'Access revoked recently' : `Applied on ${new Date(applicationStatus.createdAt).toLocaleDateString()}`}
               </div>
             </div>
             {applicationStatus.status === 'REJECTED' && applicationStatus.adminNotes && (
@@ -331,6 +345,11 @@ const ContributorPanel: React.FC = () => {
             )}
             {applicationStatus.status === 'PENDING' && (
               <p className="status-description">Your application is being reviewed by our team. You'll be notified once it's processed.</p>
+            )}
+            {applicationStatus.status === 'APPROVED' && !profile?.isContributor && (
+              <p className="status-description" style={{ color: '#ef4444' }}>
+                Your contributor privileges have been revoked by an administrator. Please contact support if you believe this is a mistake.
+              </p>
             )}
           </div>
         )}
@@ -344,10 +363,10 @@ const ContributorPanel: React.FC = () => {
         {showApplicationForm && !applicationStatus && (
           <div className="application-form">
             <h3>Contributor Application</h3>
-            
+
             <div className="form-group">
               <label>Why do you want to become a contributor? *</label>
-              <textarea 
+              <textarea
                 value={applicationData.motivation}
                 onChange={(e) => setApplicationData({ ...applicationData, motivation: e.target.value })}
                 rows={5}
@@ -357,7 +376,7 @@ const ContributorPanel: React.FC = () => {
 
             <div className="form-group">
               <label>Relevant Experience (optional)</label>
-              <textarea 
+              <textarea
                 value={applicationData.experience}
                 onChange={(e) => setApplicationData({ ...applicationData, experience: e.target.value })}
                 rows={4}
@@ -366,14 +385,14 @@ const ContributorPanel: React.FC = () => {
             </div>
 
             <div className="form-actions">
-              <button 
+              <button
                 onClick={handleApplicationSubmit}
                 disabled={submitting || !applicationData.motivation.trim()}
                 className="btn-submit"
               >
                 {submitting ? 'Submitting Application...' : 'Submit Application'}
               </button>
-              <button 
+              <button
                 onClick={() => setShowApplicationForm(false)}
                 className="btn-cancel"
                 type="button"
@@ -391,7 +410,7 @@ const ContributorPanel: React.FC = () => {
   return (
     <div className="contrib-panel">
       <h2>Contributor Panel</h2>
-      
+
       {message && (
         <div className={`message-box message-${message.type}`}>
           {message.text}
@@ -399,7 +418,7 @@ const ContributorPanel: React.FC = () => {
       )}
 
       <div className="contrib-actions-header">
-        <button 
+        <button
           className="btn-create-problem"
           onClick={() => setShowForm(!showForm)}
         >
@@ -410,21 +429,21 @@ const ContributorPanel: React.FC = () => {
       {showForm && (
         <div className="problem-form">
           <h3>Create New Problem</h3>
-          
+
           <div className="form-row">
             <div className="form-group">
               <label>Title *</label>
-              <input 
+              <input
                 type="text"
                 value={formData.title}
                 onChange={(e) => handleInputChange('title', e.target.value)}
                 placeholder="e.g., Two Sum"
               />
             </div>
-            
+
             <div className="form-group">
               <label>Slug (auto-generated)</label>
-              <input 
+              <input
                 type="text"
                 value={formData.slug}
                 onChange={(e) => handleInputChange('slug', e.target.value)}
@@ -436,7 +455,7 @@ const ContributorPanel: React.FC = () => {
           <div className="form-row">
             <div className="form-group">
               <label>Difficulty *</label>
-              <select 
+              <select
                 value={formData.difficulty}
                 onChange={(e) => handleInputChange('difficulty', e.target.value)}
               >
@@ -445,10 +464,10 @@ const ContributorPanel: React.FC = () => {
                 <option value="HARD">Hard</option>
               </select>
             </div>
-            
+
             <div className="form-group">
               <label>Tags (comma separated)</label>
-              <input 
+              <input
                 type="text"
                 value={tagsInput}
                 onChange={(e) => handleTagsChange(e.target.value)}
@@ -459,7 +478,7 @@ const ContributorPanel: React.FC = () => {
 
           <div className="form-group">
             <label>Description *</label>
-            <textarea 
+            <textarea
               value={formData.description}
               onChange={(e) => handleInputChange('description', e.target.value)}
               rows={6}
@@ -470,17 +489,17 @@ const ContributorPanel: React.FC = () => {
           <div className="form-row">
             <div className="form-group">
               <label>Input Format *</label>
-              <textarea 
+              <textarea
                 value={formData.inputFormat}
                 onChange={(e) => handleInputChange('inputFormat', e.target.value)}
                 rows={3}
                 placeholder="Describe input format..."
               />
             </div>
-            
+
             <div className="form-group">
               <label>Output Format *</label>
-              <textarea 
+              <textarea
                 value={formData.outputFormat}
                 onChange={(e) => handleInputChange('outputFormat', e.target.value)}
                 rows={3}
@@ -491,7 +510,7 @@ const ContributorPanel: React.FC = () => {
 
           <div className="form-group">
             <label>Constraints *</label>
-            <textarea 
+            <textarea
               value={formData.constraints}
               onChange={(e) => handleInputChange('constraints', e.target.value)}
               rows={3}
@@ -502,17 +521,17 @@ const ContributorPanel: React.FC = () => {
           <div className="form-row">
             <div className="form-group">
               <label>Sample Input *</label>
-              <textarea 
+              <textarea
                 value={formData.sampleInput}
                 onChange={(e) => handleInputChange('sampleInput', e.target.value)}
                 rows={4}
                 placeholder="Provide sample input..."
               />
             </div>
-            
+
             <div className="form-group">
               <label>Sample Output *</label>
-              <textarea 
+              <textarea
                 value={formData.sampleOutput}
                 onChange={(e) => handleInputChange('sampleOutput', e.target.value)}
                 rows={4}
@@ -523,7 +542,7 @@ const ContributorPanel: React.FC = () => {
 
           <div className="form-group">
             <label>Explanation (optional)</label>
-            <textarea 
+            <textarea
               value={formData.explanation}
               onChange={(e) => handleInputChange('explanation', e.target.value)}
               rows={3}
@@ -533,7 +552,7 @@ const ContributorPanel: React.FC = () => {
 
           <div className="form-group">
             <label>Hints (optional)</label>
-            <textarea 
+            <textarea
               value={formData.hints}
               onChange={(e) => handleInputChange('hints', e.target.value)}
               rows={3}
@@ -543,7 +562,7 @@ const ContributorPanel: React.FC = () => {
 
           <div className="form-group">
             <label>C++ Solution *</label>
-            <textarea 
+            <textarea
               value={formData.solution}
               onChange={(e) => handleInputChange('solution', e.target.value)}
               rows={10}
@@ -559,14 +578,14 @@ const ContributorPanel: React.FC = () => {
                 + Add Test Case
               </button>
             </div>
-            
+
             {formData.testCases.map((tc, index) => (
               <div key={index} className="test-case-item">
                 <div className="test-case-header">
                   <span>Test Case {index + 1}</span>
                   <div className="test-case-actions">
                     <label className="checkbox-label">
-                      <input 
+                      <input
                         type="checkbox"
                         checked={tc.isHidden}
                         onChange={(e) => updateTestCase(index, 'isHidden', e.target.checked)}
@@ -574,7 +593,7 @@ const ContributorPanel: React.FC = () => {
                       Hidden
                     </label>
                     {formData.testCases.length > 1 && (
-                      <button 
+                      <button
                         type="button"
                         onClick={() => removeTestCase(index)}
                         className="btn-remove-test"
@@ -587,7 +606,7 @@ const ContributorPanel: React.FC = () => {
                 <div className="test-case-inputs">
                   <div className="form-group">
                     <label>Input</label>
-                    <textarea 
+                    <textarea
                       value={tc.input}
                       onChange={(e) => updateTestCase(index, 'input', e.target.value)}
                       rows={3}
@@ -596,7 +615,7 @@ const ContributorPanel: React.FC = () => {
                   </div>
                   <div className="form-group">
                     <label>Expected Output</label>
-                    <textarea 
+                    <textarea
                       value={tc.expectedOutput}
                       onChange={(e) => updateTestCase(index, 'expectedOutput', e.target.value)}
                       rows={3}
@@ -609,14 +628,14 @@ const ContributorPanel: React.FC = () => {
           </div>
 
           <div className="form-actions">
-            <button 
+            <button
               onClick={handleSubmit}
               disabled={submitting}
               className="btn-submit"
             >
               {submitting ? 'Submitting...' : 'Submit Problem'}
             </button>
-            <button 
+            <button
               onClick={() => setShowForm(false)}
               className="btn-cancel"
               type="button"
@@ -657,7 +676,7 @@ const ContributorPanel: React.FC = () => {
                   )}
                 </div>
                 {problem.status === 'APPROVED' && (
-                  <a 
+                  <a
                     href={`/online-judge/problems/${problem.slug}`}
                     className="view-link"
                     target="_blank"

@@ -79,8 +79,9 @@
 
 /* Card Container */
 .friend-profile-card {
-  flex: 1 1 300px; /* Grow, Shrink, Basis 300px */
-  max-width: none; /* Let it fill if needed, but flex-basis constrains */
+  width: 300px;
+  height: 420px;
+  flex: 0 0 auto; /* Don't grow or shrink */
   background: #fff;
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); /* Softer shadow */

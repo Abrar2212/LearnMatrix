@@ -1,6 +1,5 @@
 .forum-container {
   min-height: 100vh;
-  background: var(--bg-secondary);
 }
 
 .forum-content-wrapper {
@@ -57,13 +56,14 @@
 }
 
 .forum-search-box {
-  width: 215px;
+  width: 100%;
   display: flex;
+  align-items: center;
   background: var(--bg-secondary);
   border: 2px solid transparent;
   border-radius: 12px;
   overflow: hidden;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .forum-search-box:focus-within {
@@ -74,13 +74,14 @@
 
 .forum-search-box input {
   flex: 1;
+  min-width: 0;
   border: none;
   background: transparent;
   padding: 12px 14px;
   font-size: 0.9375rem;
   color: var(--text-primary);
-  width: 100%;
   font-weight: 500;
+  transition: none;
 }
 
 .forum-search-box input:focus {
@@ -300,7 +301,7 @@
     position: static;
     margin-bottom: 20px;
   }
-  
+
   .forum-sidebar-card {
     display: flex;
     flex-wrap: wrap;

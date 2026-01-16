@@ -75,9 +75,17 @@ public class ProfileController {
             @PathVariable Long userId,
             @RequestBody ProfileDTO.ProfileUpdateRequest request) {
         try {
+            System.out.println("=== CONTROLLER UPDATE REQUEST ===");
+            System.out.println("User ID from path: " + userId);
+            System.out.println("Request username: " + request.getUsername());
+            System.out.println("Request firstName: " + request.getFirstName());
+            System.out.println("Request lastName: " + request.getLastName());
+            System.out.println("================================");
+
             ProfileDTO profile = profileService.updateProfile(userId, request);
             return ResponseEntity.ok(profile);
         } catch (RuntimeException e) {
+            System.err.println("Update profile error: " + e.getMessage());
             return ResponseEntity.badRequest().build();
         }
     }
@@ -134,109 +142,126 @@ public class ProfileController {
             @RequestParam(defaultValue = "newest") String sortBy,
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
 
-        Long authenticatedUserId = null;
-        if (authHeader != null) {
-            authenticatedUserId = extractUserIdFromAuth(authHeader);
-        }
-
-        org.springframework.data.domain.Sort sort;
-        if ("oldest".equals(sortBy)) {
-            sort = org.springframework.data.domain.Sort.by("createdAt").ascending();
-        } else if ("mostLiked".equals(sortBy)) {
-            sort = org.springframework.data.domain.Sort.by("likes").descending();
-        } else {
-            sort = org.springframework.data.domain.Sort.by("createdAt").descending();
-        }
-
-        org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(page, size,
-                sort);
-        org.springframework.data.domain.Page<UserPost> postsPage;
-
-        if (postId != null) {
-            // Find specific post
-            Optional<UserPost> postOpt = userPostRepository.findById(postId);
-            if (postOpt.isPresent()) {
-                postsPage = new org.springframework.data.domain.PageImpl<>(
-                        Collections.singletonList(postOpt.get()),
-                        pageable,
-                        1);
-            } else {
-                postsPage = org.springframework.data.domain.Page.empty(pageable);
+        try {
+            Long authenticatedUserId = null;
+            if (authHeader != null) {
+                authenticatedUserId = extractUserIdFromAuth(authHeader);
             }
-        } else if (search != null && !search.trim().isEmpty()) {
-            String query = search.trim();
-            // Check if query is numeric (User ID)
-            if (query.matches("\\d+")) {
-                postsPage = userPostRepository.findByUserIdOrderByCreatedAtDesc(Long.parseLong(query), pageable);
+
+            org.springframework.data.domain.Sort sort;
+            if ("oldest".equals(sortBy)) {
+                sort = org.springframework.data.domain.Sort.by("createdAt").ascending();
+            } else if ("mostLiked".equals(sortBy)) {
+                sort = org.springframework.data.domain.Sort.by("likes").descending();
             } else {
+                sort = org.springframework.data.domain.Sort.by("createdAt").descending();
+            }
+
+            org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(page,
+                    size,
+                    sort);
+            org.springframework.data.domain.Page<UserPost> postsPage;
+
+            if (postId != null) {
+                // Find specific post
+                Optional<UserPost> postOpt = userPostRepository.findById(postId);
+                if (postOpt.isPresent()) {
+                    postsPage = new org.springframework.data.domain.PageImpl<>(
+                            Collections.singletonList(postOpt.get()),
+                            pageable,
+                            1);
+                } else {
+                    postsPage = org.springframework.data.domain.Page.empty(pageable);
+                }
+            } else if (search != null && !search.trim().isEmpty()) {
+                String query = search.trim();
                 // Search by username or full name
                 List<User> foundUsers = userRepository.searchByUsernameOrFullName(query);
-                if (foundUsers.isEmpty()) {
+                if (foundUsers == null || foundUsers.isEmpty()) {
                     postsPage = org.springframework.data.domain.Page.empty(pageable);
                 } else {
-                    List<Long> userIds = foundUsers.stream().map(User::getUserId).collect(Collectors.toList());
-                    postsPage = userPostRepository.findByUserIdInOrderByCreatedAtDesc(userIds, pageable);
+                    List<Long> userIds = foundUsers.stream()
+                            .map(User::getUserId)
+                            .filter(id -> id != null)
+                            .collect(Collectors.toList());
+                    if (userIds.isEmpty()) {
+                        postsPage = org.springframework.data.domain.Page.empty(pageable);
+                    } else {
+                        postsPage = userPostRepository.findByUserIdIn(userIds, pageable);
+                    }
                 }
+            } else {
+                postsPage = userPostRepository.findAll(pageable);
             }
-        } else {
-            postsPage = userPostRepository.findAll(pageable);
+
+            final Long currentUserId = authenticatedUserId;
+
+            List<Map<String, Object>> posts = postsPage.getContent().stream().map(post -> {
+                Map<String, Object> map = new HashMap<>();
+                map.put("id", String.valueOf(post.getPostId()));
+                map.put("userId", String.valueOf(post.getUserId()));
+                map.put("title", post.getTitle());
+                map.put("content", post.getContent());
+                map.put("tags", post.getTags() != null ? Arrays.asList(post.getTags().split(",")) : new ArrayList<>());
+                map.put("imageUrl", post.getImageUrl());
+                map.put("createdAt", post.getCreatedAt() != null ? post.getCreatedAt().toString() : null);
+                map.put("updatedAt", post.getUpdatedAt() != null ? post.getUpdatedAt().toString() : null);
+                map.put("likes", post.getLikes());
+
+                long totalComments = postCommentRepository.countByPostId(post.getPostId());
+                map.put("comments", totalComments);
+
+                // Get user info for the post
+                Optional<User> postUser = userRepository.findById(post.getUserId());
+                if (postUser.isPresent()) {
+                    User user = postUser.get();
+                    String displayName = user.getUsername();
+                    if (displayName == null || displayName.trim().isEmpty()) {
+                        displayName = user.getFullName();
+                    }
+                    if (displayName == null || displayName.trim().isEmpty()) {
+                        displayName = "User " + post.getUserId();
+                    }
+                    map.put("username", displayName);
+                    map.put("profilePictureUrl", user.getProfilePictureUrl());
+                } else {
+                    map.put("username", "User " + post.getUserId());
+                    map.put("profilePictureUrl", null);
+                }
+
+                // Check if current user liked this post
+                if (currentUserId != null) {
+                    map.put("liked", postLikeRepository.existsByPostIdAndUserId(post.getPostId(), currentUserId));
+                } else {
+                    map.put("liked", false);
+                }
+
+                return map;
+            }).collect(Collectors.toList());
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("posts", posts);
+            response.put("currentPage", postsPage.getNumber());
+            response.put("totalPages", postsPage.getTotalPages());
+            response.put("totalElements", postsPage.getTotalElements());
+            response.put("size", postsPage.getSize());
+            response.put("hasNext", postsPage.hasNext());
+            response.put("hasPrevious", postsPage.hasPrevious());
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            e.printStackTrace();
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("posts", new ArrayList<>());
+            errorResponse.put("currentPage", 0);
+            errorResponse.put("totalPages", 0);
+            errorResponse.put("totalElements", 0);
+            errorResponse.put("size", size);
+            errorResponse.put("hasNext", false);
+            errorResponse.put("hasPrevious", false);
+            errorResponse.put("error", e.getMessage());
+            return ResponseEntity.status(500).body(errorResponse);
         }
-
-        final Long currentUserId = authenticatedUserId;
-
-        List<Map<String, Object>> posts = postsPage.getContent().stream().map(post -> {
-            Map<String, Object> map = new HashMap<>();
-            map.put("id", String.valueOf(post.getPostId()));
-            map.put("userId", String.valueOf(post.getUserId()));
-            map.put("title", post.getTitle());
-            map.put("content", post.getContent());
-            map.put("tags", post.getTags() != null ? Arrays.asList(post.getTags().split(",")) : new ArrayList<>());
-            map.put("imageUrl", post.getImageUrl());
-            map.put("createdAt", post.getCreatedAt() != null ? post.getCreatedAt().toString() : null);
-            map.put("updatedAt", post.getUpdatedAt() != null ? post.getUpdatedAt().toString() : null);
-            map.put("likes", post.getLikes());
-
-            long totalComments = postCommentRepository.countByPostId(post.getPostId());
-            map.put("comments", totalComments);
-
-            // Get user info for the post
-            Optional<User> postUser = userRepository.findById(post.getUserId());
-            if (postUser.isPresent()) {
-                User user = postUser.get();
-                String displayName = user.getUsername();
-                if (displayName == null || displayName.trim().isEmpty()) {
-                    displayName = user.getFullName();
-                }
-                if (displayName == null || displayName.trim().isEmpty()) {
-                    displayName = "User " + post.getUserId();
-                }
-                map.put("username", displayName);
-                map.put("profilePictureUrl", user.getProfilePictureUrl());
-            } else {
-                map.put("username", "User " + post.getUserId());
-                map.put("profilePictureUrl", null);
-            }
-
-            // Check if current user liked this post
-            if (currentUserId != null) {
-                map.put("liked", postLikeRepository.existsByPostIdAndUserId(post.getPostId(), currentUserId));
-            } else {
-                map.put("liked", false);
-            }
-
-            return map;
-        }).collect(Collectors.toList());
-
-        Map<String, Object> response = new HashMap<>();
-        response.put("posts", posts);
-        response.put("currentPage", postsPage.getNumber());
-        response.put("totalPages", postsPage.getTotalPages());
-        response.put("totalElements", postsPage.getTotalElements());
-        response.put("size", postsPage.getSize());
-        response.put("hasNext", postsPage.hasNext());
-        response.put("hasPrevious", postsPage.hasPrevious());
-
-        return ResponseEntity.ok(response);
     }
 
     // Get user posts
@@ -805,6 +830,43 @@ public class ProfileController {
         map.put("replies", replyMaps);
 
         return map;
+    }
+
+    // Check username availability
+    @GetMapping("/check-username")
+    public ResponseEntity<Map<String, Object>> checkUsername(
+            @RequestParam String username,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        try {
+            Map<String, Object> response = new HashMap<>();
+
+            // Get current user ID if authenticated
+            Long currentUserId = null;
+            if (authHeader != null) {
+                currentUserId = extractUserIdFromAuth(authHeader);
+            }
+
+            // Check if username exists
+            Optional<User> existingUser = userRepository.findByUsername(username);
+
+            if (existingUser.isPresent()) {
+                // If it's the current user's username, it's available (they're keeping it)
+                if (currentUserId != null && existingUser.get().getUserId().equals(currentUserId)) {
+                    response.put("available", true);
+                    response.put("message", "This is your current username");
+                } else {
+                    response.put("available", false);
+                    response.put("message", "Username already taken");
+                }
+            } else {
+                response.put("available", true);
+                response.put("message", "Username is available");
+            }
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 
     private Long extractUserIdFromAuth(String authHeader) {

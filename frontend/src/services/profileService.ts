@@ -38,8 +38,10 @@ export interface UserProfile {
   phone?: string;
   github?: string;
   linkedin?: string;
+  facebook?: string;
   twitter?: string;
   skills: string[];
+  gender?: string;
   joinedDate: string;
   isPublic: boolean;
   isContributor?: boolean;
@@ -95,6 +97,7 @@ class ProfileService {
 
   async updateUserProfile(userId: string, profileData: Partial<UserProfile>): Promise<UserProfile> {
     const response = await profileApi.put(`/api/profile/${userId}`, {
+      username: profileData.username,
       firstName: profileData.firstName,
       lastName: profileData.lastName,
       title: profileData.title,
@@ -105,8 +108,10 @@ class ProfileService {
       phone: profileData.phone,
       github: profileData.github,
       linkedin: profileData.linkedin,
+      facebook: profileData.facebook,
       twitter: profileData.twitter,
       skills: profileData.skills,
+      gender: profileData.gender,
       isPublic: profileData.isPublic,
     });
     return this.mapResponse(response.data);
@@ -289,6 +294,30 @@ class ProfileService {
     return response.data;
   }
 
+  async deleteProblem(problemId: number): Promise<void> {
+    await profileApi.delete(`/api/admin/problems/${problemId}`);
+  }
+
+  async getContributors(): Promise<UserProfile[]> {
+    const response = await profileApi.get('/api/admin/contributors');
+    // Map response if necessary, assuming API returns User entities or DTOs compatible with UserProfile
+    // The API returns ProfileDTOs, which mapResponse handles if format matches. 
+    // Let's assume response.data is List<ProfileDTO>.
+    // Verify ProfileDTO vs UserProfile: ProfileDTO fields match UserProfile interface mostly.
+    return response.data;
+  }
+
+  async revokeContributor(userId: string): Promise<void> {
+    await profileApi.post(`/api/admin/contributors/${userId}/revoke`);
+  }
+
+  async checkUsernameAvailability(username: string): Promise<{ available: boolean; message: string }> {
+    const response = await profileApi.get('/api/profile/check-username', {
+      params: { username }
+    });
+    return response.data;
+  }
+
   private mapResponse(data: any): UserProfile {
     const username = data.username || 'user';
     return {
@@ -299,16 +328,18 @@ class ProfileService {
       lastName: data.lastName || '',
       title: data.title || '',
       bio: data.bio || '',
-      avatar: data.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`,
+      avatar: data.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${data.gender === 'FEMALE' ? 'female' : 'male'}`,
       coverPhoto: data.coverPhoto || 'https://images.unsplash.com/photo-1557683316-973673baf926?w=1200',
       location: data.location || '',
       company: data.company || '',
       website: data.website || '',
       phone: data.phone || '',
-      github: data.github || '',
-      linkedin: data.linkedin || '',
-      twitter: data.twitter || '',
+      github: data.github || data.githubUrl || '',
+      linkedin: data.linkedin || data.linkedinUrl || '',
+      facebook: data.facebook || data.facebookUrl || '',
+      twitter: data.twitter || data.twitterUrl || '',
       skills: data.skills || [],
+      gender: data.gender || 'MALE',
       joinedDate: data.joinedDate || new Date().toISOString(),
       isPublic: data.isPublic !== false,
       isContributor: !!data.isContributor,

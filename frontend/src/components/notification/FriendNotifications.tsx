@@ -23,6 +23,11 @@ const FriendNotifications: React.FC = () => {
         setNotifications(prev => [notification, ...prev]);
         setUnreadCount(prev => prev + 1);
 
+        // Dispatch optimistic update event for Navbar
+        window.dispatchEvent(new CustomEvent('unreadCountUpdate', {
+          detail: { action: 'INCREMENT' }
+        }));
+
         // Optional: Show toast or sound
         const audio = new Audio('/notification.mp3'); // Assuming file exists or fails silently
         audio.play().catch(() => { });
@@ -70,6 +75,10 @@ const FriendNotifications: React.FC = () => {
   const handleMarkAsRead = async (notificationId: number) => {
     try {
       await notificationService.markAsRead(notificationId);
+      // Optimistic update for Navbar
+      window.dispatchEvent(new CustomEvent('unreadCountUpdate', {
+        detail: { action: 'DECREMENT', count: 1 }
+      }));
       await loadNotifications();
     } catch (err) {
       console.error('Failed to mark notification as read:', err);
@@ -79,6 +88,10 @@ const FriendNotifications: React.FC = () => {
   const handleMarkAllAsRead = async () => {
     try {
       await notificationService.markAllAsRead();
+      // Optimistic update for Navbar
+      window.dispatchEvent(new CustomEvent('unreadCountUpdate', {
+        detail: { action: 'CLEAR' }
+      }));
       await loadNotifications();
     } catch (err) {
       console.error('Failed to mark all notifications as read:', err);
@@ -107,13 +120,34 @@ const FriendNotifications: React.FC = () => {
         }
         break;
       case 'BATTLE_INVITE':
-        // Navigate to battles page pending tab to accept/decline
         navigate('/battles');
         break;
       case 'BATTLE_ACCEPTED':
-        // Navigate to battle arena
         if (notification.entityId) {
           navigate(`/battles/${notification.entityId}`);
+        }
+        break;
+      case 'CONTRIB_APP':
+        // Admin reviewing application
+        navigate('/profile/dashboard');
+        break;
+      case 'APP_APPROVED':
+      case 'APP_REJECTED':
+        // Stay on profile/dashboard
+        break;
+      case 'CONTRIB_PROB':
+        // Admin likely reviewing problems
+        if (notification.entityId) {
+          // Navigate to admin problem review page if exists, or just profile
+          navigate(`/profile?userId=${notification.actorId}`);
+        }
+        break;
+      case 'PROB_APPROVED':
+      case 'PROB_REJECTED':
+        // Contributor sees this
+        if (notification.entityId) {
+          // Maybe navigate to problem details
+          navigate('/online-judge');
         }
         break;
       default:
@@ -148,6 +182,18 @@ const FriendNotifications: React.FC = () => {
         return `${notification.actorFullName} invited you to a battle`;
       case 'BATTLE_ACCEPTED':
         return `${notification.actorFullName} accepted your battle invitation`;
+      case 'CONTRIB_APP':
+        return `${notification.actorFullName} applied to be a contributor`;
+      case 'APP_APPROVED':
+        return `Your contributor application has been approved!`;
+      case 'APP_REJECTED':
+        return `Your contributor application has been rejected.`;
+      case 'CONTRIB_PROB':
+        return `${notification.actorFullName} submitted a new problem`;
+      case 'PROB_APPROVED':
+        return `Your problem has been approved!`;
+      case 'PROB_REJECTED':
+        return `Your problem has been rejected.`;
       default:
         return 'New notification';
     }
@@ -156,23 +202,35 @@ const FriendNotifications: React.FC = () => {
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case 'FRIEND_REQUEST':
-        return '👋';
+        return <i className="fa-solid fa-user-plus" style={{ color: '#3b82f6' }}></i>;
       case 'FRIEND_ACCEPTED':
-        return '✅';
+        return <i className="fa-solid fa-user-check" style={{ color: '#10b981' }}></i>;
       case 'FRIEND_REJECTED':
-        return '❌';
+        return <i className="fa-solid fa-user-xmark" style={{ color: '#ef4444' }}></i>;
       case 'POST_LIKE':
       case 'COMMENT_LIKE':
-        return '❤️';
+        return <i className="fa-solid fa-heart" style={{ color: '#ef4444' }}></i>;
       case 'POST_COMMENT':
       case 'COMMENT_REPLY':
-        return '💬';
+        return <i className="fa-solid fa-comment" style={{ color: '#3b82f6' }}></i>;
       case 'BATTLE_INVITE':
-        return '⚔️';
+        return <i className="fa-solid fa-swords" style={{ color: '#f59e0b' }}></i>;
       case 'BATTLE_ACCEPTED':
-        return '🎯';
+        return <i className="fa-solid fa-bullseye" style={{ color: '#10b981' }}></i>;
+      case 'CONTRIB_APP':
+        return <i className="fa-solid fa-file-signature" style={{ color: '#8b5cf6' }}></i>;
+      case 'APP_APPROVED':
+        return <i className="fa-solid fa-check-circle" style={{ color: '#10b981' }}></i>;
+      case 'APP_REJECTED':
+        return <i className="fa-solid fa-circle-xmark" style={{ color: '#ef4444' }}></i>;
+      case 'CONTRIB_PROB':
+        return <i className="fa-solid fa-code" style={{ color: '#6366f1' }}></i>;
+      case 'PROB_APPROVED':
+        return <i className="fa-solid fa-check-double" style={{ color: '#10b981' }}></i>;
+      case 'PROB_REJECTED':
+        return <i className="fa-solid fa-ban" style={{ color: '#ef4444' }}></i>;
       default:
-        return '🔔';
+        return <i className="fa-solid fa-bell" style={{ color: '#6b7280' }}></i>;
     }
   };
 

@@ -81,7 +81,10 @@ const ProfileCard: React.FC = () => {
       </div>
       <div className="profile-body">
         <div className="profile-avatar">
-          <img src={profile.avatar} alt={name} />
+          <img
+            src={profile.avatar}
+            alt={name}
+          />
           <div className="avatar-overlay">
             <button className="overlay-circle" onClick={() => avatarInputRef.current?.click()} aria-label="Upload avatar">{uploading.avatar ? '...' : 'Upload'}</button>
           </div>
@@ -110,14 +113,14 @@ const ProfileCard: React.FC = () => {
         <div className="profile-sections">
           <div className="profile-section">
             <div className="section-title">Account</div>
-            <button className="section-action" onClick={() => { window.location.href = '/settings#change-password'; }}>Change password</button>
+            <button className="section-action" onClick={() => { window.location.href = '/forgot-password'; }}>Change password</button>
           </div>
 
           <div className="profile-section">
             <div className="section-title">Contact</div>
             {profile.email && <div className="section-row">Email: <a href={`mailto:${profile.email}`}>{profile.email}</a></div>}
             {profile.location && <div className="section-row">Location: {profile.location}</div>}
-            {profile.website && <div className="section-row">Website: <a href={profile.website} target="_blank" rel="noreferrer">{profile.website}</a></div>}
+
             <div className="social-icons">
               {/* LinkedIn */}
               {profile.linkedin ? (

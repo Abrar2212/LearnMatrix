@@ -63,12 +63,18 @@ public class User {
     @Column(name = "twitter")
     private String twitter;
 
+    @Column(name = "facebook")
+    private String facebook;
+
     @Lob
     @Column(name = "cover_photo_url", columnDefinition = "LONGTEXT")
     private String coverPhotoUrl;
 
     @Column(name = "skills")
     private String skills;
+
+    @Column(name = "gender")
+    private String gender; // "MALE" or "FEMALE"
 
     @Column(name = "total_xp")
     private Integer totalXp = 0;

@@ -245,14 +245,32 @@ const ChatPage = () => {
 
     // Merge conversations and search results, avoiding duplicates
     // Sort by last message time (most recent first)
-    const displayConversations = (searchTerm.trim()
-        ? [...searchResults, ...conversations.filter(c => !searchResults.find(s => s.username === c.username))]
-        : conversations
-    ).sort((a: any, b: any) => {
-        const aTime = a.lastMessageTime ? new Date(a.lastMessageTime).getTime() : 0;
-        const bTime = b.lastMessageTime ? new Date(b.lastMessageTime).getTime() : 0;
-        return bTime - aTime; // Most recent first
+    // Filter local conversations by search term
+    const localMatches = conversations.filter(c => {
+        const matches = !searchTerm.trim() ||
+            c.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (c.fullName && c.fullName.toLowerCase().includes(searchTerm.toLowerCase()));
+        return matches;
     });
+
+    // Get global results that are NOT in local matches
+    const newGlobalMatches = searchResults.filter(s =>
+        !conversations.find(c => c.username === s.username)
+    );
+
+    console.log('[CHAT DEBUG] Search:', {
+        term: searchTerm,
+        localMatchesCount: localMatches.length,
+        globalResults: searchResults.length,
+        newGlobalMatches: newGlobalMatches.length
+    });
+
+    const displayConversations = [...localMatches, ...newGlobalMatches]
+        .sort((a: any, b: any) => {
+            const aTime = a.lastMessageTime ? new Date(a.lastMessageTime).getTime() : 0;
+            const bTime = b.lastMessageTime ? new Date(b.lastMessageTime).getTime() : 0;
+            return bTime - aTime; // Most recent first
+        });
 
     return (
         <div className="chat-page-container">
@@ -262,11 +280,11 @@ const ChatPage = () => {
                 <aside className="chat-sidebar">
                     <div className="sidebar-header">
                         <h2>Messages</h2>
-                        <div className="search-container">
+                        <div className="search-container1">
                             <i className="fas fa-search search-icon"></i>
                             <input
                                 type="text"
-                                placeholder="Search messages..."
+                                placeholder="Search users..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />

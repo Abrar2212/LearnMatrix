@@ -5,6 +5,7 @@ import Navbar from '../../components/navbar/navbar';
 import ProblemsHeader from '../../components/online-judge/ProblemsHeader';
 import DifficultyFilterComponent from '../../components/online-judge/DifficultyFilter';
 import ProblemsTable from '../../components/online-judge/ProblemsTable';
+import Footer from '../home/footer/footer';
 import './ProblemsPage.css';
 
 type DifficultyFilterType = 'ALL' | 'EASY' | 'MEDIUM' | 'HARD';
@@ -70,6 +71,7 @@ const ProblemsPage: React.FC = () => {
           onRowClick={(slug) => navigate(`/online-judge/problems/${slug}`)}
         />
       </div>
+      <Footer />
     </div>
   );
 };
