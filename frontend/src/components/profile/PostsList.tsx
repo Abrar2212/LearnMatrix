@@ -164,7 +164,7 @@ const PostsList: React.FC<Props> = ({ profile, refreshSignal, currentUserId }) =
           <div key={post.id}>
             <PostCard
               post={post}
-              currentUserId={currentUserId}
+              currentUserId={currentUserId ?? undefined}
               onLike={(e) => handleLike(e, post.id)}
               isLiking={!!liking[`post-${post.id}`]}
               onComment={() => handleCommentClick(post.id)}

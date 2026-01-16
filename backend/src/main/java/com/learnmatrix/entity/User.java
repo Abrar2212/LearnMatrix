@@ -63,6 +63,9 @@ public class User {
     @Column(name = "twitter")
     private String twitter;
 
+    @Column(name = "facebook")
+    private String facebook;
+
     @Lob
     @Column(name = "cover_photo_url", columnDefinition = "LONGTEXT")
     private String coverPhotoUrl;

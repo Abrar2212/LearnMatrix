@@ -74,7 +74,7 @@ const BattlesPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen">
       <Navbar />
       <div className="battles-page">
         <div className="battles-header">

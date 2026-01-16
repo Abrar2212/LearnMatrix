@@ -38,6 +38,7 @@ export interface UserProfile {
   phone?: string;
   github?: string;
   linkedin?: string;
+  facebook?: string;
   twitter?: string;
   skills: string[];
   joinedDate: string;
@@ -95,6 +96,7 @@ class ProfileService {
 
   async updateUserProfile(userId: string, profileData: Partial<UserProfile>): Promise<UserProfile> {
     const response = await profileApi.put(`/api/profile/${userId}`, {
+      username: profileData.username,
       firstName: profileData.firstName,
       lastName: profileData.lastName,
       title: profileData.title,
@@ -105,6 +107,7 @@ class ProfileService {
       phone: profileData.phone,
       github: profileData.github,
       linkedin: profileData.linkedin,
+      facebook: profileData.facebook,
       twitter: profileData.twitter,
       skills: profileData.skills,
       isPublic: profileData.isPublic,
@@ -289,6 +292,13 @@ class ProfileService {
     return response.data;
   }
 
+  async checkUsernameAvailability(username: string): Promise<{ available: boolean; message: string }> {
+    const response = await profileApi.get('/api/profile/check-username', {
+      params: { username }
+    });
+    return response.data;
+  }
+
   private mapResponse(data: any): UserProfile {
     const username = data.username || 'user';
     return {
@@ -305,9 +315,10 @@ class ProfileService {
       company: data.company || '',
       website: data.website || '',
       phone: data.phone || '',
-      github: data.github || '',
-      linkedin: data.linkedin || '',
-      twitter: data.twitter || '',
+      github: data.github || data.githubUrl || '',
+      linkedin: data.linkedin || data.linkedinUrl || '',
+      facebook: data.facebook || data.facebookUrl || '',
+      twitter: data.twitter || data.twitterUrl || '',
       skills: data.skills || [],
       joinedDate: data.joinedDate || new Date().toISOString(),
       isPublic: data.isPublic !== false,

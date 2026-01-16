@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { authService } from '../../services/authService';
 
 export default function OAuth2RedirectHandler() {
   const navigate = useNavigate();

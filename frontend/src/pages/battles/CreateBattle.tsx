@@ -6,6 +6,8 @@ import friendService, { Friend } from '../../services/friendService';
 import { profileService } from '../../services/profileService';
 import Navbar from '../../components/navbar/navbar';
 import ProblemsTable from '../../components/online-judge/ProblemsTable';
+import Modal from '../../components/common/Modal';
+import Footer from '../home/footer/footer';
 import './CreateBattle.css';
 
 const CreateBattle: React.FC = () => {
@@ -64,7 +66,7 @@ const CreateBattle: React.FC = () => {
 
   const handleCreateBattle = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!selectedProblem) {
       setModalMessage('Please select a problem');
       setShowModal(true);
@@ -89,13 +91,13 @@ const CreateBattle: React.FC = () => {
       // For SELF battles, start immediately and navigate to battle arena
       if (battleType === 'SELF') {
         await battleService.startBattle(battle.battleId);
-        
+
         // Store battle info in localStorage
         localStorage.setItem('battleMode', 'true');
         localStorage.setItem('battleId', battle.battleId.toString());
         localStorage.setItem('timeLimit', timeLimit.toString());
         localStorage.setItem('startTime', new Date().toISOString());
-        
+
         const problem = problems.find(p => p.problemId === selectedProblem);
         if (problem) {
           navigate(`/online-judge/problems/battle/${problem.slug}`);
@@ -178,7 +180,7 @@ const CreateBattle: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen">
       <Navbar />
       <div className="create-battle-page">
         <div className="create-battle-container">
@@ -217,7 +219,7 @@ const CreateBattle: React.FC = () => {
             {/* Problem Selection */}
             <div className="form-group">
               <label className="form-label">Select Problem</label>
-              
+
               {/* Search Bar - Same style as Online Judge */}
               <div className="problem-search-header">
                 <input
@@ -236,8 +238,8 @@ const CreateBattle: React.FC = () => {
                   <div className="problems-loading">Loading problems...</div>
                 ) : filteredProblems.length === 0 ? (
                   <div className="problems-empty">
-                    {searchTerm 
-                      ? 'No problems match your search' 
+                    {searchTerm
+                      ? 'No problems match your search'
                       : 'No problems available. Please make sure the backend server is running.'}
                   </div>
                 ) : (
@@ -257,13 +259,13 @@ const CreateBattle: React.FC = () => {
                   ))
                 )}
               </div>
-              
+
               {searchTerm && filteredProblems.length > 0 && (
                 <p className="text-sm text-gray-600 mt-1">
                   Found {filteredProblems.length} problem{filteredProblems.length !== 1 ? 's' : ''}
                 </p>
               )}
-              
+
               {problems.length === 0 && !loadingProblems && (
                 <p className="text-sm text-red-600 mt-1">
                   No problems found. Please make sure the backend server is running.
@@ -363,7 +365,7 @@ const CreateBattle: React.FC = () => {
               <p className="text-sm text-gray-600">Loading pending invitations...</p>
             ) : pendingInvitations.length === 0 ? (
               <p className="text-sm text-gray-600">No pending invitations.</p>
-              ) : (
+            ) : (
               <div className="pending-list">
                 {pendingInvitations.map((b) => (
                   <div key={b.battleId} className="pending-card">
@@ -399,19 +401,39 @@ const CreateBattle: React.FC = () => {
           </div>
 
           {/* Modal popup for messages */}
-          {showModal && (
-            <div className="modal-backdrop" onClick={() => setShowModal(false)}>
-              <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                <p>{modalMessage}</p>
-                <div className="modal-actions">
-                  <button className="cancel-btn" onClick={() => setShowModal(false)}>Close</button>
-                </div>
+          <Modal
+            isOpen={showModal}
+            onClose={() => setShowModal(false)}
+            title="Battle Notification"
+            size="small"
+            footer={
+              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <button
+                  onClick={() => setShowModal(false)}
+                  style={{
+                    padding: '8px 16px',
+                    background: '#000000',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: '8px',
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}
+                >
+                  Close
+                </button>
               </div>
-            </div>
-          )}
+            }
+          >
+            <p style={{ color: '#000000', fontSize: '1rem' }}>{modalMessage}</p>
+          </Modal>
         </div>
       </div>
+      <Footer />
     </div>
+
+
+
   );
 };
 

@@ -75,9 +75,17 @@ public class ProfileController {
             @PathVariable Long userId,
             @RequestBody ProfileDTO.ProfileUpdateRequest request) {
         try {
+            System.out.println("=== CONTROLLER UPDATE REQUEST ===");
+            System.out.println("User ID from path: " + userId);
+            System.out.println("Request username: " + request.getUsername());
+            System.out.println("Request firstName: " + request.getFirstName());
+            System.out.println("Request lastName: " + request.getLastName());
+            System.out.println("================================");
+
             ProfileDTO profile = profileService.updateProfile(userId, request);
             return ResponseEntity.ok(profile);
         } catch (RuntimeException e) {
+            System.err.println("Update profile error: " + e.getMessage());
             return ResponseEntity.badRequest().build();
         }
     }
@@ -805,6 +813,43 @@ public class ProfileController {
         map.put("replies", replyMaps);
 
         return map;
+    }
+
+    // Check username availability
+    @GetMapping("/check-username")
+    public ResponseEntity<Map<String, Object>> checkUsername(
+            @RequestParam String username,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        try {
+            Map<String, Object> response = new HashMap<>();
+
+            // Get current user ID if authenticated
+            Long currentUserId = null;
+            if (authHeader != null) {
+                currentUserId = extractUserIdFromAuth(authHeader);
+            }
+
+            // Check if username exists
+            Optional<User> existingUser = userRepository.findByUsername(username);
+
+            if (existingUser.isPresent()) {
+                // If it's the current user's username, it's available (they're keeping it)
+                if (currentUserId != null && existingUser.get().getUserId().equals(currentUserId)) {
+                    response.put("available", true);
+                    response.put("message", "This is your current username");
+                } else {
+                    response.put("available", false);
+                    response.put("message", "Username already taken");
+                }
+            } else {
+                response.put("available", true);
+                response.put("message", "Username is available");
+            }
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 
     private Long extractUserIdFromAuth(String authHeader) {

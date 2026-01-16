@@ -15,12 +15,40 @@ export default function NavbarBeforeLogin() {
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
+    const scrollToSection = (sectionId: string) => {
+        // If not on home page, navigate to home first
+        if (location.pathname !== '/') {
+            navigate('/');
+            // Wait for navigation to complete, then scroll
+            setTimeout(() => {
+                const element = document.getElementById(sectionId);
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 100);
+        } else {
+            // Already on home page, just scroll
+            const element = document.getElementById(sectionId);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+    };
+
+    const scrollToTop = () => {
+        if (location.pathname !== '/') {
+            navigate('/');
+        } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
     return (
         <nav className={`navbar ${isScrolled ? 'scrolled' : ''}`}>
             {/* Brand */}
             <a
                 href="/"
-                onClick={(e) => { e.preventDefault(); navigate('/'); }}
+                onClick={(e) => { e.preventDefault(); scrollToTop(); }}
                 className="navbar-brand"
             >
                 LearnMatrix
@@ -28,17 +56,38 @@ export default function NavbarBeforeLogin() {
 
             {/* Desktop Nav Links - Public */}
             <div className="navbar-links">
-                <a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }} className="navbar-link">Home</a>
-                <a href="#features" className="navbar-link">Feature</a>
-                <a href="#about" className="navbar-link">About</a>
-                <a href="#contact" className="navbar-link">Contact</a>
-                
+                <a
+                    href="#hero"
+                    onClick={(e) => { e.preventDefault(); scrollToTop(); }}
+                    className="navbar-link"
+                >
+                    Home
+                </a>
+                <a
+                    href="#features"
+                    onClick={(e) => { e.preventDefault(); scrollToSection('features'); }}
+                    className="navbar-link"
+                >
+                    Features
+                </a>
+                <a
+                    href="#about"
+                    onClick={(e) => { e.preventDefault(); scrollToSection('about'); }}
+                    className="navbar-link"
+                >
+                    About
+                </a>
+                <a
+                    href="#contact"
+                    onClick={(e) => { e.preventDefault(); scrollToSection('contact'); }}
+                    className="navbar-link"
+                >
+                    Contact
+                </a>
             </div>
 
             {/* Right Section: Auth Buttons */}
             <div className="navbar-right">
-            
-
                 <button
                     className="signout-btn"
                     onClick={() => navigate('/login')}

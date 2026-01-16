@@ -6,6 +6,8 @@ import ProfileCard from '../../components/profile/ProfileCard';
 import ProfileForm from '../../components/setting/ProfileForm/ProfileForm';
 import ContributorPanel from '../../components/setting/ContributorPanel';
 import AdminDashboard from '../admin/AdminDashboard';
+import BattleHistory from '../../components/setting/BattleHistory';
+import Connections from '../../components/setting/Connections';
 import { profileService } from '../../services/profileService';
 import './Settings.css';
 
@@ -46,30 +48,16 @@ const Settings: React.FC = () => {
             </div>
           </div>
         );
-      case 'Dashboard':
-        return <div className="settings-placeholder">Dashboard Settings - Coming Soon</div>;
+
       case 'Admin Dashboard':
         return <AdminDashboard />;
       case 'Contributor':
         return <ContributorPanel />;
-      case 'Theme':
-        return <div className="settings-placeholder">Theme Settings - Coming Soon</div>;
-      case 'History':
-        return <div className="settings-placeholder">History - Coming Soon</div>;
-      case 'Billing History':
-        return <div className="settings-placeholder">Billing History - Coming Soon</div>;
-      case 'Complain':
-        return <div className="settings-placeholder">Complain - Coming Soon</div>;
-      case 'Report':
-        return <div className="settings-placeholder">Report - Coming Soon</div>;
-      case 'Notification Settings':
-        return <div className="settings-placeholder">Notification Settings - Coming Soon</div>;
-      case 'Security Settings':
-        return <div className="settings-placeholder">Security Settings - Coming Soon</div>;
-      case 'Data Vault':
-        return <div className="settings-placeholder">Data Vault - Coming Soon</div>;
-      default:
-        return <div className="settings-placeholder">Select an option from the sidebar</div>;
+      case 'Connections':
+        return <Connections />;
+      case 'Battle History':
+        return <BattleHistory />;
+
     }
   };
 
