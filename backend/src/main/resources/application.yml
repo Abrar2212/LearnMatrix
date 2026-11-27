@@ -2,6 +2,10 @@ spring:
   application:
     name: learnmatrix-backend
 
+  # Local secrets live in backend/.env (git-ignored, see .env.example). In production set real env vars.
+  config:
+    import: optional:file:.env[.properties]
+
   servlet:
     multipart:
       enabled: true
@@ -9,15 +13,15 @@ spring:
       max-request-size: 10MB
 
   datasource:
-    url: jdbc:mysql://localhost:3306/learnmatrix?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
-    username: root
-    password: REMOVED-SECRET
+    url: ${DB_URL:jdbc:mysql://localhost:3306/learnmatrix?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: ${SHOW_SQL:false}
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
@@ -27,18 +31,19 @@ spring:
       client:
         registration:
           google:
-            client-id: 171501108952-v3qd8c3vbm7edgetos8tsnquvfne6gok.apps.googleusercontent.com
-            client-secret: REMOVED-SECRET
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
             scope:
               - email
               - profile
-            redirect-uri: "http://localhost:8080/oauth2/callback/google"
+            # {baseUrl} is this backend's own URL, so it works on localhost and in production
+            redirect-uri: "{baseUrl}/oauth2/callback/{registrationId}"
 
   mail:
     host: smtp.gmail.com
     port: 587
-    username: abrarjunaed22@gmail.com
-    password: REMOVED-SECRET
+    username: ${MAIL_USERNAME:not-configured}
+    password: ${MAIL_PASSWORD:}
     properties:
       mail:
         smtp:
@@ -51,18 +56,33 @@ spring:
           writetimeout: 5000
 
 server:
-  port: 8080
+  port: ${PORT:8080}
+  # Trust X-Forwarded-* from the hosting proxy so OAuth callback URLs use https
+  forward-headers-strategy: framework
   max-http-request-header-size: 1048576
   tomcat:
     max-http-header-size: 1048576
     max-http-form-post-size: 10485760
 
 app:
+  frontend-url: ${FRONTEND_URL:http://localhost:3000}
+
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:3001,http://192.168.0.160:3000}
+
   jwt:
-    secret: your-256-bit-secret-key-change-this-in-production-please-make-it-long
+    secret: ${JWT_SECRET}
     expiration: 86400000
 
   oauth2:
-    # Frontend redirect URIs after OAuth completes
+    # Frontend redirect URI after OAuth completes
     # Google OAuth works on localhost only (not on local network IP)
-    authorized-redirect-uri: http://localhost:3000/oauth2/redirect
+    authorized-redirect-uri: ${app.frontend-url}/oauth2/redirect
+
+  judge0:
+    url: ${JUDGE0_URL:}
+    api-key: ${JUDGE0_API_KEY:}
+
+  judge:
+    # Runs submitted code directly on this machine. Dev only.
+    local-runner: ${JUDGE_LOCAL_RUNNER:false}

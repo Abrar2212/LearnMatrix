@@ -20,3 +20,6 @@ backend/out/
 # Database
 database/
 uploads/
+
+# Secrets
+.env
