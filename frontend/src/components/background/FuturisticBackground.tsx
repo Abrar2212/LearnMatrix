@@ -2,187 +2,236 @@ import React from 'react';
 import './FuturisticBackground.css';
 
 /**
- * Global ambient AI-futuristic monochrome SVG vector background.
- * Uses pure GPU-friendly SVG patterns, animated stroke-dashoffset neural circuits,
- * and slowly rotating geometric orbital rings behind the application.
+ * Balanced AI-futuristic monochrome vector background:
+ * - Crisp 32px micro-dot field (no boxy grid lines)
+ * - Layered harmonic neural contours with staggered gliding signal pulses
+ * - Precision 45° circuit branches with hollow monochrome ring-nodes
+ * - Dual-ring counter-rotating geometric dials in opposite corners
  */
 const FuturisticBackground: React.FC = () => {
   return (
     <div className="futuristic-vector-bg" aria-hidden="true">
+      {/* Crisp micro-dot field */}
+      <svg className="futuristic-grid-svg" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="lm-dot-field" width="32" height="32" patternUnits="userSpaceOnUse">
+            <circle cx="16" cy="16" r="0.95" fill="#09090b" fillOpacity="0.14" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#lm-dot-field)" />
+      </svg>
+
+      {/* Balanced center veil so cards read cleanly while periphery stays vivid */}
+      <div className="futuristic-center-veil" />
+
+      {/* Crisp Monochrome AI Vector Layer */}
       <svg
         className="futuristic-vector-svg"
-        viewBox="0 0 1440 900"
+        viewBox="0 0 1600 960"
         preserveAspectRatio="xMidYMid slice"
+        shapeRendering="geometricPrecision"
         xmlns="http://www.w3.org/2000/svg"
       >
-        <defs>
-          {/* Architectural micro-grid */}
-          <pattern id="lm-micro-grid" width="48" height="48" patternUnits="userSpaceOnUse">
-            <path
-              d="M 48 0 L 0 0 0 48"
-              fill="none"
-              stroke="currentColor"
-              strokeOpacity="0.06"
-              strokeWidth="1"
-            />
-            <circle cx="0" cy="0" r="1" fill="currentColor" fillOpacity="0.16" />
-          </pattern>
-
-          {/* Macro sector grid with coordinate crosshairs */}
-          <pattern id="lm-sector-grid" width="240" height="240" patternUnits="userSpaceOnUse">
-            <rect width="240" height="240" fill="url(#lm-micro-grid)" />
-            <path
-              d="M 240 0 L 0 0 0 240"
-              fill="none"
-              stroke="currentColor"
-              strokeOpacity="0.11"
-              strokeWidth="1"
-            />
-            <path
-              d="M -5 0 L 5 0 M 0 -5 L 0 5"
-              stroke="currentColor"
-              strokeOpacity="0.32"
-              strokeWidth="1.2"
-            />
-          </pattern>
-
-          {/* Soft vignette mask so center content stays crisp and legible */}
-          <radialGradient id="lm-vignette" cx="50%" cy="45%" r="68%">
-            <stop offset="0%" stopColor="white" stopOpacity="0.45" />
-            <stop offset="60%" stopColor="white" stopOpacity="0.92" />
-            <stop offset="100%" stopColor="white" stopOpacity="0.3" />
-          </radialGradient>
-
-          <mask id="lm-grid-mask">
-            <rect width="1440" height="900" fill="url(#lm-vignette)" />
-          </mask>
-        </defs>
-
-        {/* Coordinate Grid Base */}
-        <rect
-          width="1440"
-          height="900"
-          fill="url(#lm-sector-grid)"
-          mask="url(#lm-grid-mask)"
-        />
-
-        {/* Left Orbital Telemetry Ring */}
-        <g className="vector-orbit vector-orbit--slow" transform="translate(170, 210)">
-          <circle
-            r="190"
-            fill="none"
-            stroke="currentColor"
-            strokeOpacity="0.09"
-            strokeWidth="1"
-            strokeDasharray="6 10"
-          />
-          <circle
-            r="138"
-            fill="none"
-            stroke="currentColor"
-            strokeOpacity="0.12"
-            strokeWidth="1"
-            strokeDasharray="48 24 8 24"
-          />
-          <polygon
-            points="0,-95 82,-47 82,47 0,95 -82,47 -82,-47"
-            fill="none"
-            stroke="currentColor"
-            strokeOpacity="0.09"
-            strokeWidth="1"
-          />
-        </g>
-
-        {/* Right Counter-Rotating AI Geometry */}
-        <g className="vector-orbit vector-orbit--reverse" transform="translate(1280, 680)">
-          <circle
-            r="240"
-            fill="none"
-            stroke="currentColor"
-            strokeOpacity="0.09"
-            strokeWidth="1"
-            strokeDasharray="4 12"
-          />
-          <circle
-            r="175"
-            fill="none"
-            stroke="currentColor"
+        <g fill="none" stroke="#09090b">
+          {/* Upper-right layered harmonic AI signal contours */}
+          <path
+            d="M 760 -30 C 960 190, 1270 280, 1640 210"
             strokeOpacity="0.13"
-            strokeWidth="1.2"
-            strokeDasharray="80 30 12 30"
-          />
-          <rect
-            x="-96"
-            y="-96"
-            width="192"
-            height="192"
-            fill="none"
-            stroke="currentColor"
-            strokeOpacity="0.08"
-            strokeWidth="1"
-            transform="rotate(45)"
-          />
-        </g>
-
-        {/* Animated AI Neural / Circuit Traces */}
-        <g className="vector-circuits" fill="none" stroke="currentColor">
-          {/* Static subtle guide tracks */}
-          <path
-            d="M -40 160 H 320 L 400 240 H 760 L 840 160 H 1480"
-            strokeOpacity="0.07"
-            strokeWidth="1"
+            strokeWidth="1.1"
+            vectorEffect="non-scaling-stroke"
           />
           <path
-            d="M -40 740 H 280 L 360 660 H 920 L 1000 740 H 1480"
-            strokeOpacity="0.07"
+            d="M 830 -30 C 1020 155, 1300 235, 1640 165"
+            strokeOpacity="0.09"
             strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
           />
           <path
-            d="M 240 -20 V 260 L 320 340 V 620 L 240 700 V 920"
+            d="M 900 -30 C 1080 120, 1330 190, 1640 120"
             strokeOpacity="0.06"
             strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
           />
           <path
-            d="M 1200 -20 V 220 L 1120 300 V 580 L 1200 660 V 920"
+            className="signal-glide signal-glide--1"
+            d="M 760 -30 C 960 190, 1270 280, 1640 210"
+            strokeOpacity="0.52"
+            strokeWidth="1.5"
+            vectorEffect="non-scaling-stroke"
+          />
+
+          {/* Lower-left layered harmonic AI signal contours */}
+          <path
+            d="M -40 740 C 310 675, 620 770, 840 990"
+            strokeOpacity="0.13"
+            strokeWidth="1.1"
+            vectorEffect="non-scaling-stroke"
+          />
+          <path
+            d="M -40 785 C 290 725, 580 815, 780 990"
+            strokeOpacity="0.09"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+          />
+          <path
+            d="M -40 830 C 270 775, 540 860, 720 990"
             strokeOpacity="0.06"
             strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+          />
+          <path
+            className="signal-glide signal-glide--2"
+            d="M 840 990 C 620 770, 310 675, -40 740"
+            strokeOpacity="0.52"
+            strokeWidth="1.5"
+            vectorEffect="non-scaling-stroke"
           />
 
-          {/* Flowing data-pulse beams along the vector paths */}
+          {/* Precision 45° neural circuit branches (left & right margins) */}
           <path
-            className="vector-pulse vector-pulse--1"
-            d="M -40 160 H 320 L 400 240 H 760 L 840 160 H 1480"
-            strokeOpacity="0.38"
-            strokeWidth="1.5"
+            d="M -20 210 H 165 L 235 280 H 390"
+            strokeOpacity="0.14"
+            strokeWidth="1.1"
+            vectorEffect="non-scaling-stroke"
           />
           <path
-            className="vector-pulse vector-pulse--2"
-            d="M 1480 740 H 1000 L 920 660 H 360 L 280 740 H -40"
-            strokeOpacity="0.34"
-            strokeWidth="1.5"
+            d="M 165 210 L 215 160 H 325"
+            strokeOpacity="0.1"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
           />
           <path
-            className="vector-pulse vector-pulse--3"
-            d="M 240 -20 V 260 L 320 340 V 620 L 240 700 V 920"
-            strokeOpacity="0.3"
-            strokeWidth="1.4"
+            className="signal-glide signal-glide--3"
+            d="M -20 210 H 165 L 235 280 H 390"
+            strokeOpacity="0.55"
+            strokeWidth="1.45"
+            vectorEffect="non-scaling-stroke"
+          />
+
+          <path
+            d="M 1620 720 H 1425 L 1355 650 H 1195"
+            strokeOpacity="0.14"
+            strokeWidth="1.1"
+            vectorEffect="non-scaling-stroke"
           />
           <path
-            className="vector-pulse vector-pulse--4"
-            d="M 1200 920 V 660 L 1120 580 V 300 L 1200 220 V -20"
-            strokeOpacity="0.3"
-            strokeWidth="1.4"
+            d="M 1425 720 L 1375 770 H 1265"
+            strokeOpacity="0.1"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
           />
+          <path
+            className="signal-glide signal-glide--4"
+            d="M 1620 720 H 1425 L 1355 650 H 1195"
+            strokeOpacity="0.55"
+            strokeWidth="1.45"
+            vectorEffect="non-scaling-stroke"
+          />
+
+          {/* Top-Right Dual-Ring Geometric Dial */}
+          <g transform="translate(1455, 155)">
+            <g>
+              <animateTransform
+                attributeName="transform"
+                type="rotate"
+                from="0"
+                to="360"
+                dur="68s"
+                repeatCount="indefinite"
+              />
+              <circle
+                r="148"
+                strokeOpacity="0.16"
+                strokeWidth="1.15"
+                strokeDasharray="58 22 10 22"
+                vectorEffect="non-scaling-stroke"
+              />
+              <circle cx="0" cy="-148" r="2.6" fill="#09090b" stroke="none" fillOpacity="0.5" />
+              <circle cx="0" cy="148" r="2.6" fill="#09090b" stroke="none" fillOpacity="0.5" />
+            </g>
+            <g>
+              <animateTransform
+                attributeName="transform"
+                type="rotate"
+                from="360"
+                to="0"
+                dur="46s"
+                repeatCount="indefinite"
+              />
+              <circle
+                r="102"
+                strokeOpacity="0.12"
+                strokeWidth="1"
+                strokeDasharray="4 9"
+                vectorEffect="non-scaling-stroke"
+              />
+              <polygon
+                points="0,-64 64,0 0,64 -64,0"
+                strokeOpacity="0.1"
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+              />
+            </g>
+          </g>
+
+          {/* Bottom-Left Dual-Ring Geometric Dial */}
+          <g transform="translate(145, 805)">
+            <g>
+              <animateTransform
+                attributeName="transform"
+                type="rotate"
+                from="360"
+                to="0"
+                dur="72s"
+                repeatCount="indefinite"
+              />
+              <circle
+                r="140"
+                strokeOpacity="0.16"
+                strokeWidth="1.15"
+                strokeDasharray="52 20 8 20"
+                vectorEffect="non-scaling-stroke"
+              />
+              <circle cx="140" cy="0" r="2.6" fill="#09090b" stroke="none" fillOpacity="0.5" />
+              <circle cx="-140" cy="0" r="2.6" fill="#09090b" stroke="none" fillOpacity="0.5" />
+            </g>
+            <g>
+              <animateTransform
+                attributeName="transform"
+                type="rotate"
+                from="0"
+                to="360"
+                dur="48s"
+                repeatCount="indefinite"
+              />
+              <circle
+                r="94"
+                strokeOpacity="0.12"
+                strokeWidth="1"
+                strokeDasharray="4 9"
+                vectorEffect="non-scaling-stroke"
+              />
+              <polygon
+                points="0,-58 50,-29 50,29 0,58 -50,29 -50,-29"
+                strokeOpacity="0.1"
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+              />
+            </g>
+          </g>
         </g>
 
-        {/* Pulsing Neural Intersection Nodes */}
-        <g className="vector-nodes" fill="currentColor">
-          <circle className="vector-node node-a" cx="320" cy="160" r="3" fillOpacity="0.35" />
-          <circle className="vector-node node-b" cx="400" cy="240" r="3.5" fillOpacity="0.4" />
-          <circle className="vector-node node-c" cx="840" cy="160" r="3" fillOpacity="0.35" />
-          <circle className="vector-node node-d" cx="360" cy="660" r="3.5" fillOpacity="0.4" />
-          <circle className="vector-node node-e" cx="920" cy="660" r="3" fillOpacity="0.35" />
-          <circle className="vector-node node-f" cx="1120" cy="300" r="3.5" fillOpacity="0.4" />
+        {/* Crisp Hollow Monochrome Junction Nodes */}
+        <g className="junction-nodes">
+          <circle cx="165" cy="210" r="3.2" fill="#fafafa" stroke="#09090b" strokeOpacity="0.45" strokeWidth="1.2" />
+          <circle cx="235" cy="280" r="3.2" fill="#fafafa" stroke="#09090b" strokeOpacity="0.45" strokeWidth="1.2" />
+          <circle cx="390" cy="280" r="2.6" fill="#09090b" fillOpacity="0.45" />
+          <circle cx="325" cy="160" r="2.4" fill="#09090b" fillOpacity="0.35" />
+
+          <circle cx="1425" cy="720" r="3.2" fill="#fafafa" stroke="#09090b" strokeOpacity="0.45" strokeWidth="1.2" />
+          <circle cx="1355" cy="650" r="3.2" fill="#fafafa" stroke="#09090b" strokeOpacity="0.45" strokeWidth="1.2" />
+          <circle cx="1195" cy="650" r="2.6" fill="#09090b" fillOpacity="0.45" />
+          <circle cx="1265" cy="770" r="2.4" fill="#09090b" fillOpacity="0.35" />
         </g>
       </svg>
     </div>

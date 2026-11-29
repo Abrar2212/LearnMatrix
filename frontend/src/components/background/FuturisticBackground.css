@@ -4,113 +4,83 @@
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  color: #09090b;
-  background:
-    radial-gradient(900px 500px at 15% 10%, rgba(0, 0, 0, 0.035), transparent 70%),
-    radial-gradient(900px 500px at 85% 90%, rgba(0, 0, 0, 0.04), transparent 70%),
-    #fafafa;
+  background-color: #fafafa;
 }
 
+.futuristic-grid-svg,
 .futuristic-vector-svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
 }
 
-/* Smooth GPU rotation around each group's local origin */
-.vector-orbit--slow {
-  animation: lmOrbitSpin 64s linear infinite;
-  transform-box: fill-box;
-  transform-origin: center;
+/* Balanced center veil: keeps workspace legible while peripheral vectors stay sharp */
+.futuristic-center-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 58% 54% at 50% 50%,
+    rgba(250, 250, 250, 0.78) 0%,
+    rgba(250, 250, 250, 0.3) 56%,
+    rgba(250, 250, 250, 0) 100%
+  );
 }
 
-.vector-orbit--reverse {
-  animation: lmOrbitSpinReverse 78s linear infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-@keyframes lmOrbitSpin {
-  from {
-    transform: translate(170px, 210px) rotate(0deg);
-  }
-  to {
-    transform: translate(170px, 210px) rotate(360deg);
-  }
-}
-
-@keyframes lmOrbitSpinReverse {
-  from {
-    transform: translate(1280px, 680px) rotate(360deg);
-  }
-  to {
-    transform: translate(1280px, 680px) rotate(0deg);
-  }
-}
-
-/* Flowing AI vector data pulses */
-.vector-pulse {
-  stroke-dasharray: 110 1500;
+/* Crisp gliding signal packets along harmonic contours & circuit branches */
+.signal-glide {
   stroke-linecap: round;
 }
 
-.vector-pulse--1 {
-  animation: lmPulseFlow 14s linear infinite;
+.signal-glide--1 {
+  stroke-dasharray: 6 6 84 1080;
+  animation: lmGlideContour 13s linear infinite;
 }
 
-.vector-pulse--2 {
-  animation: lmPulseFlow 18s linear infinite 3s;
+.signal-glide--2 {
+  stroke-dasharray: 6 6 84 1080;
+  animation: lmGlideContour 15s linear infinite 3.5s;
 }
 
-.vector-pulse--3 {
-  stroke-dasharray: 80 1100;
-  animation: lmPulseFlowVert 15s linear infinite 1.5s;
+.signal-glide--3 {
+  stroke-dasharray: 5 5 56 540;
+  animation: lmGlideBranch 9.5s linear infinite 1s;
 }
 
-.vector-pulse--4 {
-  stroke-dasharray: 80 1100;
-  animation: lmPulseFlowVert 17s linear infinite 5s;
+.signal-glide--4 {
+  stroke-dasharray: 5 5 56 540;
+  animation: lmGlideBranch 10.5s linear infinite 4.5s;
 }
 
-@keyframes lmPulseFlow {
+@keyframes lmGlideContour {
   from {
-    stroke-dashoffset: 1610;
+    stroke-dashoffset: 1176;
   }
   to {
     stroke-dashoffset: 0;
   }
 }
 
-@keyframes lmPulseFlowVert {
+@keyframes lmGlideBranch {
   from {
-    stroke-dashoffset: 1180;
+    stroke-dashoffset: 606;
   }
   to {
     stroke-dashoffset: 0;
   }
 }
 
-/* Subtle breathing nodes */
-.vector-node {
-  animation: lmNodePulse 4.5s ease-in-out infinite;
+.junction-nodes {
+  animation: lmJunctionBreath 5s ease-in-out infinite;
 }
 
-.node-b,
-.node-e {
-  animation-delay: 1.5s;
-}
-
-.node-c,
-.node-f {
-  animation-delay: 3s;
-}
-
-@keyframes lmNodePulse {
+@keyframes lmJunctionBreath {
   0%,
   100% {
-    opacity: 0.25;
+    opacity: 0.65;
   }
   50% {
-    opacity: 0.9;
+    opacity: 1;
   }
 }
