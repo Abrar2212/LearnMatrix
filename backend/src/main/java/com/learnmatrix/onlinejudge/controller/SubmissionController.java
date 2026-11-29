@@ -380,7 +380,7 @@ public class SubmissionController {
                         map.put("testCasesPassed", sub.getTestCasesPassed());
                         map.put("totalTestCases", sub.getTotalTestCases());
                         map.put("score", sub.getScore());
-                        map.put("submittedAt", sub.getSubmittedAt().toString());
+                        map.put("submittedAt", sub.getSubmittedAt());
                         map.put("sourceCode", sub.getSourceCode());
                         return map;
                     })

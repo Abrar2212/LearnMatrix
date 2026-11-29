@@ -190,10 +190,10 @@ public class ContributorApplicationService {
         }
 
         if (application.getCreatedAt() != null) {
-            dto.setCreatedAt(application.getCreatedAt().toString());
+            dto.setCreatedAt(application.getCreatedAt());
         }
         if (application.getReviewedAt() != null) {
-            dto.setReviewedAt(application.getReviewedAt().toString());
+            dto.setReviewedAt(application.getReviewedAt());
         }
 
         return dto;

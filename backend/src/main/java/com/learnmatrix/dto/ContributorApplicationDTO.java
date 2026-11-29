@@ -1,5 +1,6 @@
 package com.learnmatrix.dto;
 
+import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -20,6 +21,6 @@ public class ContributorApplicationDTO {
     private String githubProfile;
     private String status;
     private String adminNotes;
-    private String createdAt;
-    private String reviewedAt;
+    private LocalDateTime createdAt;
+    private LocalDateTime reviewedAt;
 }

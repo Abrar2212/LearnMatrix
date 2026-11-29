@@ -1,5 +1,6 @@
 package com.learnmatrix.dto;
 
+import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -28,7 +29,7 @@ public class ContributorProblemDTO {
     private List<TestCaseDTO> testCases;
     private String status;
     private String rejectionReason;
-    private String createdAt;
+    private LocalDateTime createdAt;
     private String updatedAt;
     private String approvedAt;
 

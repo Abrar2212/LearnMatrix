@@ -204,8 +204,8 @@ public class ProfileController {
                 map.put("content", post.getContent());
                 map.put("tags", post.getTags() != null ? Arrays.asList(post.getTags().split(",")) : new ArrayList<>());
                 map.put("imageUrl", post.getImageUrl());
-                map.put("createdAt", post.getCreatedAt() != null ? post.getCreatedAt().toString() : null);
-                map.put("updatedAt", post.getUpdatedAt() != null ? post.getUpdatedAt().toString() : null);
+                map.put("createdAt", post.getCreatedAt());
+                map.put("updatedAt", post.getUpdatedAt());
                 map.put("likes", post.getLikes());
 
                 long totalComments = postCommentRepository.countByPostId(post.getPostId());
@@ -286,8 +286,8 @@ public class ProfileController {
             map.put("content", post.getContent());
             map.put("tags", post.getTags() != null ? Arrays.asList(post.getTags().split(",")) : new ArrayList<>());
             map.put("imageUrl", post.getImageUrl());
-            map.put("createdAt", post.getCreatedAt() != null ? post.getCreatedAt().toString() : null);
-            map.put("updatedAt", post.getUpdatedAt() != null ? post.getUpdatedAt().toString() : null);
+            map.put("createdAt", post.getCreatedAt());
+            map.put("updatedAt", post.getUpdatedAt());
             map.put("likes", post.getLikes());
             // Use total comments (including replies) from post_comment table so UI shows
             // full count
@@ -386,8 +386,8 @@ public class ProfileController {
             response.put("tags",
                     saved.getTags() != null ? Arrays.asList(saved.getTags().split(",")) : new ArrayList<>());
             response.put("imageUrl", saved.getImageUrl());
-            response.put("createdAt", saved.getCreatedAt().toString());
-            response.put("updatedAt", saved.getUpdatedAt().toString());
+            response.put("createdAt", saved.getCreatedAt());
+            response.put("updatedAt", saved.getUpdatedAt());
             response.put("likes", saved.getLikes());
             response.put("comments", saved.getComments());
             return ResponseEntity.ok(response);
@@ -562,8 +562,8 @@ public class ProfileController {
             response.put("userId", saved.getUserId());
             response.put("content", saved.getContent());
             response.put("likes", saved.getLikes());
-            response.put("createdAt", saved.getCreatedAt().toString());
-            response.put("updatedAt", saved.getUpdatedAt().toString());
+            response.put("createdAt", saved.getCreatedAt());
+            response.put("updatedAt", saved.getUpdatedAt());
 
             if (userOpt.isPresent()) {
                 User user = userOpt.get();
@@ -652,8 +652,8 @@ public class ProfileController {
             response.put("content", saved.getContent());
             response.put("parentCommentId", saved.getParentCommentId());
             response.put("likes", saved.getLikes());
-            response.put("createdAt", saved.getCreatedAt().toString());
-            response.put("updatedAt", saved.getUpdatedAt().toString());
+            response.put("createdAt", saved.getCreatedAt());
+            response.put("updatedAt", saved.getUpdatedAt());
 
             if (userOpt.isPresent()) {
                 User user = userOpt.get();
@@ -791,8 +791,8 @@ public class ProfileController {
         map.put("userId", comment.getUserId());
         map.put("content", comment.getContent());
         map.put("likes", comment.getLikes());
-        map.put("createdAt", comment.getCreatedAt().toString());
-        map.put("updatedAt", comment.getUpdatedAt().toString());
+        map.put("createdAt", comment.getCreatedAt());
+        map.put("updatedAt", comment.getUpdatedAt());
 
         // Get user info
         Optional<User> userOpt = userRepository.findById(comment.getUserId());
@@ -813,8 +813,8 @@ public class ProfileController {
             replyMap.put("content", reply.getContent());
             replyMap.put("parentCommentId", reply.getParentCommentId());
             replyMap.put("likes", reply.getLikes());
-            replyMap.put("createdAt", reply.getCreatedAt().toString());
-            replyMap.put("updatedAt", reply.getUpdatedAt().toString());
+            replyMap.put("createdAt", reply.getCreatedAt());
+            replyMap.put("updatedAt", reply.getUpdatedAt());
 
             // Get reply user info
             Optional<User> replyUserOpt = userRepository.findById(reply.getUserId());

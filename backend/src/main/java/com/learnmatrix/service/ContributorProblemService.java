@@ -205,7 +205,7 @@ public class ContributorProblemService {
         dto.setRejectionReason(problem.getRejectionReason());
 
         if (problem.getCreatedAt() != null) {
-            dto.setCreatedAt(problem.getCreatedAt().toString());
+            dto.setCreatedAt(problem.getCreatedAt());
         }
         if (problem.getUpdatedAt() != null) {
             dto.setUpdatedAt(problem.getUpdatedAt().toString());
