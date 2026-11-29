@@ -46,6 +46,13 @@ public class ProfileDTO {
         private Integer totalSubmissions;
         private Double acceptanceRate;
         private Integer contestRating;
+        private Integer score;
+        private Integer totalXp;
+        private Integer rank;
+        private Integer totalBattles;
+        private Integer battleWins;
+        private Integer battleLosses;
+        private Integer battleDraws;
     }
 
     @Data

@@ -47,6 +47,7 @@ public class SearchController {
             userMap.put("profilePictureUrl", user.getProfilePictureUrl());
             userMap.put("title", user.getTitle());
             userMap.put("bio", user.getBio());
+            userMap.put("score", user.getScore() != null ? user.getScore() : 0);
             return userMap;
         }).collect(Collectors.toList());
 

@@ -345,6 +345,7 @@ public class FriendService {
                 .createdAt(friendship.getCreatedAt())
                 .updatedAt(friendship.getUpdatedAt())
                 .isRequester(friendship.getUserId().equals(currentUserId))
+                .score(friend.getScore() != null ? friend.getScore() : 0)
                 .build();
     }
 

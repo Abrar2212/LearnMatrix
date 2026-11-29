@@ -7,6 +7,7 @@ export interface UserSearchResult {
   profilePictureUrl?: string;
   title?: string;
   bio?: string;
+  score?: number;
 }
 
 export interface ProblemSearchResult {

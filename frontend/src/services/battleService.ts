@@ -11,11 +11,14 @@ export interface Battle {
   battleId: number;
   challengerId: number;
   challengerUsername: string;
+  challengerCurrentScore?: number;
   opponentId?: number;
   opponentUsername?: string;
+  opponentCurrentScore?: number;
   problemId: number;
   problemTitle: string;
   problemSlug: string;
+  problemDifficulty?: string;
   battleType: 'SELF' | 'FRIEND' | 'RANDOM';
   status: 'PENDING' | 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
   timeLimit: number;
@@ -25,9 +28,51 @@ export interface Battle {
   winnerUsername?: string;
   challengerXpEarned: number;
   opponentXpEarned: number;
+  challengerScoreChange?: number;
+  opponentScoreChange?: number;
+  challengerSubmissionCount?: number;
+  opponentSubmissionCount?: number;
+  challengerBestScore?: number;
+  opponentBestScore?: number;
+  challengerTestsPassed?: number;
+  opponentTestsPassed?: number;
+  totalTestCases?: number;
+  challengerExecutionTime?: number;
+  opponentExecutionTime?: number;
+  challengerMemoryUsed?: number;
+  opponentMemoryUsed?: number;
+  winReason?: string;
   createdAt: string;
   challengerInArena?: boolean;
   opponentInArena?: boolean;
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  userId: number;
+  username: string;
+  fullName: string;
+  avatar?: string;
+  score: number;
+  totalXp: number;
+  totalBattles: number;
+  wins: number;
+  losses: number;
+  draws: number;
+  winRate: number;
+}
+
+export interface BattleStats {
+  userId: number;
+  username: string;
+  score: number;
+  totalXp: number;
+  rank: number;
+  totalBattles: number;
+  wins: number;
+  losses: number;
+  draws: number;
+  winRate: number;
 }
 
 export interface SubmitBattleCodeRequest {
@@ -45,7 +90,8 @@ export interface SubmitBattleCodeRequest {
 }
 
 export interface BattleSubmission {
-  submissionId: number;
+  battleSubmissionId?: number;
+  submissionId?: number;
   battleId: number;
   userId: number;
   username: string;
@@ -59,6 +105,25 @@ export interface BattleSubmission {
   totalTestCases?: number;
   submittedAt: string;
 }
+
+export const getBattleScoreStakes = (
+  difficulty?: string,
+  battleType: 'SELF' | 'FRIEND' | 'RANDOM' = 'FRIEND'
+): { win: number; loss: number; firstTryBonus?: number } => {
+  const diff = (difficulty || 'MEDIUM').toUpperCase();
+  if (battleType === 'SELF') {
+    if (diff === 'EASY') return { win: 10, loss: -5 };
+    if (diff === 'HARD') return { win: 30, loss: -15 };
+    return { win: 20, loss: -10 };
+  }
+  if (diff === 'EASY') return { win: 25, loss: -15, firstTryBonus: 5 };
+  if (diff === 'HARD') return { win: 60, loss: -25, firstTryBonus: 5 };
+  return { win: 40, loss: -20, firstTryBonus: 5 };
+};
+
+export const notifyScoreUpdated = () => {
+  window.dispatchEvent(new CustomEvent('scoreUpdate'));
+};
 
 const battleService = {
   createBattle: async (request: CreateBattleRequest): Promise<Battle> => {
@@ -122,6 +187,21 @@ const battleService = {
 
   getBattleSubmissions: async (battleId: number): Promise<BattleSubmission[]> => {
     const response = await api.get(`/battles/${battleId}/submissions`);
+    return response.data;
+  },
+
+  getLeaderboard: async (limit = 50): Promise<LeaderboardEntry[]> => {
+    const response = await api.get(`/battles/leaderboard?limit=${limit}`);
+    return response.data;
+  },
+
+  getMyBattleStats: async (): Promise<BattleStats> => {
+    const response = await api.get('/battles/my-stats');
+    return response.data;
+  },
+
+  getUserBattleStats: async (userId: number): Promise<BattleStats> => {
+    const response = await api.get(`/battles/stats/${userId}`);
     return response.data;
   },
 };

@@ -1,6 +1,7 @@
 package com.learnmatrix.repository;
 
 import com.learnmatrix.entity.User;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -29,4 +30,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
     List<User> findByIsAdminTrue();
 
     List<User> findByIsContributorTrue();
+
+    @Query("SELECT u FROM User u ORDER BY COALESCE(u.score, 0) DESC, COALESCE(u.totalXp, 0) DESC, u.userId ASC")
+    List<User> findLeaderboardUsers(Pageable pageable);
+
+    @Query("SELECT COUNT(u) + 1 FROM User u WHERE COALESCE(u.score, 0) > :score")
+    Long findUserRankByScore(@Param("score") Integer score);
 }

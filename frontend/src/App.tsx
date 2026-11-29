@@ -16,6 +16,7 @@ import FriendsPage from './pages/friends/FriendsPage';
 import BattlesPage from './pages/battles/BattlesPage';
 import CreateBattle from './pages/battles/CreateBattle';
 import BattleArena from './pages/battles/BattleArena';
+import Leaderboard from './pages/battles/Leaderboard';
 import ChatPage from './pages/chat/ChatPage';
 import Navbar from './components/navbar/navbar';
 import './index.css';
@@ -54,6 +55,7 @@ function App() {
           <Route path="/online-judge/problems/battle/:slug" element={<ProblemInBattle />} />
           <Route path="/battles" element={<BattlesPage />} />
           <Route path="/battles/create" element={<CreateBattle />} />
+          <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="/forum" element={<Forum />} />
           <Route path="/friends" element={<FriendsPage />} />
           <Route path="/chat" element={<ChatPage />} />

@@ -26,4 +26,5 @@ public class FriendDTO {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private Boolean isRequester; // true if current user sent the request
+    private Integer score;
 }

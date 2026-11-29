@@ -1,24 +1,35 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import ProblemDescription from '../../components/online-judge/ProblemDescription';
 import CodeEditorPanel from '../../components/online-judge/CodeEditorPanel';
 import OutputPanel from '../../components/online-judge/OutputPanel';
 import BattleResultsModal from '../battle/BattleResultsModal';
 import { onlineJudgeService, ProblemDetail } from '../../services/onlineJudgeService';
-import battleService, { Battle } from '../../services/battleService';
+import battleService, {
+  Battle,
+  getBattleScoreStakes,
+  notifyScoreUpdated,
+} from '../../services/battleService';
 import { authService } from '../../services/authService';
 import { useCodeEditor } from '../../hooks/useCodeEditor';
 import { useResizablePanels } from '../../hooks/useResizablePanels';
 import './ProblemInBattle.css';
 
-// Helper to get current user ID
 const getCurrentUserId = (): number | undefined => {
   const user = authService.getCurrentUser();
   return user?.userId;
 };
 
+const clearBattleLocalStorage = () => {
+  localStorage.removeItem('battleMode');
+  localStorage.removeItem('battleId');
+  localStorage.removeItem('timeLimit');
+  localStorage.removeItem('startTime');
+};
+
 const ProblemInBattle: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [problem, setProblem] = useState<ProblemDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -29,31 +40,38 @@ const ProblemInBattle: React.FC = () => {
   const [submissionResult, setSubmissionResult] = useState<any>(null);
   const [selectedTestCase, setSelectedTestCase] = useState<number>(0);
   const [battleEnded, setBattleEnded] = useState(false);
-  const [, setFinalResult] = useState<any>(null);
+  const [surrendered, setSurrendered] = useState(false);
   const [showResults, setShowResults] = useState(false);
   const [battleData, setBattleData] = useState<Battle | null>(null);
+
   const timerRef = useRef<number | null>(null);
   const pollingRef = useRef<number | null>(null);
+  const battleIdRef = useRef<number | null>(null);
+  const battleEndedRef = useRef<boolean>(false);
 
   const { languages, selectedLanguage, code, setCode, handleLanguageChange } = useCodeEditor();
-  const {
-    outputHeight,
-    leftPanelWidth,
-    handleMouseDown,
-  } = useResizablePanels();
+  const { outputHeight, leftPanelWidth, handleMouseDown } = useResizablePanels();
 
   useEffect(() => {
     loadProblem();
     initializeBattle();
     return () => {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-      }
-      if (pollingRef.current) {
-        clearInterval(pollingRef.current);
-      }
+      if (timerRef.current) clearInterval(timerRef.current);
+      if (pollingRef.current) clearInterval(pollingRef.current);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
+
+  const stopAllTimers = () => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    if (pollingRef.current) {
+      clearInterval(pollingRef.current);
+      pollingRef.current = null;
+    }
+  };
 
   const loadProblem = async () => {
     if (!slug) return;
@@ -68,56 +86,76 @@ const ProblemInBattle: React.FC = () => {
     }
   };
 
-  const initializeBattle = () => {
-    const battleIdStr = localStorage.getItem('battleId');
-    const timeLimitStr = localStorage.getItem('timeLimit');
-    const startTimeStr = localStorage.getItem('startTime');
+  const initializeBattle = async () => {
+    const queryBattleId = searchParams.get('battleId');
+    const battleIdStr = queryBattleId || localStorage.getItem('battleId');
 
-    if (!battleIdStr || !timeLimitStr || !startTimeStr) {
+    if (!battleIdStr) {
       alert('Battle information not found');
       navigate('/battles');
       return;
     }
 
-    setBattleId(parseInt(battleIdStr));
-    const timeLimit = parseInt(timeLimitStr);
-    const startTime = new Date(startTimeStr);
-    const elapsed = Math.floor((Date.now() - startTime.getTime()) / 1000);
-    const remaining = Math.max(0, timeLimit * 60 - elapsed);
-    
-    setTimeRemaining(remaining);
+    const parsedBattleId = parseInt(battleIdStr, 10);
+    setBattleId(parsedBattleId);
+    battleIdRef.current = parsedBattleId;
 
-    // Start polling for battle status
-    startBattlePolling(parseInt(battleIdStr));
+    try {
+      const fetchedBattle = await battleService.getBattle(parsedBattleId);
+      setBattleData(fetchedBattle);
 
-    // Start countdown timer
-    timerRef.current = window.setInterval(() => {
-      setTimeRemaining((prev) => {
-        if (prev <= 1) {
-          handleTimeUp();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+      if (fetchedBattle.status === 'COMPLETED') {
+        battleEndedRef.current = true;
+        setBattleEnded(true);
+        setShowResults(true);
+        clearBattleLocalStorage();
+        return;
+      }
+
+      const limitMins =
+        fetchedBattle.timeLimit || parseInt(localStorage.getItem('timeLimit') || '30', 10);
+      const startStr =
+        fetchedBattle.startTime || localStorage.getItem('startTime') || new Date().toISOString();
+      const startTime = new Date(startStr);
+      const elapsed = Math.floor((Date.now() - startTime.getTime()) / 1000);
+      const remaining = Math.max(0, limitMins * 60 - elapsed);
+      setTimeRemaining(remaining);
+
+      if (remaining <= 0) {
+        await finalizeExpiredBattle(parsedBattleId);
+        return;
+      }
+
+      startBattlePolling(parsedBattleId);
+
+      timerRef.current = window.setInterval(() => {
+        setTimeRemaining((prev) => {
+          if (prev <= 1) {
+            finalizeExpiredBattle(parsedBattleId);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    } catch (err) {
+      console.error('Failed to load battle state:', err);
+      navigate('/battles');
+    }
   };
 
-  const startBattlePolling = (battleId: number) => {
-    // Poll every 2 seconds to check if battle is completed
+  const startBattlePolling = (activeBattleId: number) => {
     pollingRef.current = window.setInterval(async () => {
       try {
-        const battle = await battleService.getBattle(battleId);
-        if (battle.status === 'COMPLETED') {
-          // Battle ended by opponent or auto-win
-          if (pollingRef.current) {
-            clearInterval(pollingRef.current);
-          }
-          if (timerRef.current) {
-            clearInterval(timerRef.current);
-          }
-          setBattleData(battle);
-          setShowResults(true);
+        const latest = await battleService.getBattle(activeBattleId);
+        setBattleData(latest);
+
+        if (latest.status === 'COMPLETED' && !battleEndedRef.current) {
+          stopAllTimers();
+          battleEndedRef.current = true;
           setBattleEnded(true);
+          clearBattleLocalStorage();
+          notifyScoreUpdated();
+          setShowResults(true);
         }
       } catch (error) {
         console.error('Error polling battle status:', error);
@@ -125,229 +163,110 @@ const ProblemInBattle: React.FC = () => {
     }, 2000);
   };
 
-  const handleTimeUp = async () => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    
-    // Prevent multiple calls
-    if (battleEnded) return;
+  const finalizeExpiredBattle = async (targetBattleId?: number) => {
+    const idToEnd = targetBattleId ?? battleIdRef.current;
+    if (!idToEnd || battleEndedRef.current) return;
+
+    battleEndedRef.current = true;
     setBattleEnded(true);
-    
-    const currentBattleId = battleId;
-    
-    // Clear localStorage immediately
-    localStorage.removeItem('battleMode');
-    localStorage.removeItem('battleId');
-    localStorage.removeItem('timeLimit');
-    localStorage.removeItem('startTime');
-    
-    if (problem && currentBattleId && selectedLanguage && code.trim()) {
+    stopAllTimers();
+    clearBattleLocalStorage();
+
+    setOutput("⏰ TIME'S UP! Calculating battle outcome and draw tie-breakers...");
+    try {
+      const completed = await battleService.endBattle(idToEnd);
+      setBattleData(completed);
+      notifyScoreUpdated();
+      setShowResults(true);
+    } catch (error) {
+      console.error('Failed to finalize battle:', error);
       try {
-        setOutput('⏰ TIME\'S UP! Submitting your code...');
-        
-        // Submit and get result
-        const result = await onlineJudgeService.submitCode({
-          problemId: problem.problemId,
-          languageId: selectedLanguage.languageId,
-          sourceCode: code,
-          userId: getCurrentUserId(),
-        });
-        
-        // Save to battle submissions with the result from online judge
-        await battleService.submitBattleCode({
-          battleId: currentBattleId,
-          problemId: problem.problemId,
-          languageId: selectedLanguage.languageId,
-          sourceCode: code,
-          status: result.status,
-          score: result.score,
-          testCasesPassed: result.testCasesPassed,
-          totalTestCases: result.totalTestCases,
-          executionTime: result.executionTime,
-          memoryUsed: result.memoryUsed,
-        });
-        
-        // End the battle - this will set status to COMPLETED
-        await battleService.endBattle(currentBattleId);
-        
-        const passed = result.testCasesPassed || 0;
-        const total = result.totalTestCases || 1;
-        const score = (passed / total) * 100;
-        
-        setOutput(`⏰ TIME'S UP!\n\n` +
-          `Status: ${result.status}\n` +
-          `Test Cases: ${passed}/${total} passed\n` +
-          `Score: ${score.toFixed(0)}%\n\n` +
-          `Redirecting to battles page...`
-        );
-        
-        // Redirect to battles page after 2 seconds
-        setTimeout(() => {
-          navigate('/battles?tab=all');
-        }, 2000);
-        
-      } catch (error) {
-        console.error('Failed to submit battle code:', error);
-        // Still try to end the battle even if submission failed
-        try {
-          await battleService.endBattle(currentBattleId);
-        } catch (e) {
-          console.error('Failed to end battle:', e);
+        const latest = await battleService.getBattle(idToEnd);
+        setBattleData(latest);
+        if (latest.status === 'COMPLETED') {
+          notifyScoreUpdated();
+          setShowResults(true);
         }
-        setOutput('⏰ TIME\'S UP!\n\nFailed to submit code.\n\nRedirecting to battles page...');
-        setTimeout(() => {
-          navigate('/battles?tab=all');
-        }, 2000);
-      }
-    } else {
-      // No code to submit, just end the battle
-      if (currentBattleId) {
-        try {
-          await battleService.endBattle(currentBattleId);
-        } catch (e) {
-          console.error('Failed to end battle:', e);
-        }
-      }
-      setOutput('⏰ TIME\'S UP!\n\nNo code submitted.\n\nRedirecting to battles page...');
-      setTimeout(() => {
+      } catch {
         navigate('/battles?tab=all');
-      }, 2000);
+      }
     }
   };
 
-  const handleEndBattle = async () => {
-    const confirmed = window.confirm('Are you sure you want to end this battle?');
-    
-    if (!confirmed) return;
+  const handleEndOrSurrender = async () => {
+    const activeBattleId = battleIdRef.current || battleId;
+    if (!activeBattleId || battleEndedRef.current) return;
 
-    // Save battleId before clearing anything
-    const currentBattleId = battleId;
-    console.log('Ending battle with ID:', currentBattleId);
+    const isSelf = battleData?.battleType === 'SELF' || !battleData?.opponentId;
 
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
+    if (isSelf) {
+      const confirmed = window.confirm(
+        'End this solo battle now? If you have not solved the problem yet, you will lose score points.'
+      );
+      if (!confirmed) return;
 
-    setBattleEnded(true);
+      battleEndedRef.current = true;
+      setBattleEnded(true);
+      stopAllTimers();
+      clearBattleLocalStorage();
 
-    // Clear localStorage
-    localStorage.removeItem('battleMode');
-    localStorage.removeItem('battleId');
-    localStorage.removeItem('timeLimit');
-    localStorage.removeItem('startTime');
-
-    if (problem && currentBattleId && selectedLanguage && code.trim()) {
       try {
-        setIsRunning(true);
-        setOutput('Submitting final code...');
-        
-        // Submit and get result
-        const result = await onlineJudgeService.submitCode({
-          problemId: problem.problemId,
-          languageId: selectedLanguage.languageId,
-          sourceCode: code,
-          userId: getCurrentUserId(),
-        });
-        
-        // Save to battle submissions with the result from online judge
-        await battleService.submitBattleCode({
-          battleId: currentBattleId,
-          problemId: problem.problemId,
-          languageId: selectedLanguage.languageId,
-          sourceCode: code,
-          status: result.status,
-          score: result.score,
-          testCasesPassed: result.testCasesPassed,
-          totalTestCases: result.totalTestCases,
-          executionTime: result.executionTime,
-          memoryUsed: result.memoryUsed,
-        });
-        
-        // End battle and update status to COMPLETED
-        console.log('Calling endBattle API for battle:', currentBattleId);
-        const endedBattle = await battleService.endBattle(currentBattleId);
-        console.log('Battle ended with status:', endedBattle.status);
-        
-        // Show final result
-        setFinalResult(result);
-        setSubmissionResult(result);
-        
-        const passed = result.testCasesPassed || 0;
-        const total = result.totalTestCases || 1;
-        const score = (passed / total) * 100;
-        
-        setOutput(`🏁 BATTLE ENDED!\n\n` +
-          `Status: ${result.status}\n` +
-          `Test Cases: ${passed}/${total} passed\n` +
-          `Score: ${score.toFixed(0)}%\n` +
-          `Execution Time: ${result.executionTime || 0}ms\n` +
-          `Memory Used: ${result.memoryUsed || 0}KB\n` +
-          (result.errorMessage ? `\nError: ${result.errorMessage}` : '') +
-          `\n\n⏳ Redirecting to battles...`
-        );
-        
-        // Redirect to battles page after 2 seconds
-        setTimeout(() => {
-          navigate('/battles?tab=all');
-        }, 2000);
-      } catch (error: any) {
-        console.error('Failed to end battle:', error);
-        // Try to end battle even if submission failed
-        try {
-          await battleService.endBattle(currentBattleId);
-        } catch (e) {
-          console.error('Also failed to end battle:', e);
-        }
-        setOutput(`Battle ended. Error: ${error.message || 'Failed to submit'}\n\n⏳ Redirecting to battles...`);
-        setTimeout(() => {
-          navigate('/battles?tab=all');
-        }, 2000);
-      } finally {
-        setIsRunning(false);
+        const ended = await battleService.endBattle(activeBattleId);
+        setBattleData(ended);
+        notifyScoreUpdated();
+        setShowResults(true);
+      } catch (err) {
+        console.error('Failed to end solo battle:', err);
+        navigate('/battles?tab=all');
       }
     } else {
-      // No code to submit, just end the battle
-      setOutput('🏁 BATTLE ENDED!\n\nNo code submitted.\n\n⏳ Redirecting to battles...');
-      if (currentBattleId) {
-        try {
-          console.log('Ending battle without submission:', currentBattleId);
-          await battleService.endBattle(currentBattleId);
-        } catch (e) {
-          console.error('Failed to end battle:', e);
-        }
-      }
-      // Redirect to battles page after 2 seconds
-      setTimeout(() => {
+      const confirmed = window.confirm(
+        'Are you sure you want to surrender? Your opponent will win and gain score, and you will lose points.'
+      );
+      if (!confirmed) return;
+
+      battleEndedRef.current = true;
+      setBattleEnded(true);
+      setSurrendered(true);
+      stopAllTimers();
+      clearBattleLocalStorage();
+
+      try {
+        const ended = await battleService.surrenderBattle(activeBattleId);
+        setBattleData(ended);
+        notifyScoreUpdated();
+        setShowResults(true);
+      } catch (err) {
+        console.error('Failed to surrender battle:', err);
         navigate('/battles?tab=all');
-      }, 2000);
+      }
     }
   };
+
   const handleRunCode = async () => {
-    if (!problem || !selectedLanguage || battleEnded) return;
-    
+    if (!problem || !selectedLanguage || battleEndedRef.current) return;
+
     setIsRunning(true);
     setOutput('Running code...');
-    
+
     try {
       const result = await onlineJudgeService.runCode({
         problemId: problem.problemId,
         languageId: selectedLanguage.languageId,
         sourceCode: code,
       });
-      
+
       setSubmissionResult(result);
-      
+
       const passed = result.testCasesPassed || 0;
       const total = result.totalTestCases || 1;
-      
-      setOutput(`Status: ${result.status}\n` +
-        `Test Cases: ${passed}/${total} passed\n` +
-        `Execution Time: ${result.executionTime || 0}ms\n` +
-        `Memory: ${result.memoryUsed || 0}KB\n` +
-        (result.errorMessage ? `\nError: ${result.errorMessage}` : '')
+
+      setOutput(
+        `Status: ${result.status}\n` +
+          `Test Cases: ${passed}/${total} passed\n` +
+          `Execution Time: ${result.executionTime || 0}ms\n` +
+          `Memory: ${result.memoryUsed || 0}KB\n` +
+          (result.errorMessage ? `\nError: ${result.errorMessage}` : '')
       );
     } catch (error: any) {
       setOutput(`Error: ${error.message || 'Failed to run code'}`);
@@ -357,23 +276,22 @@ const ProblemInBattle: React.FC = () => {
   };
 
   const handleSubmitCode = async () => {
-    if (!problem || !battleId || !selectedLanguage || battleEnded) return;
+    const activeBattleId = battleIdRef.current || battleId;
+    if (!problem || !activeBattleId || !selectedLanguage || battleEndedRef.current) return;
 
     setIsRunning(true);
-    setOutput('Submitting...');
+    setOutput('Submitting solution...');
 
     try {
-      // Submit to online judge and get result
       const result = await onlineJudgeService.submitCode({
         problemId: problem.problemId,
         languageId: selectedLanguage.languageId,
         sourceCode: code,
         userId: getCurrentUserId(),
       });
-      
-      // Also save to battle submissions with the result
+
       await battleService.submitBattleCode({
-        battleId,
+        battleId: activeBattleId,
         problemId: problem.problemId,
         languageId: selectedLanguage.languageId,
         sourceCode: code,
@@ -386,52 +304,41 @@ const ProblemInBattle: React.FC = () => {
       });
 
       setSubmissionResult(result);
-      
+
+      // Refresh battle state so live submission counts and auto-win status update immediately
+      const updatedBattle = await battleService.getBattle(activeBattleId);
+      setBattleData(updatedBattle);
+
       const passed = result.testCasesPassed || 0;
-      const total = result.totalTestCases || 1;
-      const score = (passed / total) * 100;
-      const isAccepted = result.status === 'ACCEPTED' || score === 100;
-      
-      let outputText = `📝 SUBMISSION RESULT\n\n` +
+      const total = result.totalTestCases || 0;
+      const scorePct = total > 0 ? (passed / total) * 100 : result.score || 0;
+      const isAccepted =
+        String(result.status).toUpperCase() === 'ACCEPTED' || (total > 0 && passed === total);
+
+      let outputText =
+        `📝 SUBMISSION RESULT\n\n` +
         `Status: ${result.status}\n` +
-        `Test Cases: ${passed}/${total} passed\n` +
-        `Score: ${score.toFixed(0)}%\n` +
+        `Test Cases: ${passed}/${total || '?'} passed\n` +
+        `Score: ${scorePct.toFixed(0)}%\n` +
         `Execution Time: ${result.executionTime || 0}ms\n` +
         `Memory Used: ${result.memoryUsed || 0}KB\n`;
-      
+
       if (result.errorMessage) {
         outputText += `\nError: ${result.errorMessage}`;
       }
-      
-      // If 100% accepted, auto-end battle
-      if (isAccepted) {
-        outputText += `\n\n🎉 CONGRATULATIONS! All test cases passed!\n` +
-          `Battle will end automatically...`;
+
+      if (isAccepted || updatedBattle.status === 'COMPLETED') {
+        outputText += `\n\n🏆 ALL TEST CASES PASSED! Battle completed!`;
         setOutput(outputText);
-        
-        // Stop timer
-        if (timerRef.current) {
-          clearInterval(timerRef.current);
-        }
-        
-        // End battle
-        setTimeout(async () => {
-          try {
-            await battleService.endBattle(battleId);
-            setBattleEnded(true);
-            setFinalResult(result);
-            setOutput(outputText + `\n\n🏆 BATTLE COMPLETED! You solved the problem!`);
-            
-            localStorage.removeItem('battleMode');
-            localStorage.removeItem('battleId');
-            localStorage.removeItem('timeLimit');
-            localStorage.removeItem('startTime');
-          } catch (e) {
-            console.error('Failed to end battle:', e);
-          }
-        }, 1500);
+
+        stopAllTimers();
+        battleEndedRef.current = true;
+        setBattleEnded(true);
+        clearBattleLocalStorage();
+        notifyScoreUpdated();
+        setShowResults(true);
       } else {
-        outputText += `\n\nKeep trying! You have ${formatTime(timeRemaining)} remaining.`;
+        outputText += `\n\nKeep going! Remember: fewer submissions break draws if test scores are tied.`;
         setOutput(outputText);
       }
     } catch (error: any) {
@@ -440,6 +347,7 @@ const ProblemInBattle: React.FC = () => {
       setIsRunning(false);
     }
   };
+
   const formatTime = (seconds: number): string => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -447,9 +355,9 @@ const ProblemInBattle: React.FC = () => {
   };
 
   const getTimerColor = (): string => {
-    if (timeRemaining > 300) return '#10b981'; // green
-    if (timeRemaining > 60) return '#f59e0b'; // yellow
-    return '#ef4444'; // red
+    if (timeRemaining > 300) return '#10b981';
+    if (timeRemaining > 60) return '#f59e0b';
+    return '#ef4444';
   };
 
   if (loading) {
@@ -468,14 +376,61 @@ const ProblemInBattle: React.FC = () => {
     );
   }
 
+  const currentUserId = getCurrentUserId() || 0;
+  const isChallenger = battleData ? currentUserId === battleData.challengerId : true;
+  const isSelfBattle = battleData?.battleType === 'SELF' || !battleData?.opponentId;
+  const mySubmissions = battleData
+    ? isChallenger
+      ? (battleData.challengerSubmissionCount ?? 0)
+      : (battleData.opponentSubmissionCount ?? 0)
+    : 0;
+  const oppSubmissions = battleData
+    ? isChallenger
+      ? (battleData.opponentSubmissionCount ?? 0)
+      : (battleData.challengerSubmissionCount ?? 0)
+    : 0;
+  const myBestScore = battleData
+    ? isChallenger
+      ? (battleData.challengerBestScore ?? 0)
+      : (battleData.opponentBestScore ?? 0)
+    : 0;
+  const oppBestScore = battleData
+    ? isChallenger
+      ? (battleData.opponentBestScore ?? 0)
+      : (battleData.challengerBestScore ?? 0)
+    : 0;
+
+  const stakes = getBattleScoreStakes(
+    battleData?.problemDifficulty || problem.difficulty,
+    battleData?.battleType || 'FRIEND'
+  );
+
   return (
     <div className="battle-page">
       <div className="battle-container">
         {/* Battle Timer Header */}
-        <div className="battle-timer-header" style={{ borderTopColor: battleEnded ? '#10b981' : getTimerColor() }}>
+        <div
+          className="battle-timer-header"
+          style={{ borderTopColor: battleEnded ? '#10b981' : getTimerColor() }}
+        >
           <div className="battle-info-section">
-            <span className="battle-label">{battleEnded ? '🏁 BATTLE ENDED' : '⚔️ BATTLE MODE'}</span>
+            <span className="battle-label">
+              {battleEnded ? '🏁 BATTLE ENDED' : '⚔️ BATTLE MODE'}
+            </span>
             <span className="problem-title">{problem.title}</span>
+            <div className="battle-live-pills">
+              <span className="live-pill stakes-pill">
+                Win +{stakes.win} / Loss {stakes.loss} pts
+              </span>
+              <span className="live-pill">
+                My Subs: <strong>{mySubmissions}</strong> ({Math.round(myBestScore)}%)
+              </span>
+              {!isSelfBattle && (
+                <span className="live-pill opponent-pill">
+                  Opponent: <strong>{oppSubmissions}</strong> subs ({Math.round(oppBestScore)}%)
+                </span>
+              )}
+            </div>
           </div>
           <div className="timer-section">
             {!battleEnded ? (
@@ -484,14 +439,28 @@ const ProblemInBattle: React.FC = () => {
                   <span className="timer-icon">⏱️</span>
                   <span className="timer-value">{formatTime(timeRemaining)}</span>
                 </div>
-                <button onClick={handleEndBattle} className="end-battle-btn" disabled={isRunning}>
-                  End Battle
+                <button
+                  onClick={handleEndOrSurrender}
+                  className="end-battle-btn"
+                  disabled={isRunning}
+                >
+                  {isSelfBattle ? 'End Battle' : 'Surrender'}
                 </button>
               </>
             ) : (
-              <button onClick={() => navigate('/battles?tab=all')} className="back-to-battles-btn">
-                Back to Battles
-              </button>
+              <>
+                {battleData && (
+                  <button onClick={() => setShowResults(true)} className="end-battle-btn">
+                    View Results
+                  </button>
+                )}
+                <button
+                  onClick={() => navigate('/battles?tab=all')}
+                  className="back-to-battles-btn"
+                >
+                  Back to Battles
+                </button>
+              </>
             )}
           </div>
         </div>
@@ -501,9 +470,9 @@ const ProblemInBattle: React.FC = () => {
           <div className="left-panel" style={{ width: `${leftPanelWidth}%` }}>
             <ProblemDescription problem={problem} />
           </div>
-          
+
           <div className="resizer" onMouseDown={handleMouseDown} />
-          
+
           <div className="right-panel" style={{ width: `${100 - leftPanelWidth}%` }}>
             <CodeEditorPanel
               languages={languages}
@@ -531,10 +500,11 @@ const ProblemInBattle: React.FC = () => {
       {showResults && battleData && (
         <BattleResultsModal
           battle={battleData}
-          currentUserId={getCurrentUserId() || 0}
+          currentUserId={currentUserId}
+          surrendered={surrendered}
           onClose={() => {
             setShowResults(false);
-            navigate('/battles');
+            navigate('/battles?tab=all');
           }}
         />
       )}

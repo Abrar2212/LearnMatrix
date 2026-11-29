@@ -25,6 +25,15 @@ public interface BattleRepository extends JpaRepository<Battle, Long> {
             "AND b.status = 'COMPLETED'")
     Long countCompletedBattlesByUser(@Param("userId") Long userId);
 
-    @Query("SELECT COUNT(b) FROM Battle b WHERE b.winner.userId = :userId")
+    @Query("SELECT COUNT(b) FROM Battle b WHERE b.status = 'COMPLETED' AND b.winner.userId = :userId")
     Long countWinsByUser(@Param("userId") Long userId);
+
+    @Query("SELECT COUNT(b) FROM Battle b WHERE b.status = 'COMPLETED' AND (" +
+            "(b.battleType <> 'SELF' AND b.winner IS NOT NULL AND b.winner.userId <> :userId AND (b.challenger.userId = :userId OR b.opponent.userId = :userId)) OR " +
+            "(b.battleType = 'SELF' AND b.winner IS NULL AND b.challenger.userId = :userId))")
+    Long countLossesByUser(@Param("userId") Long userId);
+
+    @Query("SELECT COUNT(b) FROM Battle b WHERE b.status = 'COMPLETED' AND b.battleType <> 'SELF' " +
+            "AND b.winner IS NULL AND (b.challenger.userId = :userId OR b.opponent.userId = :userId)")
+    Long countDrawsByUser(@Param("userId") Long userId);
 }

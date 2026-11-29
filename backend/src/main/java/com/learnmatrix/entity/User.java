@@ -79,6 +79,9 @@ public class User {
     @Column(name = "total_xp")
     private Integer totalXp = 0;
 
+    @Column(name = "score")
+    private Integer score = 0;
+
     @Column(name = "total_coins")
     private Integer totalCoins = 0;
 

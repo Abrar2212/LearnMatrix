@@ -14,6 +14,7 @@ export default function Navbar() {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [unreadCount, setUnreadCount] = useState<number>(0);
+  const [userScore, setUserScore] = useState<number>(0);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -25,6 +26,7 @@ export default function Navbar() {
         // console.log("Navbar: Is Admin?", user.isAdmin);
         setCurrentUserId(user.id);
         setIsAdmin(!!user.isAdmin);
+        setUserScore(user.stats?.score ?? 0);
 
         // Fetch unread count
         const count = await chatService.getUnreadCount(user.username);
@@ -71,18 +73,26 @@ export default function Navbar() {
       socketService.connect(user.username, authService.getToken());
     }
 
+    const handleScoreUpdate = async () => {
+      try {
+        const user = await profileService.getCurrentUser();
+        setUserScore(user.stats?.score ?? 0);
+      } catch (err) {
+        console.error('Failed to refresh user score:', err);
+      }
+    };
+
     // Cast the listener to EventListener to satisfy TypeScript event types
     window.addEventListener('unreadCountUpdate', handleUnreadCountUpdate as EventListener);
+    window.addEventListener('scoreUpdate', handleScoreUpdate as EventListener);
 
     // Poll for unread count every 30 seconds as backup
     const interval = setInterval(handleUnreadCountUpdate, 30000);
 
     return () => {
       window.removeEventListener('unreadCountUpdate', handleUnreadCountUpdate as EventListener);
+      window.removeEventListener('scoreUpdate', handleScoreUpdate as EventListener);
       clearInterval(interval);
-      // Don't disconnect here to avoid breaking chat page? 
-      // Actually, if we navigate away, Navbar stays mounted?
-      // Navbar is usually top level.
     };
   }, []);
 
@@ -180,6 +190,13 @@ export default function Navbar() {
         </a>
         <a
           href="#"
+          onClick={(e) => { e.preventDefault(); navigate('/leaderboard'); }}
+          className={`navbar-link ${isActive('/leaderboard') ? 'active' : ''}`}
+        >
+          Leaderboard
+        </a>
+        <a
+          href="#"
           onClick={(e) => { e.preventDefault(); navigate('/chat'); }}
           className={`navbar-link ${isActive('/chat') ? 'active' : ''}`}
         >
@@ -203,8 +220,18 @@ export default function Navbar() {
         </a>
       </div>
 
-      {/* Right Section: Search + Notifications + Sign Out */}
+      {/* Right Section: Score + Search + Notifications + Sign Out */}
       <div className="navbar-right">
+        <button
+          type="button"
+          className="navbar-score-pill"
+          onClick={() => navigate('/leaderboard')}
+          title="Your Battle Score — click to view Leaderboard"
+        >
+          <i className="fas fa-trophy" aria-hidden="true"></i>
+          <span>{userScore} pts</span>
+        </button>
+
         {/* Animated Search Bar */}
         <Search
           value={searchQuery}
@@ -291,6 +318,13 @@ export default function Navbar() {
             className={`mobile-link ${isActive('/battles') ? 'active' : ''}`}
           >
             Battles
+          </a>
+          <a
+            href="#"
+            onClick={(e) => { e.preventDefault(); navigate('/leaderboard'); setOpenNav(false); }}
+            className={`mobile-link ${isActive('/leaderboard') ? 'active' : ''}`}
+          >
+            Leaderboard ({userScore} pts)
           </a>
           <a
             href="#"

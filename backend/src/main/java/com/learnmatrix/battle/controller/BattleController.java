@@ -167,4 +167,24 @@ public class BattleController {
         List<BattleSubmissionDTO> submissions = battleService.getBattleSubmissions(battleId);
         return ResponseEntity.ok(submissions);
     }
+
+    @GetMapping("/leaderboard")
+    public ResponseEntity<List<LeaderboardEntryDTO>> getLeaderboard(
+            @RequestParam(defaultValue = "50") int limit) {
+        return ResponseEntity.ok(battleService.getLeaderboard(limit));
+    }
+
+    @GetMapping("/my-stats")
+    public ResponseEntity<?> getMyBattleStats(@RequestHeader("Authorization") String authHeader) {
+        Long userId = extractUserIdFromAuth(authHeader);
+        if (userId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized");
+        }
+        return ResponseEntity.ok(battleService.getUserBattleStats(userId));
+    }
+
+    @GetMapping("/stats/{userId}")
+    public ResponseEntity<BattleStatsDTO> getUserBattleStats(@PathVariable Long userId) {
+        return ResponseEntity.ok(battleService.getUserBattleStats(userId));
+    }
 }

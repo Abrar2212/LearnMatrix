@@ -31,6 +31,83 @@
   color: var(--text-secondary);
 }
 
+.battles-page .battles-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.battles-page .leaderboard-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.battles-page .leaderboard-nav-btn i {
+  color: var(--color-accent);
+}
+
+.battles-page .leaderboard-nav-btn:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--border-medium);
+}
+
+.battles-page .battle-score-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.battles-page .score-stat-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.battles-page .score-stat-chip.primary {
+  background: radial-gradient(240px 120px at 100% 0%, rgba(207, 15, 71, 0.12), transparent 70%), #ffffff;
+  border-color: #fecdd3;
+}
+
+.battles-page .chip-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.battles-page .chip-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.battles-page .score-stat-chip.primary .chip-value {
+  color: var(--color-accent);
+}
+
+.battles-page .text-win { color: #047857; }
+.battles-page .text-loss { color: #b91c1c; }
+.battles-page .text-draw { color: #b45309; }
+
 .battles-page .create-battle-btn,
 .battles-page .create-first-battle {
   display: inline-flex;
@@ -301,6 +378,36 @@
 .battles-page .info-row .value.xp { color: #047857; }
 .battles-page .info-row .value.failed,
 .battles-page .info-row .value.xp-penalty { color: #b91c1c; }
+.battles-page .info-row .value.draw { color: #b45309; }
+
+.battles-page .battle-win-reason {
+  margin-top: 4px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.battles-page .view-breakdown-btn {
+  width: 100%;
+  margin-top: 2px;
+  padding: 9px 14px;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.battles-page .view-breakdown-btn:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--border-medium);
+}
 
 /* Actions */
 .battles-page .join-battle-btn {
@@ -402,5 +509,19 @@
 
   .battles-page .battles-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .battles-page .battle-score-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .battles-page .battles-header-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .battles-page .leaderboard-nav-btn {
+    justify-content: center;
   }
 }
