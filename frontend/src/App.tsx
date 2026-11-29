@@ -62,10 +62,10 @@ function App() {
             <Route path="/forum" element={<Forum />} />
             <Route path="/friends" element={<FriendsPage />} />
             <Route path="/chat" element={<ChatPage />} />
+            <Route path="/profile/dashboard" element={<AdminDashboard />} />
           </Route>
           {/* Full-screen pages without the navbar */}
           <Route path="/battles/:id" element={<BattleArena />} />
-          <Route path="/profile/dashboard" element={<AdminDashboard />} />
         </Routes>
       </div>
     </Router>

@@ -161,9 +161,8 @@ export default function Navbar() {
             href="#"
             onClick={(e) => { e.preventDefault(); navigate('/profile/dashboard'); }}
             className={`navbar-link admin-link ${isActive('/profile/dashboard') ? 'active' : ''}`}
-            style={{ color: '#09090b', fontWeight: 700 }}
           >
-            Admin Dashboard
+            Admin
           </a>
         )}
 
@@ -284,6 +283,15 @@ export default function Navbar() {
           >
             Dashboard
           </a>
+          {isAdmin && (
+            <a
+              href="#"
+              onClick={(e) => { e.preventDefault(); navigate('/profile/dashboard'); setOpenNav(false); }}
+              className={`mobile-link ${isActive('/profile/dashboard') ? 'active' : ''}`}
+            >
+              Admin Console
+            </a>
+          )}
           <a
             href="#"
             onClick={(e) => { e.preventDefault(); navigate('/forum'); setOpenNav(false); }}

@@ -49,7 +49,7 @@ const Settings: React.FC = () => {
         );
 
       case 'Admin Dashboard':
-        return <AdminDashboard />;
+        return <AdminDashboard embedded />;
       case 'Contributor':
         return <ContributorPanel />;
       case 'Connections':
