@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { scrollToSection } from '../../utils/scrollUtils';
 import './navbar.css';
@@ -72,9 +72,9 @@ export default function NavbarBeforeLogin() {
             </div>
 
             {/* Right Section: Auth Buttons */}
-            <div className="navbar-right">
+            <div className="navbar-right navbar-right--public">
                 <button
-                    className="signout-btn"
+                    className="navbar-cta"
                     onClick={() => navigate('/login')}
                 >
                     Join us

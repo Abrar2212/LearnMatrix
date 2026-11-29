@@ -875,22 +875,9 @@ public class ProfileController {
             return null;
         }
 
-        // Extract token
         String token = authHeader.substring(7);
         System.out.println("Token extracted (first 20 chars): " + token.substring(0, Math.min(20, token.length())));
 
-        // First try: dummy token format "dummy-jwt-token-{userId}"
-        if (token.startsWith("dummy-jwt-token-")) {
-            try {
-                Long userId = Long.parseLong(token.replace("dummy-jwt-token-", ""));
-                System.out.println("Dummy token userId: " + userId);
-                return userId;
-            } catch (NumberFormatException e) {
-                // Continue to try JWT parsing
-            }
-        }
-
-        // Second try: Real JWT token - extract username and find user
         try {
             boolean isValid = jwtTokenProvider.validateToken(token);
             System.out.println("Token validation result: " + isValid);

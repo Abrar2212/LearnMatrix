@@ -4,7 +4,8 @@ spring:
 
   # Local secrets live in backend/.env (git-ignored, see .env.example). In production set real env vars.
   config:
-    import: optional:file:.env[.properties]
+    import:
+      - optional:file:${learnmatrix.backend-dir:.}/.env[.properties]
 
   servlet:
     multipart:

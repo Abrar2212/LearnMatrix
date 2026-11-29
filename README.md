@@ -301,7 +301,7 @@ LearnMatrix/
 
 ### Backend
 
-- **Framework**: Spring Boot 3.4.0
+- **Framework**: Spring Boot 3.2.0
 - **Language**: Java 21
 - **Database**: MySQL 8.0
 - **Security**: Spring Security + OAuth2 Client + JWT

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { profileService, UserProfile } from '../../../services/profileService';
+import { profileService } from '../../../services/profileService';
 import Toast from '../../common/Toast';
 import './ProfileForm.css';
 

@@ -3,7 +3,7 @@
   align-items: center;
   justify-content: center;
   padding: 4rem 5%;
-  background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%); /* Mint to white */
+  background: linear-gradient(180deg, #fff5f6 0%, #ffffff 100%); /* Mint to white */
   min-height: 90vh;
   overflow: hidden;
 }
@@ -71,12 +71,11 @@
 }
 
 .hero-btn:hover {
-  transform: translateY(-2px);
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
 }
 
 .hero-btn.primary {
-  background-color: #10b981; /* Emerald green */
+  background-color: var(--color-primary);
   color: white;
 }
 
@@ -97,7 +96,7 @@
   align-items: center;
   justify-content: center;
   font-size: 10px;
-  color: #10b981;
+  color: #e11d48;
 }
 
 /* Right Image Section */
@@ -126,7 +125,7 @@
   transform: translate(-50%, -50%);
   width: 120%;
   height: 120%;
-  background-color: #10b981; /* Green blob */
+  background-color: #e11d48; /* Green blob */
   border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; /* Blob shape */
   opacity: 0.1; /* Light bg */
   z-index: 1;
@@ -161,7 +160,7 @@
 .card-icon {
   width: 36px;
   height: 36px;
-  background: #f0fdf4;
+  background: #fff5f6;
   border-radius: 8px;
   display: flex;
   align-items: center;

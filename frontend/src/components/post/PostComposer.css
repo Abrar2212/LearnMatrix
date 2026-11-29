@@ -30,8 +30,8 @@
 }
 .composer-input:focus {
   outline: none;
-  border-color: var(--color-accent, #3b82f6);
-  box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.08);
+  border-color: var(--color-accent, #cf0f47);
+  box-shadow: 0 0 0 6px rgba(207, 15, 71, 0.08);
 }
 .composer-actions {
   display: none;

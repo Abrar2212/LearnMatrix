@@ -1,5 +1,4 @@
 import React from 'react';
-import ActionButton from '../button/ActionButton';
 
 interface ProblemsHeaderProps {
   searchTerm: string;
@@ -10,7 +9,6 @@ interface ProblemsHeaderProps {
 const ProblemsHeader: React.FC<ProblemsHeaderProps> = ({
   searchTerm,
   onSearchChange,
-  onBackClick,
 }) => {
   return (
     <div className="problems-header">

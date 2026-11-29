@@ -22,7 +22,7 @@
 
 .btn-apply-modern {
   padding: 10px 20px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #cf0f47 0%, #9f0b38 100%);
   color: white;
   border: none;
   border-radius: 8px;
@@ -30,13 +30,12 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 6px rgba(102, 126, 234, 0.25);
+  box-shadow: 0 4px 6px rgba(207, 15, 71, 0.25);
   white-space: nowrap;
 }
 
 .btn-apply-modern:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(102, 126, 234, 0.35);
+  box-shadow: 0 6px 12px rgba(207, 15, 71, 0.35);
 }
 
 .btn-apply-modern:active {
@@ -156,7 +155,7 @@
 
 .btn-create-problem {
   padding: 12px 24px;
-  background: #2563eb;
+  background: #a50c39;
   color: white;
   border: none;
   border-radius: 8px;
@@ -167,7 +166,7 @@
 }
 
 .btn-create-problem:hover {
-  background: #1d4ed8;
+  background: #7f0a2c;
 }
 
 .problem-form {
@@ -213,7 +212,7 @@
 .form-group select:focus,
 .form-group textarea:focus {
   outline: none;
-  border-color: #2563eb;
+  border-color: #a50c39;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
@@ -223,7 +222,7 @@
 }
 
 .code-textarea {
-  font-family: "Courier New", monospace;
+  font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.5;
   background: #1e1e1e;
@@ -254,7 +253,7 @@
 
 .btn-add-test {
   padding: 8px 16px;
-  background: #10b981;
+  background: #e11d48;
   color: white;
   border: none;
   border-radius: 6px;
@@ -264,7 +263,7 @@
 }
 
 .btn-add-test:hover {
-  background: #059669;
+  background: #cf0f47;
 }
 
 .test-case-item {
@@ -333,7 +332,7 @@
 
 .btn-submit {
   padding: 12px 32px;
-  background: #2563eb;
+  background: #a50c39;
   color: white;
   border: none;
   border-radius: 8px;
@@ -344,7 +343,7 @@
 }
 
 .btn-submit:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: #7f0a2c;
 }
 
 .btn-submit:disabled {
@@ -484,7 +483,7 @@
 .view-link {
   display: inline-block;
   margin-top: 8px;
-  color: #2563eb;
+  color: #a50c39;
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;

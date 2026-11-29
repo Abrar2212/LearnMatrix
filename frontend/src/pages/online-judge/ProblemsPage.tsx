@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { onlineJudgeService, Problem } from '../../services/onlineJudgeService';
-import Navbar from '../../components/navbar/navbar';
 import ProblemsHeader from '../../components/online-judge/ProblemsHeader';
 import DifficultyFilterComponent from '../../components/online-judge/DifficultyFilter';
 import ProblemsTable from '../../components/online-judge/ProblemsTable';
@@ -43,7 +42,6 @@ const ProblemsPage: React.FC = () => {
   if (loading) {
     return (
       <div className="problems-page">
-        <Navbar />
         <div className="problems-page-content">
           <div className="loading">Loading problems...</div>
         </div>
@@ -53,7 +51,6 @@ const ProblemsPage: React.FC = () => {
 
   return (
     <div className="problems-page">
-      <Navbar />
       <div className="problems-page-content">
         <ProblemsHeader
           searchTerm={searchTerm}

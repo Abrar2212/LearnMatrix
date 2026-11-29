@@ -4,9 +4,3 @@
   padding-top: 0; /* navbar rendered inside this container */
 }
 
-/* Ensure navbar sits at the top of the friends container */
-.friends-page > .navbar {
-  position: relative;
-  top: 0;
-  z-index: 50;
-}

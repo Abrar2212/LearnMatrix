@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import battleService, { Battle } from '../../services/battleService';
 import { profileService } from '../../services/profileService';
-import Navbar from '../../components/navbar/navbar';
 import './BattlesPage.css';
 
 const BattlesPage: React.FC = () => {
@@ -54,32 +53,30 @@ const BattlesPage: React.FC = () => {
     }
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'ACTIVE': return 'bg-green-500';
-      case 'PENDING': return 'bg-yellow-500';
-      case 'COMPLETED': return 'bg-blue-500';
-      case 'CANCELLED': return 'bg-red-500';
-      default: return 'bg-gray-500';
-    }
-  };
+  // Soft status pill classes, styled in BattlesPage.css
+  const getStatusColor = (status: string) => `status-${status.toLowerCase()}`;
 
+  // Font Awesome icon per battle type
   const getBattleTypeIcon = (type: string) => {
     switch (type) {
-      case 'SELF': return '🎯';
-      case 'FRIEND': return '⚔️';
-      case 'RANDOM': return '🎲';
-      default: return '❓';
+      case 'SELF': return 'fa-bullseye';
+      case 'FRIEND': return 'fa-user-group';
+      case 'RANDOM': return 'fa-shuffle';
+      default: return 'fa-bolt';
     }
   };
 
   return (
     <div className="min-h-screen">
-      <Navbar />
       <div className="battles-page">
         <div className="battles-header">
-          <h1 className="text-3xl font-bold text-white">My Battles</h1>
-          <button onClick={handleCreateBattle} className="create-battle-btn">+ Create Battle</button>
+          <div>
+            <h1 className="battles-title">My Battles</h1>
+            <p className="battles-subtitle">Race a friend or the clock to solve a problem first.</p>
+          </div>
+          <button onClick={handleCreateBattle} className="create-battle-btn">
+            <i className="fas fa-plus" aria-hidden="true"></i> Create Battle
+          </button>
         </div>
 
         <div className="battles-tabs">
@@ -90,20 +87,20 @@ const BattlesPage: React.FC = () => {
 
         {loading ? (
           <div className="loading">Loading battles...</div>
-        ) : activeTab === 'pending' ? (
+        ) : activeTab === 'pending' && battles.some(b => b.status === 'PENDING') ? (
           <div className="battles-grid">
             {battles.filter(b => b.status === 'PENDING').map((b) => (
               <div key={b.battleId} className="pending-card">
                 <div className="card-header">
-                  <div className="card-type">{getBattleTypeIcon(b.battleType)} {b.battleType}</div>
+                  <div className="card-type"><i className={`fas ${getBattleTypeIcon(b.battleType)}`} aria-hidden="true"></i> {b.battleType}</div>
                   <div className="card-badge">PENDING</div>
                 </div>
 
                 <div className="card-body">
                   <h3 className="card-title">{b.problemTitle}</h3>
-                  <div className="card-row"><span className="label">Challenger:</span><span className="value">{b.challengerUsername}</span></div>
-                  <div className="card-row"><span className="label">Opponent:</span><span className="value">{b.opponentUsername || '—'}</span></div>
-                  <div className="card-row"><span className="label">Time Limit:</span><span className="value">{b.timeLimit} minutes</span></div>
+                  <div className="card-row"><span className="label">Challenger</span><span className="value">{b.challengerUsername}</span></div>
+                  <div className="card-row"><span className="label">Opponent</span><span className="value">{b.opponentUsername || '—'}</span></div>
+                  <div className="card-row"><span className="label">Time Limit</span><span className="value">{b.timeLimit} minutes</span></div>
                 </div>
 
                 <div className="card-footer">
@@ -124,9 +121,10 @@ const BattlesPage: React.FC = () => {
               </div>
             ))}
           </div>
-        ) : battles.length === 0 ? (
+        ) : battles.length === 0 || activeTab === 'pending' ? (
           <div className="no-battles">
-            <p>No battles found</p>
+            <span className="no-battles-icon"><i className="fas fa-bolt" aria-hidden="true"></i></span>
+            <p>No battles here yet</p>
             <button onClick={handleCreateBattle} className="create-first-battle">Create Your First Battle</button>
           </div>
         ) : (
@@ -134,7 +132,7 @@ const BattlesPage: React.FC = () => {
             {battles.map((battle) => (
               <div key={battle.battleId} className="battle-card">
                 <div className="battle-card-header">
-                  <span className="battle-type">{getBattleTypeIcon(battle.battleType)} {battle.battleType}</span>
+                  <span className="battle-type"><i className={`fas ${getBattleTypeIcon(battle.battleType)}`} aria-hidden="true"></i> {battle.battleType}</span>
                   <span className={`battle-status ${getStatusColor(battle.status)}`}>{battle.status}</span>
                 </div>
 
@@ -142,29 +140,29 @@ const BattlesPage: React.FC = () => {
 
                 <div className="battle-info">
                   <div className="info-row">
-                    <span className="label">Challenger:</span>
+                    <span className="label">Challenger</span>
                     <span className="value">{battle.challengerUsername}</span>
                   </div>
                   {battle.opponentUsername && (
                     <div className="info-row">
-                      <span className="label">Opponent:</span>
+                      <span className="label">Opponent</span>
                       <span className="value">{battle.opponentUsername}</span>
                     </div>
                   )}
                   <div className="info-row">
-                    <span className="label">Time Limit:</span>
+                    <span className="label">Time Limit</span>
                     <span className="value">{battle.timeLimit} minutes</span>
                   </div>
                   {battle.status === 'COMPLETED' && (
                     <>
                       <div className="info-row">
-                        <span className="label">Result:</span>
+                        <span className="label">Result</span>
                         <span className={`value ${battle.winnerUsername ? 'winner' : 'failed'}`}>
-                          {battle.battleType === 'SELF' ? (battle.winnerUsername ? '✅ Success' : '❌ Failed') : (battle.winnerUsername || 'Draw')}
+                          {battle.battleType === 'SELF' ? (battle.winnerUsername ? 'Solved' : 'Not solved') : (battle.winnerUsername || 'Draw')}
                         </span>
                       </div>
                       <div className="info-row">
-                        <span className="label">XP Earned:</span>
+                        <span className="label">XP Earned</span>
                         <span className={`value ${
                           (() => {
                             const userXp = currentUserId === String(battle.challengerId) 

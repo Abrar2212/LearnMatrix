@@ -21,7 +21,7 @@
 
 .profile-loading i {
   font-size: 3rem;
-  color: #3b82f6; /* Matching usage in Dashboard, or var(--color-primary) if preferred */
+  color: #cf0f47; /* Matching usage in Dashboard, or var(--color-primary) if preferred */
 }
 
 .profile-loading p {
@@ -70,7 +70,6 @@
 
 .retry-btn:hover {
   background: var(--color-primary-hover);
-  transform: translateY(-2px);
   box-shadow: var(--shadow-md);
 }
 
@@ -123,6 +122,8 @@
 .cover-photo {
   height: 320px;
   background-color: var(--color-primary);
+  /* Default cover when the user has not uploaded one (an uploaded photo replaces it inline) */
+  background-image: linear-gradient(120deg, #111111 0%, #3b0a1c 55%, #cf0f47 100%);
   background-size: cover;
   background-position: center;
   position: relative;
@@ -239,7 +240,6 @@
 
 .edit-btn:hover {
   background: #000;
-  transform: translateY(-2px);
   box-shadow: 0 8px 16px rgba(0,0,0,0.15);
 }
 
@@ -315,7 +315,6 @@
 }
 
 .social-btn:hover {
-  transform: translateY(-3px);
   box-shadow: var(--shadow-md);
 }
 
@@ -587,7 +586,6 @@
 
 .new-post-btn:hover {
   background: var(--color-primary-hover);
-  transform: translateY(-2px);
   box-shadow: var(--shadow-md);
 }
 
@@ -616,7 +614,7 @@
   font-size: var(--text-base);
   background: var(--bg-secondary);
   transition: all 0.3s ease;
-  font-family: "Montserrat", sans-serif;
+  font-family: var(--font-sans);
 }
 
 .post-form input:focus,
@@ -914,7 +912,7 @@
   height: 120px;
   min-width: 120px;
   border-radius: var(--radius-full);
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #cf0f47 0%, #9f0b38 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1037,7 +1035,6 @@
 .btn-save:hover,
 .btn-submit:hover {
   background: var(--color-primary-hover);
-  transform: translateY(-1px);
   box-shadow: var(--shadow-md);
 }
 
@@ -1053,7 +1050,7 @@
   margin-left: 20px;
   margin-top: 12px;
   padding-left: 12px;
-  border-left: 2px solid #3b82f6;
+  border-left: 2px solid #cf0f47;
 }
 
 /* CommentInput Styles */
@@ -1072,7 +1069,7 @@
   border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
-  background: #3b82f6;
+  background: #cf0f47;
   color: white;
   display: flex;
   align-items: center;
@@ -1106,8 +1103,8 @@
 
 .comment-input-field input:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: #cf0f47;
+  box-shadow: 0 0 0 3px rgba(207, 15, 71, 0.1);
 }
 
 .comment-input-actions {
@@ -1118,7 +1115,7 @@
 
 .comment-submit-btn {
   padding: 6px 16px;
-  background: #3b82f6;
+  background: #cf0f47;
   color: white;
   border: none;
   border-radius: 6px;
@@ -1129,11 +1126,11 @@
 }
 
 .comment-submit-btn:hover:not(:disabled) {
-  background: #2563eb;
+  background: #a50c39;
 }
 
 .comment-submit-btn:disabled {
-  background: #93c5fd;
+  background: #fda4af;
   cursor: not-allowed;
 }
 
@@ -1155,7 +1152,7 @@
 }
 
 .mention {
-  color: #3b82f6;
+  color: #cf0f47;
   font-weight: 600;
 }
 
@@ -1277,7 +1274,7 @@
   font-size: var(--text-sm);
   background: transparent;
   color: var(--text-primary);
-  font-family: "Montserrat", sans-serif;
+  font-family: var(--font-sans);
 }
 
 .comment-input-wrapper input::placeholder,
@@ -1308,7 +1305,6 @@
 .submit-comment-btn:hover:not(:disabled),
 .submit-reply-btn:hover:not(:disabled) {
   background: var(--color-primary-dark);
-  transform: translateY(-1px);
 }
 
 /* Bottom comment input style to match attached design */
@@ -1575,4 +1571,41 @@
 .action-btn.comment-btn.active {
   color: var(--color-primary);
   background: var(--bg-hover);
+}
+
+/* Statistics card: scoped, because .stat-item/.stat-label/.stat-value also exist in other pages' CSS */
+.stats-card .stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stats-card .stat-item {
+  display: block;
+  padding: 0;
+  border: none;
+  text-align: left;
+}
+
+.stats-card .stat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.stats-card .stat-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.stats-card .stat-value {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
 }

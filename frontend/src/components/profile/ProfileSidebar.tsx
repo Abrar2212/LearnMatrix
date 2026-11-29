@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import { forwardRef } from 'react';
 import FriendsSection from './FriendsSection';
 
 // Define UserProfile type here if the service file does not exist

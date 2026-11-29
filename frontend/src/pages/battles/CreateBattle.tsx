@@ -4,10 +4,9 @@ import battleService, { Battle } from '../../services/battleService';
 import { onlineJudgeService, Problem } from '../../services/onlineJudgeService';
 import friendService, { Friend } from '../../services/friendService';
 import { profileService } from '../../services/profileService';
-import Navbar from '../../components/navbar/navbar';
-import ProblemsTable from '../../components/online-judge/ProblemsTable';
 import Modal from '../../components/common/Modal';
 import Footer from '../home/footer/footer';
+import './BattlesPage.css';
 import './CreateBattle.css';
 
 const CreateBattle: React.FC = () => {
@@ -181,10 +180,12 @@ const CreateBattle: React.FC = () => {
 
   return (
     <div className="min-h-screen">
-      <Navbar />
       <div className="create-battle-page">
         <div className="create-battle-container">
-          <h1 className="text-3xl font-bold text-white mb-6">Create Battle</h1>
+          <div className="create-battle-heading">
+            <h1 className="create-battle-title">Create Battle</h1>
+            <p className="create-battle-subtitle">Pick a problem and a time limit, then race yourself or a friend.</p>
+          </div>
 
           <form onSubmit={handleCreateBattle} className="battle-form">
             {/* Battle Type Selection */}
@@ -196,7 +197,7 @@ const CreateBattle: React.FC = () => {
                   className={`type-btn ${battleType === 'SELF' ? 'active' : ''}`}
                   onClick={() => setBattleType('SELF')}
                 >
-                  <span className="type-icon">🎯</span>
+                  <span className="type-icon"><i className="fas fa-bullseye" aria-hidden="true"></i></span>
                   <div>
                     <div className="type-title">Self Battle</div>
                     <div className="type-desc">Challenge yourself</div>
@@ -207,7 +208,7 @@ const CreateBattle: React.FC = () => {
                   className={`type-btn ${battleType === 'FRIEND' ? 'active' : ''}`}
                   onClick={() => setBattleType('FRIEND')}
                 >
-                  <span className="type-icon">⚔️</span>
+                  <span className="type-icon"><i className="fas fa-user-group" aria-hidden="true"></i></span>
                   <div>
                     <div className="type-title">Friend Battle</div>
                     <div className="type-desc">Challenge a friend</div>
@@ -296,7 +297,7 @@ const CreateBattle: React.FC = () => {
             {/* Opponent ID (only for FRIEND battles) */}
             {battleType === 'FRIEND' && (
               <div className="form-group">
-                <label className="form-label">Opponent User ID</label>
+                <label className="form-label">Opponent</label>
                 <p className="text-sm text-gray-600 mb-2">Search and select a friend by username</p>
                 <input
                   type="text"
@@ -360,7 +361,7 @@ const CreateBattle: React.FC = () => {
           </form>
           {/* Pending Invitations Section */}
           <div className="pending-section">
-            <h2 className="pending-title">Pending</h2>
+            <h2 className="pending-title">Pending invitations</h2>
             {loadingPending ? (
               <p className="text-sm text-gray-600">Loading pending invitations...</p>
             ) : pendingInvitations.length === 0 ? (
@@ -370,16 +371,16 @@ const CreateBattle: React.FC = () => {
                 {pendingInvitations.map((b) => (
                   <div key={b.battleId} className="pending-card">
                     <div className="card-header">
-                      <div className="card-type">⚔️ FRIEND</div>
+                      <div className="card-type"><i className="fas fa-user-group" aria-hidden="true"></i> Friend</div>
                       <div className="card-badge">PENDING</div>
                     </div>
 
                     <div className="card-body">
                       <h3 className="card-title">{b.problemTitle}</h3>
 
-                      <div className="card-row"><span className="label">Challenger:</span><span className="value">{b.challengerUsername}</span></div>
-                      <div className="card-row"><span className="label">Opponent:</span><span className="value">{b.opponentUsername || '—'}</span></div>
-                      <div className="card-row"><span className="label">Time Limit:</span><span className="value">{b.timeLimit} minutes</span></div>
+                      <div className="card-row"><span className="label">Challenger</span><span className="value">{b.challengerUsername}</span></div>
+                      <div className="card-row"><span className="label">Opponent</span><span className="value">{b.opponentUsername || '—'}</span></div>
+                      <div className="card-row"><span className="label">Time Limit</span><span className="value">{b.timeLimit} minutes</span></div>
                     </div>
 
                     <div className="card-footer">

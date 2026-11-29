@@ -1,204 +1,406 @@
+/* Battles list. Also imported by CreateBattle.tsx: the battle/pending card styles below are shared.
+   Every rule is scoped to the battle pages because .tab, .loading, .card-header, .submit-btn and
+   .cancel-btn also exist in other pages' CSS. */
+
 .battles-page {
+  width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 2rem;
-  padding-top: 6rem;
-
- 
+  padding: 32px 24px 48px;
 }
 
-.battles-header {
+/* Header */
+.battles-page .battles-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 2rem;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
-.battles-header h1 {
-  color: #000000;
-}
-
-.create-battle-btn {
-  background: #ffffff;
-  color: #000000;
-  padding: 0.75rem 1.5rem;
-  border-radius: 8px;
-  border: 2px solid #000000;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.create-battle-btn:hover {
-  background: #000000;
-  color: #ffffff;
-  transform: translateY(-2px);
-}
-
-.battles-tabs {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 2rem;
-  border-bottom: 2px solid #e5e7eb;
-}
-
-.tab {
-  padding: 0.75rem 1.5rem;
-  background: none;
-  border: none;
-  color: #6b7280;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -2px;
-}
-
-.tab:hover {
-  color: #000000;
-}
-
-.tab.active {
-  color: #000000;
-  border-bottom-color: #000000;
-}
-
-.loading {
-  text-align: center;
-  color: #6b7280;
-  padding: 3rem;
-}
-
-.no-battles {
-  text-align: center;
-  padding: 4rem 2rem;
-  color: #6b7280;
-}
-
-.no-battles p {
-  font-size: 1.25rem;
-  margin-bottom: 1.5rem;
-}
-
-.create-first-battle {
-  background: #ffffff;
-  color: #000000;
-  padding: 0.75rem 2rem;
-  border-radius: 8px;
-  border: 2px solid #000000;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.create-first-battle:hover {
-  background: #000000;
-  color: #ffffff;
-  transform: translateY(-2px);
-}
-
-.battles-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  gap: 1.5rem;
-}
-
-.battle-card {
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 1.5rem;
-  border: 2px solid #e5e7eb;
-  transition: all 0.3s;
-}
-
-.battle-card:hover {
-  border-color: #000000;
-  transform: translateY(-4px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-}
-
-.battle-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
-}
-
-.battle-type {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: #000000;
-}
-
-.battle-status {
-  padding: 0.25rem 0.75rem;
-  border-radius: 12px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: white;
-}
-
-.battle-problem-title {
-  color: #000000;
-  font-size: 1.25rem;
+.battles-page .battles-title {
+  font-size: 1.75rem;
   font-weight: 700;
-  margin-bottom: 1rem;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
 }
 
-.battle-info {
+.battles-page .battles-subtitle {
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.battles-page .create-battle-btn,
+.battles-page .create-first-battle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.15s ease;
+}
+
+.battles-page .create-battle-btn:hover,
+.battles-page .create-first-battle:hover {
+  background: var(--color-primary-hover);
+}
+
+/* Tabs: segmented control (same pattern as the problems filter) */
+.battles-page .battles-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 20px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.battles-page .tab {
+  padding: 7px 16px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.battles-page .tab:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.battles-page .tab.active {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.battles-page .loading {
+  padding: 64px 16px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* Empty state */
+.battles-page .no-battles {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
+  align-items: center;
+  gap: 12px;
+  padding: 56px 16px;
+  border: 1px dashed var(--border-medium);
+  border-radius: var(--radius-lg);
+  background: #ffffff;
+  text-align: center;
 }
 
-.info-row {
+.battles-page .no-battles-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 1.25rem;
+}
+
+.battles-page .no-battles p {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+/* Card grid */
+.battles-page .battles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+/* ---------- Battle card (list) + pending card (list and create page) ---------- */
+.battles-page .battle-card,
+.battles-page .pending-card,
+.create-battle-page .pending-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.battles-page .battle-card:hover,
+.battles-page .pending-card:hover,
+.create-battle-page .pending-card:hover {
+  border-color: var(--border-medium);
+  box-shadow: var(--shadow-md);
+}
+
+.battles-page .battle-card-header,
+.battles-page .card-header,
+.create-battle-page .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: none;
 }
 
-.info-row .label {
-  color: #6b7280;
-  font-size: 0.875rem;
+/* Battle type: icon + small caps label */
+.battles-page .battle-type,
+.battles-page .card-type,
+.create-battle-page .card-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
-.info-row .value {
-  color: #000000;
-  font-weight: 600;
+.battles-page .battle-type i,
+.battles-page .card-type i,
+.create-battle-page .card-type i {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-size: 0.75rem;
 }
 
-.info-row .value.winner {
-  color: #10b981;
+/* Status pill: soft tint + dot, the label always carries the meaning */
+.battles-page .battle-status,
+.battles-page .card-badge,
+.create-battle-page .card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-.info-row .value.failed {
-  color: #ef4444;
+.battles-page .battle-status::before,
+.battles-page .card-badge::before,
+.create-battle-page .card-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
-.info-row .value.xp {
-  color: #10b981;
+.battles-page .battle-status.status-active { background: #ecfdf5; color: #047857; }
+.battles-page .battle-status.status-pending,
+.battles-page .card-badge,
+.create-battle-page .card-badge { background: #fffbeb; color: #b45309; }
+.battles-page .battle-status.status-completed { background: var(--bg-tertiary); color: var(--text-secondary); }
+.battles-page .battle-status.status-cancelled { background: #fef2f2; color: #b91c1c; }
+
+.battles-page .battle-problem-title,
+.battles-page .card-title,
+.create-battle-page .card-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
 }
 
-.info-row .value.xp-penalty {
-  color: #ef4444;
+.battles-page .card-body,
+.create-battle-page .card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0;
 }
 
-.join-battle-btn {
+/* Key/value rows */
+.battles-page .battle-info,
+.battles-page .card-body,
+.create-battle-page .card-body {
+  flex: 1;
+}
+
+.battles-page .battle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-light);
+}
+
+.battles-page .info-row,
+.battles-page .card-row,
+.create-battle-page .card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 0;
+  border: none;
+  font-size: 0.8125rem;
+}
+
+.battles-page .card-title + .card-row,
+.create-battle-page .card-title + .card-row {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-light);
+}
+
+.battles-page .info-row .label,
+.battles-page .card-row .label,
+.create-battle-page .card-row .label {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.battles-page .info-row .value,
+.battles-page .card-row .value,
+.create-battle-page .card-row .value {
+  color: var(--text-primary);
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.battles-page .info-row .value.winner,
+.battles-page .info-row .value.xp { color: #047857; }
+.battles-page .info-row .value.failed,
+.battles-page .info-row .value.xp-penalty { color: #b91c1c; }
+
+/* Actions */
+.battles-page .join-battle-btn {
   width: 100%;
-  background: #ffffff;
-  color: #000000;
-  padding: 0.75rem;
+  margin-top: 2px;
+  padding: 10px 16px;
+  border: none;
   border-radius: 8px;
-  border: 2px solid #000000;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  transition: background-color 0.15s ease;
 }
 
-.join-battle-btn:hover {
-  background: #000000;
+.battles-page .join-battle-btn:hover {
+  background: var(--color-primary-hover);
+}
+
+.battles-page .card-footer,
+.create-battle-page .card-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 0 0;
+  background: none;
+  border-top: 1px solid var(--border-light);
+}
+
+.battles-page .opponent-actions,
+.create-battle-page .opponent-actions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.battles-page .card-footer .submit-btn,
+.battles-page .card-footer .cancel-btn,
+.create-battle-page .card-footer .submit-btn,
+.create-battle-page .card-footer .cancel-btn {
+  flex: 1;
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.battles-page .card-footer .submit-btn,
+.create-battle-page .card-footer .submit-btn {
+  border: 1px solid var(--color-primary);
+  background: var(--color-primary);
   color: #ffffff;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.battles-page .card-footer .submit-btn:hover,
+.create-battle-page .card-footer .submit-btn:hover {
+  background: var(--color-primary-hover);
+}
+
+.battles-page .card-footer .cancel-btn,
+.create-battle-page .card-footer .cancel-btn {
+  border: 1px solid var(--border-light);
+  background: #ffffff;
+  color: var(--text-primary);
+}
+
+.battles-page .card-footer .cancel-btn:hover,
+.create-battle-page .card-footer .cancel-btn:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--border-medium);
+}
+
+@media (max-width: 640px) {
+  .battles-page {
+    padding: 20px 16px 32px;
+  }
+
+  .battles-page .battles-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .battles-page .create-battle-btn {
+    justify-content: center;
+  }
+
+  .battles-page .battles-tabs {
+    display: flex;
+  }
+
+  .battles-page .tab {
+    flex: 1;
+    padding: 7px 8px;
+  }
+
+  .battles-page .battles-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

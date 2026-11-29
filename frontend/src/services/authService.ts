@@ -1,4 +1,5 @@
 import api from './api';
+import { socketService } from './socketService';
 
 export interface SignInRequest {
   usernameOrEmail: string;
@@ -76,6 +77,7 @@ export const authService = {
   },
 
   logout: () => {
+    socketService.disconnect(); // stop the old user's socket and its reconnect loop
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
     localStorage.removeItem('user');

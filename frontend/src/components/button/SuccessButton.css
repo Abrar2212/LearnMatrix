@@ -3,7 +3,7 @@
   background: #0e8a60;
   box-sizing: border-box;
   border: 1px solid transparent;
-  font-family: "Montserrat", sans-serif;
+  font-family: var(--font-sans);
   font-weight: 500;
   font-size: 0.875rem;
   line-height: 1.25rem;

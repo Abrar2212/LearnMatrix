@@ -83,7 +83,7 @@
 .mark-all-read {
   background: none;
   border: none;
-  color: #3b82f6;
+  color: #cf0f47;
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
@@ -93,7 +93,7 @@
 }
 
 .mark-all-read:hover {
-  background: #eff6ff;
+  background: #fff1f3;
 }
 
 .notifications-list {
@@ -115,11 +115,11 @@
 }
 
 .notification-item.unread {
-  background: #eff6ff;
+  background: #fff1f3;
 }
 
 .notification-item.unread:hover {
-  background: #dbeafe;
+  background: #ffe4e8;
 }
 
 .notification-avatar {
@@ -137,7 +137,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #cf0f47 0%, #9f0b38 100%);
   display: flex;
   align-items: center;
   justify-content: center;

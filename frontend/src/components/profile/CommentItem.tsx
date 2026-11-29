@@ -23,7 +23,6 @@ export default function CommentItem(props: Props) {
   const navigate = useNavigate();
   const [showReplyInput, setShowReplyInput] = React.useState(false);
 
-  const key = `${postId}-${comment.id}`;
   const likeKey = `${postId}-${comment.id}`;
 
   const handleLikeClick = (e: React.MouseEvent<HTMLButtonElement>) => {

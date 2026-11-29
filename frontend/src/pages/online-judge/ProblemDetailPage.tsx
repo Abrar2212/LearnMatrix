@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { onlineJudgeService, ProblemDetail } from '../../services/onlineJudgeService';
-import Navbar from '../../components/navbar/navbar';
 import ActionButton from '../../components/button/ActionButton';
 import ProblemDescription from '../../components/online-judge/ProblemDescription';
 import CodeEditorPanel from '../../components/online-judge/CodeEditorPanel';
@@ -62,6 +61,9 @@ const ProblemDetailPage: React.FC = () => {
       document.documentElement.setAttribute('data-theme', savedTheme);
     }
   }, [slug]);
+
+  // Dark mode belongs to this page only: clear it when leaving so other pages stay light
+  useEffect(() => () => document.documentElement.removeAttribute('data-theme'), []);
 
   useEffect(() => {
     if (activeTab === 'submissions' && problem) {
@@ -214,21 +216,21 @@ const ProblemDetailPage: React.FC = () => {
 
   return (
     <div className="problem-detail-page">
-      <Navbar />
       <div className="problem-header">
         <ActionButton
           color="primary"
           variant="contained"
           onClick={() => navigate('/online-judge')}
         >
-          <span>←</span> Back to Problems
+          <i className="fas fa-arrow-left" aria-hidden="true"></i> Back to Problems
         </ActionButton>
         <ActionButton
           color="secondary"
-          variant="contained"
+          variant="outlined"
           onClick={toggleTheme}
         >
-          {theme === 'light' ? '🌙 Dark' : '☀️ Light'}
+          <i className={`fas ${theme === 'light' ? 'fa-moon' : 'fa-sun'}`} aria-hidden="true"></i>
+          {theme === 'light' ? 'Dark' : 'Light'}
         </ActionButton>
       </div>
 

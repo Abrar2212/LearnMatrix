@@ -1,6 +1,6 @@
-Auth Page Styles
+/* Auth Page Styles. Element rules are wrapped in :where(.auth-page) so they only apply here, at their original specificity. */
 
-* {
+:where(.auth-page) * {
   box-sizing: border-box;
 }
 
@@ -9,24 +9,24 @@ Auth Page Styles
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  font-family: "Lora", serif;
+  font-family: var(--font-sans);
 }
 
-h1 {
+:where(.auth-page) h1 {
   font-weight: bold;
   margin: 0;
-  color: #222831;
+  color: #111111;
 }
 .h {
   color: white;
 }
 
-h2 {
+:where(.auth-page) h2 {
   text-align: center;
-  color: #222831;
+  color: #111111;
 }
 
-p {
+:where(.auth-page) p {
   font-size: 14px;
   font-weight: 100;
   line-height: 20px;
@@ -35,19 +35,19 @@ p {
   color: #ffffff;
 }
 
-span {
+:where(.auth-page) span {
   font-size: 12px;
-  color: #222831;
+  color: #111111;
 }
 
-a {
+:where(.auth-page) a {
   color: #000000;
   font-size: 14px;
   text-decoration: none;
   margin: 15px 0;
 }
 
-button {
+:where(.auth-page) button {
   border-radius: 7px;
   border: 1px solid #000000;
   background-color: #000000;
@@ -62,31 +62,30 @@ button {
  
 }
 
-button:hover {
+:where(.auth-page) button:hover {
   background-color: #333333;
-  transform: translateY(-2px);
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
 }
 
-button:active {
+:where(.auth-page) button:active {
   transform: scale(0.95) translateY(0);
 }
 
-button:focus {
+:where(.auth-page) button:focus {
   outline: none;
 }
 
-button.ghost {
+:where(.auth-page) button.ghost {
   background-color: black;
-  border-color: #ff464b;
+  border-color: #cf0f47;
   color: #ffffff;
 }
 
-button.ghost:hover {
+:where(.auth-page) button.ghost:hover {
   background-color: rgba(247, 247, 247, 0.1);
 }
 
-form {
+:where(.auth-page) form {
   background-color: #ffffff;
   display: flex;
   align-items: center;
@@ -97,7 +96,7 @@ form {
   text-align: center;
 }
 
-input {
+:where(.auth-page) input {
   background-color: #f6f6f6;
   border: 1px solid #ffffff;
   padding: 12px 15px;
@@ -179,9 +178,9 @@ input {
 }
 
 .overlay {
-  background: #ff416c;
-  background: -webkit-linear-gradient(to right, #ff4b2b, #ff416c);
-  background: linear-gradient(to right, #ff416c, #ff4b2b, #ff416c);
+  background: #cf0f47;
+  background: -webkit-linear-gradient(to right, #9f0b38, #cf0f47);
+  background: linear-gradient(to right, #cf0f47, #9f0b38, #cf0f47);
   background-repeat: no-repeat;
   background-size: cover;
   background-position: 0 0;
@@ -277,7 +276,6 @@ input {
 }
 
 .google-btn:hover {
-  transform: translateY(-3px);
   box-shadow: 0 6px 18px rgba(16, 24, 40, 0.12);
 }
 
@@ -319,7 +317,7 @@ input {
   text-align: center;
 }
 
-button:disabled {
+:where(.auth-page) button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -342,7 +340,7 @@ button:disabled {
 @media (max-width: 768px) {
   .auth-page {
     padding: 0;
-    background: #f5f7fa;
+    background: #fafafa;
     min-height: 100vh;
   }
 
@@ -352,7 +350,7 @@ button:disabled {
     min-height: 100vh;
     border-radius: 0;
     box-shadow: none;
-    background: #f5f7fa;
+    background: #fafafa;
     display: flex;
     flex-direction: column;
     padding-top: 0;
@@ -382,10 +380,10 @@ button:disabled {
   }
 
   .tab-btn.active {
-    background: linear-gradient(135deg, #ff416c, #ff4b2b) !important;
+    background: linear-gradient(135deg, #cf0f47, #9f0b38) !important;
     color: white !important;
     border-color: transparent !important;
-    box-shadow: 0 4px 12px rgba(255, 65, 108, 0.3) !important;
+    box-shadow: 0 4px 12px rgba(207, 15, 71, 0.3) !important;
   }
 
   .tab-btn:active {
@@ -468,7 +466,7 @@ button:disabled {
   }
 
   /* Mobile form adjustments */
-  form {
+  :where(.auth-page) form {
     background: white;
     padding: 40px 30px;
     min-height: auto;
@@ -481,62 +479,62 @@ button:disabled {
     justify-content: center;
   }
 
-  h1 {
+  :where(.auth-page) h1 {
     font-size: 24px;
     margin-bottom: 5px;
     color: #333;
     font-weight: 700;
   }
 
-  p {
+  :where(.auth-page) p {
     font-size: 13px;
     margin: 5px 0 15px;
     color: #666;
   }
 
-  span {
+  :where(.auth-page) span {
     font-size: 13px;
     color: #999;
     display: block;
     margin: 10px 0;
   }
 
-  input {
+  :where(.auth-page) input {
     padding: 14px 18px;
     margin: 6px 0;
     font-size: 15px;
-    background: #f5f7fa;
-    border: 2px solid #f5f7fa;
+    background: #fafafa;
+    border: 2px solid #fafafa;
     border-radius: 12px;
     transition: all 0.2s ease;
     color: #333;
   }
 
-  input:focus {
+  :where(.auth-page) input:focus {
     background: white;
-    border-color: #ff416c;
+    border-color: #cf0f47;
     outline: none;
   }
 
-  input::placeholder {
+  :where(.auth-page) input::placeholder {
     color: #999;
   }
 
-  a {
-    color: #ff416c;
+  :where(.auth-page) a {
+    color: #cf0f47;
     font-size: 14px;
     margin: 12px 0;
   }
 
-  button[type="submit"] {
+  :where(.auth-page) button[type="submit"] {
     padding: 16px 40px;
     font-size: 16px;
     margin-top: 20px;
     width: 100%;
     max-width: 100%;
     background: white;
-    border: 2px solid #ff416c;
-    color: #ff416c;
+    border: 2px solid #cf0f47;
+    color: #cf0f47;
     border-radius: 5px;
     font-weight: 600;
     box-shadow: none;
@@ -544,13 +542,13 @@ button:disabled {
     -webkit-tap-highlight-color: transparent;
   }
 
-  button[type="submit"]:active {
-    background: #ff416c;
+  :where(.auth-page) button[type="submit"]:active {
+    background: #cf0f47;
     color: white;
     transform: scale(0.98);
   }
 
-  button.ghost {
+  :where(.auth-page) button.ghost {
     margin-top: 15px;
     display: none;
   }
@@ -599,7 +597,7 @@ button:disabled {
     padding: 16px 40px;
     font-size: 16px;
     background: white;
-    border: 2px solid #850505;
+    border: 2px solid #d4d4d4;
     color: #333;
     border-radius: 12px;
     font-weight: 600;
@@ -615,8 +613,8 @@ button:disabled {
   }
 
   .google-btn:active {
-    background: #f5f7fa;
-    border-color: #ff416c;
+    background: #fafafa;
+    border-color: #cf0f47;
     transform: scale(0.98);
   }
 
@@ -624,11 +622,11 @@ button:disabled {
     display: none;
   }
 
-  a {
+  :where(.auth-page) a {
     font-size: 14px;
     margin: 15px 0;
     display: block;
-    color: #ff416c;
+    color: #cf0f47;
     font-weight: 500;
   }
 
@@ -647,7 +645,7 @@ button:disabled {
     max-width: 650px;
   }
 
-  form {
+  :where(.auth-page) form {
     padding: 0 40px;
   }
 
@@ -655,7 +653,7 @@ button:disabled {
     padding: 0 30px;
   }
 
-  h1 {
+  :where(.auth-page) h1 {
     font-size: 26px;
   }
 }
@@ -666,20 +664,20 @@ button:disabled {
     padding: 10px;
   }
 
-  form {
+  :where(.auth-page) form {
     padding: 30px 20px;
   }
 
-  h1 {
+  :where(.auth-page) h1 {
     font-size: 22px;
   }
 
-  button {
+  :where(.auth-page) button {
     padding: 12px 30px;
     font-size: 12px;
   }
 
-  input {
+  :where(.auth-page) input {
     padding: 12px 12px;
   }
 }

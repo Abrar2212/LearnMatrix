@@ -11,7 +11,7 @@ interface SidebarProps {
   isAdmin?: boolean;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ activeItem, onItemClick, isAdmin }) => {
+const Sidebar: React.FC<SidebarProps> = ({ activeItem, onItemClick }) => {
   const handleClick = (e: React.MouseEvent, label: string) => {
     e.preventDefault();
     if (onItemClick) {
@@ -27,11 +27,6 @@ const Sidebar: React.FC<SidebarProps> = ({ activeItem, onItemClick, isAdmin }) =
     { label: 'Battle History' },
     { label: 'Contributor' },
   ];
-
-  const adminItems: NavItem[] = isAdmin ? [
-    { label: 'Admin Dashboard' }
-  ] : [];
-;
 
   return (
     <div className="settings-sidebar">

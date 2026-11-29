@@ -63,9 +63,19 @@
 }
 
 @media (max-width: 768px) {
+  .settings-main {
+    padding: var(--space-md);
+  }
+
   .settings-container {
-    grid-template-columns: 1fr;
+    /* minmax(0, ...) lets the column shrink below its content's min width (no sideways scroll) */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-lg);
+  }
+
+  .settings-content {
+    min-width: 0;
+    padding: var(--space-lg) var(--space-md);
   }
 
   .profile-settings-layout {

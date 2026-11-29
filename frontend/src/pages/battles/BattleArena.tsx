@@ -20,7 +20,6 @@ const BattleArena: React.FC = () => {
   const [surrendered, setSurrendered] = useState(false);
   const pollingIntervalRef = useRef<number | null>(null);
   const timeoutRef = useRef<number | null>(null);
-  const playerJoinTimes = useRef<{ [key: number]: number }>({});
   const redirectInitiated = useRef<boolean>(false);
 
   useEffect(() => {

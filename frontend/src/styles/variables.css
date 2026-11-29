@@ -4,16 +4,23 @@
    ======================================== */
 
 :root {
-  /* -------- Colors -------- */
-  --color-primary: #1a1a1a;
-  --color-primary-hover: #333333;
-  --color-primary-light: #4a4a4a;
+  /* -------- Typography -------- */
+  --font-sans: "Lato", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --color-secondary: #6b7280;
-  --color-secondary-hover: #4b5563;
+  /* -------- Colors (black, white, neutral greys + one crimson accent) -------- */
+  --color-primary: #111111;
+  --color-primary-hover: #2a2a2a;
+  --color-primary-light: #404040;
 
-  --color-accent: #3b82f6;
-  --color-accent-hover: #2563eb;
+  --color-secondary: #737373;
+  --color-secondary-hover: #525252;
+
+  /* Brand accent: links, active states, highlights. #cf0f47 is 5.5:1 on white */
+  --color-accent: #cf0f47;
+  --color-accent-hover: #a50c39;
+  --color-accent-soft: #fff1f3;
+  --color-accent-ring: rgba(207, 15, 71, 0.3);
 
   --color-success: #10b981;
   --color-success-hover: #059669;
@@ -26,31 +33,39 @@
 
   /* -------- Background Colors -------- */
   --bg-primary: #ffffff;
-  --bg-secondary: #f8f9fa;
-  --bg-tertiary: #f3f4f6;
-  --bg-dark: #1a1a1a;
-  --bg-overlay: rgba(0, 0, 0, 0.5);
+  --bg-secondary: #fafafa;
+  --bg-tertiary: #f4f4f5;
+  --bg-dark: #111111;
+  --bg-overlay: rgba(0, 0, 0, 0.55);
 
   /* -------- Text Colors -------- */
-  --text-primary: #1a1a1a;
-  --text-secondary: #4b5563;
-  --text-muted: #9ca3af;
-  --text-light: #d1d5db;
+  --text-primary: #111111;
+  --text-secondary: #404040;
+  --text-muted: #5c5c5c; /* darker greys: crisper text, 6.6:1 on white */
+  --text-light: #d4d4d4;
   --text-white: #ffffff;
 
   /* -------- Border Colors -------- */
-  --border-light: #e5e7eb;
-  --border-medium: #d1d5db;
-  --border-dark: #9ca3af;
+  --border-light: #e5e5e5;
+  --border-medium: #d4d4d4;
+  --border-dark: #a3a3a3;
 
-  /* -------- Shadows -------- */
+  /* -------- Shadows (soft, neutral) -------- */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
-  --shadow-xl: 0 20px 50px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 12px 24px -6px rgba(0, 0, 0, 0.12), 0 4px 8px -4px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 24px 48px -12px rgba(0, 0, 0, 0.18);
+
+  /* -------- Older aliases still used by forum, profile, submissions and problem pages -------- */
+  --bg-hover: #f4f4f5;
+  --text-tertiary: #a3a3a3;
+  --border-color: #e5e5e5;
+  --primary-color: #cf0f47;
+  --primary-hover: #a50c39;
+  --tag-bg: #f4f4f5;
 
   /* -------- Border Radius -------- */
-  --radius-sm: 4px;
+  --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
@@ -124,7 +139,6 @@
 
 .btn-primary:hover:not(:disabled) {
   background: var(--color-primary-hover);
-  transform: translateY(-1px);
   box-shadow: var(--shadow-md);
 }
 
@@ -148,7 +162,6 @@
 
 .btn-accent:hover:not(:disabled) {
   background: var(--color-accent-hover);
-  transform: translateY(-1px);
   box-shadow: var(--shadow-md);
 }
 

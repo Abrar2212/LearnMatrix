@@ -28,8 +28,8 @@
 }
 
 .toast-info {
-  border-left-color: #3b82f6;
-  background: linear-gradient(to right, rgba(59, 130, 246, 0.05), white);
+  border-left-color: #cf0f47;
+  background: linear-gradient(to right, rgba(207, 15, 71, 0.05), white);
 }
 
 .toast-content {
@@ -62,7 +62,7 @@
 }
 
 .toast-info .toast-icon {
-  background: #3b82f6;
+  background: #cf0f47;
   color: white;
 }
 

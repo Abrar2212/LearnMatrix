@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { config } from '../config/config';
 
-const API_BASE = 'http://localhost:8080';
+const API_BASE = config.backendBaseUrl;
 
 // Create a separate axios instance for profile
 const profileApi = axios.create({
@@ -329,7 +330,7 @@ class ProfileService {
       title: data.title || '',
       bio: data.bio || '',
       avatar: data.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${data.gender === 'FEMALE' ? 'female' : 'male'}`,
-      coverPhoto: data.coverPhoto || 'https://images.unsplash.com/photo-1557683316-973673baf926?w=1200',
+      coverPhoto: data.coverPhoto || '', // no stock photo: the page draws a theme gradient instead
       location: data.location || '',
       company: data.company || '',
       website: data.website || '',

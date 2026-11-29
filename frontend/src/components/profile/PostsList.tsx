@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import gsap from 'gsap';
 import { profileService, ProfilePost, PostComment, UserProfile } from '../../services/profileService';
 import PostCard from '../post/PostCard';
 import CommentItem from './CommentItem';
@@ -43,7 +42,7 @@ const PostsList: React.FC<Props> = ({ profile, refreshSignal, currentUserId }) =
     }
   };
 
-  const handleLike = async (e: React.MouseEvent<HTMLButtonElement>, postId: string, commentId?: number, key?: string) => {
+  const handleLike = async (_e: React.MouseEvent<HTMLButtonElement>, postId: string, commentId?: number, key?: string) => {
     if (!profile) return;
     const likeKey = key ?? (commentId != null ? `${postId}-${commentId}` : `post-${postId}`);
     if (liking[likeKey]) return;

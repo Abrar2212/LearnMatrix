@@ -16,7 +16,7 @@
   height: calc(100vh - 64px);
   background-color: var(--chat-bg);
   color: var(--chat-text);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* Sidebar Styling */

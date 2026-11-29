@@ -17,7 +17,6 @@ import java.util.Map;
 @RequestMapping("/api/profile/{userId}/contributor")
 @RequiredArgsConstructor
 @Slf4j
-@CrossOrigin(origins = "*")
 public class ContributorController {
 
     private final ContributorProblemService contributorProblemService;

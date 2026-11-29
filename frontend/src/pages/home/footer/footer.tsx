@@ -1,8 +1,34 @@
-import React from 'react';
 import './footer.css';
 import { FaGithub, FaLinkedin, FaTwitter, FaFacebook } from 'react-icons/fa';
+import { useLocation } from 'react-router-dom';
 
 const Footer = () => {
+    // Full footer on the public landing page, a slim bar inside the app
+    const compact = useLocation().pathname !== '/';
+
+    const bottomBar = (
+        <div className="footer-bottom">
+            <p className="footer-copyright">
+                © 2025 LearnMatrix. All rights reserved. | Built with ❤️ for learning
+            </p>
+            <div className="footer-bottom-links">
+                <a href="/privacy">Privacy Policy</a>
+                <span className="separator">•</span>
+                <a href="/terms">Terms of Service</a>
+                <span className="separator">•</span>
+                <a href="/cookies">Cookie Policy</a>
+            </div>
+        </div>
+    );
+
+    if (compact) {
+        return (
+            <footer className="footer-container footer-container--compact">
+                <div className="footer-wrapper">{bottomBar}</div>
+            </footer>
+        );
+    }
+
     return (
         <footer className="footer-container">
             <div className="footer-wrapper">
@@ -46,10 +72,9 @@ const Footer = () => {
                     <div className="footer-section">
                         <h4 className="footer-heading">Resources</h4>
                         <ul className="footer-links">
-
-                            <li><a href="">Community Forum</a></li>
-                            <li><a href="">Leaderboard</a></li>
-                            <li><a href="">Code Battle</a></li>
+                            <li><a href="/forum">Community Forum</a></li>
+                            <li><a href="/online-judge">Online Judge</a></li>
+                            <li><a href="/battles">Code Battles</a></li>
                         </ul>
                     </div>
 
@@ -65,19 +90,7 @@ const Footer = () => {
                     </div>
                 </div>
 
-                {/* Bottom Bar */}
-                <div className="footer-bottom">
-                    <p className="footer-copyright">
-                        © 2025 LearnMatrix. All rights reserved. | Built with ❤️ for learning
-                    </p>
-                    <div className="footer-bottom-links">
-                        <a href="/privacy">Privacy Policy</a>
-                        <span className="separator">•</span>
-                        <a href="/terms">Terms of Service</a>
-                        <span className="separator">•</span>
-                        <a href="/cookies">Cookie Policy</a>
-                    </div>
-                </div>
+                {bottomBar}
             </div>
         </footer>
     );

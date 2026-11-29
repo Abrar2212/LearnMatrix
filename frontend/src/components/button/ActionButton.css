@@ -12,7 +12,6 @@
   justify-content: center;
   gap: 6px;
   white-space: nowrap;
-  max-width: 100px;
 }
 
 .action-btn:disabled {
@@ -23,12 +22,12 @@
 
 /* Contained variants */
 .action-btn-contained.action-btn-primary {
-  background: #3b82f6;
+  background: #cf0f47;
   color: white;
 }
 
 .action-btn-contained.action-btn-primary:hover:not(:disabled) {
-  background: #2563eb;
+  background: #a50c39;
 }
 
 .action-btn-contained.action-btn-secondary {
@@ -59,18 +58,18 @@
 }
 
 /* Outlined variants */
-.action-btn-outlined {
+.action-btn.action-btn-outlined {
   background: transparent;
   border: 1px solid;
 }
 
 .action-btn-outlined.action-btn-primary {
-  border-color: #3b82f6;
-  color: #3b82f6;
+  border-color: #cf0f47;
+  color: #cf0f47;
 }
 
 .action-btn-outlined.action-btn-primary:hover:not(:disabled) {
-  background: rgba(59, 130, 246, 0.08);
+  background: rgba(207, 15, 71, 0.08);
 }
 
 .action-btn-outlined.action-btn-secondary {
@@ -107,11 +106,11 @@
 }
 
 .action-btn-text.action-btn-primary {
-  color: #3b82f6;
+  color: #cf0f47;
 }
 
 .action-btn-text.action-btn-primary:hover:not(:disabled) {
-  background: rgba(59, 130, 246, 0.08);
+  background: rgba(207, 15, 71, 0.08);
 }
 
 .action-btn-text.action-btn-secondary {
@@ -140,8 +139,8 @@
 
 /* Dark mode adjustments */
 [data-theme="dark"] .action-btn-outlined.action-btn-primary {
-  border-color: #60a5fa;
-  color: #60a5fa;
+  border-color: #fb7185;
+  color: #fb7185;
 }
 
 [data-theme="dark"] .action-btn-outlined.action-btn-secondary {
@@ -160,7 +159,7 @@
 }
 
 [data-theme="dark"] .action-btn-text.action-btn-primary {
-  color: #60a5fa;
+  color: #fb7185;
 }
 
 [data-theme="dark"] .action-btn-text.action-btn-secondary {
@@ -173,4 +172,14 @@
 
 [data-theme="dark"] .action-btn-text.action-btn-error {
   color: #f87171;
+}
+
+/* Size to content. FriendList.css and Profile.css also define a bare .action-btn
+   (width: 100%, display: flex) that would otherwise stretch this shared button. */
+.action-btn.action-btn-contained,
+.action-btn.action-btn-outlined,
+.action-btn.action-btn-text {
+  display: inline-flex;
+  width: auto;
+  flex: none;
 }
