@@ -111,9 +111,9 @@
   color: #ffffff;
 }
 
-.battles-page .text-win { color: #09090b; font-weight: 800; }
-.battles-page .text-loss { color: #52525b; }
-.battles-page .text-draw { color: #3f3f46; }
+.battles-page .text-win { color: #047857; font-weight: 800; }
+.battles-page .text-loss { color: #be123c; font-weight: 700; }
+.battles-page .text-draw { color: #b45309; font-weight: 700; }
 
 .battles-page .create-battle-btn,
 .battles-page .create-first-battle {
@@ -303,12 +303,12 @@
   background: currentColor;
 }
 
-.battles-page .battle-status.status-active { background: #09090b; color: #ffffff; }
+.battles-page .battle-status.status-active { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
 .battles-page .battle-status.status-pending,
 .battles-page .card-badge,
-.create-battle-page .card-badge { background: #ffffff; color: #09090b; border: 1px solid #09090b; }
-.battles-page .battle-status.status-completed { background: #f4f4f5; color: #27272a; }
-.battles-page .battle-status.status-cancelled { background: #f4f4f5; color: #52525b; border: 1px dashed #a1a1aa; }
+.create-battle-page .card-badge { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+.battles-page .battle-status.status-completed { background: #f4f4f5; color: #27272a; border: 1px solid #e4e4e7; }
+.battles-page .battle-status.status-cancelled { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
 
 .battles-page .battle-problem-title,
 .battles-page .card-title,
@@ -382,10 +382,10 @@
 }
 
 .battles-page .info-row .value.winner,
-.battles-page .info-row .value.xp { color: #09090b; font-weight: 800; }
+.battles-page .info-row .value.xp { color: #047857; font-weight: 800; }
 .battles-page .info-row .value.failed,
-.battles-page .info-row .value.xp-penalty { color: #52525b; }
-.battles-page .info-row .value.draw { color: #27272a; }
+.battles-page .info-row .value.xp-penalty { color: #be123c; font-weight: 700; }
+.battles-page .info-row .value.draw { color: #b45309; font-weight: 700; }
 
 .battles-page .battle-win-reason {
   margin-top: 4px;

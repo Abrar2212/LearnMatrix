@@ -106,26 +106,30 @@
 }
 
 .status-accepted {
-  background: #d4edda;
-  color: #155724;
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
 }
 
 .status-wrong-answer {
-  background: #f8d7da;
-  color: #721c24;
+  background: #fff1f2;
+  color: #be123c;
+  border: 1px solid #fecdd3;
 }
 
 .status-runtime-error,
 .status-compilation-error,
 .status-error {
-  background: #f5c6cb;
-  color: #721c24;
+  background: #fff1f2;
+  color: #be123c;
+  border: 1px solid #fecdd3;
 }
 
 .status-time-limit-exceeded,
 .status-memory-limit-exceeded {
-  background: #fff3cd;
-  color: #856404;
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
 }
 
 .score-cell {

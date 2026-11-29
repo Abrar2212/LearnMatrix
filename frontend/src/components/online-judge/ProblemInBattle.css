@@ -125,6 +125,19 @@
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
 }
 
+.end-battle-btn--danger {
+  background: #fff1f2;
+  color: #be123c;
+  border-color: #fecdd3;
+}
+
+.end-battle-btn--danger:hover:not(:disabled) {
+  background: #e11d48;
+  border-color: #e11d48;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(225, 29, 72, 0.25);
+}
+
 .end-battle-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;

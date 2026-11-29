@@ -171,19 +171,28 @@
 }
 
 .leaderboard-page .podium-card.rank-1 .podium-name,
-.leaderboard-page .podium-card.rank-1 .podium-score,
-.leaderboard-page .podium-card.rank-1 .win-count {
+.leaderboard-page .podium-card.rank-1 .podium-score {
   color: #ffffff;
 }
 
-.leaderboard-page .podium-card.rank-1 .podium-username,
-.leaderboard-page .podium-card.rank-1 .loss-count,
-.leaderboard-page .podium-card.rank-1 .draw-count {
+.leaderboard-page .podium-card.rank-1 .win-count {
+  color: #34d399;
+}
+
+.leaderboard-page .podium-card.rank-1 .podium-username {
   color: #a1a1aa;
 }
 
+.leaderboard-page .podium-card.rank-1 .loss-count {
+  color: #fda4af;
+}
+
+.leaderboard-page .podium-card.rank-1 .draw-count {
+  color: #fde68a;
+}
+
 .leaderboard-page .podium-card.rank-1 .podium-medal {
-  background: #ffffff;
+  background: #fbbf24;
   color: #09090b;
 }
 
@@ -245,9 +254,9 @@
   font-weight: 700;
 }
 
-.leaderboard-page .win-count { color: #09090b; }
-.leaderboard-page .loss-count { color: #52525b; }
-.leaderboard-page .draw-count { color: #71717a; }
+.leaderboard-page .win-count { color: #047857; }
+.leaderboard-page .loss-count { color: #be123c; }
+.leaderboard-page .draw-count { color: #b45309; }
 
 .leaderboard-page .leaderboard-table-card {
   background: rgba(255, 255, 255, 0.92);
@@ -311,9 +320,9 @@
   color: #27272a;
 }
 
-.leaderboard-page .rank-badge-1 { background: #09090b; color: #ffffff; }
+.leaderboard-page .rank-badge-1 { background: #fbbf24; color: #09090b; }
 .leaderboard-page .rank-badge-2 { background: #27272a; color: #ffffff; }
-.leaderboard-page .rank-badge-3 { background: #ffffff; color: #09090b; border: 1px solid #09090b; }
+.leaderboard-page .rank-badge-3 { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
 
 .leaderboard-page .player-cell {
   display: flex;
@@ -367,9 +376,9 @@
   font-weight: 700;
 }
 
-.leaderboard-page .w-pill { padding: 2px 8px; border-radius: 999px; background: #09090b; color: #ffffff; }
-.leaderboard-page .l-pill { padding: 2px 8px; border-radius: 999px; background: #f4f4f5; color: #3f3f46; border: 1px dashed #a1a1aa; }
-.leaderboard-page .d-pill { padding: 2px 8px; border-radius: 999px; background: #ffffff; color: #09090b; border: 1px solid #d4d4d8; }
+.leaderboard-page .w-pill { padding: 2px 8px; border-radius: 999px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.leaderboard-page .l-pill { padding: 2px 8px; border-radius: 999px; background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
+.leaderboard-page .d-pill { padding: 2px 8px; border-radius: 999px; background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
 
 .leaderboard-page .leaderboard-loading,
 .leaderboard-page .leaderboard-empty {

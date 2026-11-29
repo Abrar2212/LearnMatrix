@@ -310,20 +310,20 @@ const CreateBattle: React.FC = () => {
                   }}
                 >
                   <div style={{ fontWeight: 700, color: '#09090b', marginBottom: '6px' }}>
-                    <i className="fas fa-trophy" style={{ color: '#09090b', marginRight: '6px' }}></i>
+                    <i className="fas fa-trophy" style={{ color: '#d97706', marginRight: '6px' }}></i>
                     Battle Score Stakes ({chosenProblem?.difficulty || 'MEDIUM'})
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', color: '#3f3f46' }}>
                     <span>
-                      Win: <strong style={{ color: '#09090b' }}>+{stakes.win} pts</strong>
+                      Win: <strong style={{ color: '#047857' }}>+{stakes.win} pts</strong>
                       {stakes.firstTryBonus ? ` (+${stakes.firstTryBonus} 1st-try AC bonus)` : ''}
                     </span>
                     <span>
-                      Loss: <strong style={{ color: '#52525b' }}>{stakes.loss} pts</strong>
+                      Loss: <strong style={{ color: '#be123c' }}>{stakes.loss} pts</strong>
                     </span>
                     {battleType === 'FRIEND' && (
                       <span>
-                        Draw Tie-Breakers: <strong>Test Score → Fewer Submissions → Runtime → Memory</strong>
+                        Draw Tie-Breakers: <strong style={{ color: '#b45309' }}>Test Score → Fewer Submissions → Runtime → Memory</strong>
                       </span>
                     )}
                   </div>

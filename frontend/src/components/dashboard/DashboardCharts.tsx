@@ -114,7 +114,7 @@ function ActivityChart({ submissions }: { submissions: ChartSubmission[] }) {
               >
                 <strong>{shortDate(days[active].date)}</strong>
                 <span>{days[active].total} submissions</span>
-                <span>{days[active].accepted} accepted</span>
+                <span style={{ color: '#34d399' }}>{days[active].accepted} accepted</span>
               </div>
             )}
           </div>
@@ -139,6 +139,16 @@ function ActivityChart({ submissions }: { submissions: ChartSubmission[] }) {
   );
 }
 
+function barToneClass(label: string): string {
+  const key = label.toLowerCase();
+  if (key === 'accepted') return ' bar-fill--accepted';
+  if (key.includes('time limit') || key.includes('memory limit') || key.includes('pending')) {
+    return ' bar-fill--warning';
+  }
+  if (key.includes('wrong') || key.includes('error')) return ' bar-fill--danger';
+  return '';
+}
+
 export function BarList({ title, rows, empty }: { title: string; rows: [string, number][]; empty: string }) {
   const max = Math.max(1, ...rows.map(([, n]) => n));
   return (
@@ -152,7 +162,7 @@ export function BarList({ title, rows, empty }: { title: string; rows: [string, 
             <li key={label} aria-label={`${label}: ${n}`}>
               <span className="bar-label">{label}</span>
               <span className="bar-track">
-                <span className="bar-fill" style={{ width: `${(n / max) * 100}%` }}>
+                <span className={`bar-fill${barToneClass(label)}`} style={{ width: `${(n / max) * 100}%` }}>
                   <span className="bar-value">{n}</span>
                 </span>
               </span>

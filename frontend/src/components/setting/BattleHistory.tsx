@@ -46,12 +46,12 @@ const BattleHistory: React.FC = () => {
     switch (result) {
       case 'Victory':
       case 'Solved':
-        return { background: '#09090b', color: '#ffffff', border: '1px solid #09090b' };
+        return { background: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0' };
       case 'Defeat':
       case 'Unsolved':
-        return { background: '#f4f4f5', color: '#3f3f46', border: '1px dashed #71717a' };
+        return { background: '#fff1f2', color: '#be123c', border: '1px solid #fecdd3' };
       case 'Draw':
-        return { background: '#ffffff', color: '#09090b', border: '1px solid #09090b' };
+        return { background: '#fffbeb', color: '#b45309', border: '1px solid #fde68a' };
       default:
         return { background: '#f4f4f5', color: '#52525b', border: '1px solid #e4e4e7' };
     }
@@ -103,8 +103,10 @@ const BattleHistory: React.FC = () => {
           {currentUser?.stats && (
             <p style={{ margin: '4px 0 0', fontSize: '0.875rem', color: '#52525b' }}>
               Current Score: <strong style={{ color: '#09090b' }}>{currentUser.stats.score ?? 0} pts</strong>{' '}
-              · Rank #{currentUser.stats.rank ?? 1} · {currentUser.stats.battleWins ?? 0}W /{' '}
-              {currentUser.stats.battleLosses ?? 0}L / {currentUser.stats.battleDraws ?? 0}D
+              · Rank #{currentUser.stats.rank ?? 1} ·{' '}
+              <span style={{ color: '#047857', fontWeight: 700 }}>{currentUser.stats.battleWins ?? 0}W</span> /{' '}
+              <span style={{ color: '#be123c', fontWeight: 700 }}>{currentUser.stats.battleLosses ?? 0}L</span> /{' '}
+              <span style={{ color: '#b45309', fontWeight: 700 }}>{currentUser.stats.battleDraws ?? 0}D</span>
             </p>
           )}
         </div>
@@ -224,7 +226,7 @@ const BattleHistory: React.FC = () => {
                         fontFamily: 'var(--font-mono)',
                         fontSize: '0.85rem',
                         color:
-                          scoreDelta > 0 ? '#09090b' : scoreDelta < 0 ? '#52525b' : '#71717a',
+                          scoreDelta > 0 ? '#047857' : scoreDelta < 0 ? '#be123c' : '#71717a',
                       }}
                     >
                       {battle.status === 'COMPLETED'

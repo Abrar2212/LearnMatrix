@@ -355,9 +355,9 @@ const ProblemInBattle: React.FC = () => {
   };
 
   const getTimerColor = (): string => {
-    if (timeRemaining > 300) return '#09090b';
-    if (timeRemaining > 60) return '#27272a';
-    return '#000000';
+    if (timeRemaining > 300) return '#059669';
+    if (timeRemaining > 60) return '#d97706';
+    return '#e11d48';
   };
 
   if (loading) {
@@ -411,7 +411,7 @@ const ProblemInBattle: React.FC = () => {
         {/* Battle Timer Header */}
         <div
           className="battle-timer-header"
-          style={{ borderTopColor: '#09090b' }}
+          style={{ borderTopColor: battleEnded ? '#10b981' : getTimerColor() }}
         >
           <div className="battle-info-section">
             <span className="battle-label">
@@ -420,7 +420,8 @@ const ProblemInBattle: React.FC = () => {
             <span className="problem-title">{problem.title}</span>
             <div className="battle-live-pills">
               <span className="live-pill stakes-pill">
-                Win +{stakes.win} / Loss {stakes.loss} pts
+                Win <span style={{ color: '#34d399' }}>+{stakes.win}</span> / Loss{' '}
+                <span style={{ color: '#fda4af' }}>{stakes.loss}</span> pts
               </span>
               <span className="live-pill">
                 My Subs: <strong>{mySubmissions}</strong> ({Math.round(myBestScore)}%)
@@ -441,7 +442,7 @@ const ProblemInBattle: React.FC = () => {
                 </div>
                 <button
                   onClick={handleEndOrSurrender}
-                  className="end-battle-btn"
+                  className="end-battle-btn end-battle-btn--danger"
                   disabled={isRunning}
                 >
                   {isSelfBattle ? 'End Battle' : 'Surrender'}

@@ -19,15 +19,15 @@
 }
 
 .toast-success {
-  border-left-color: #09090b;
+  border-left-color: #10b981;
 }
 
 .toast-error {
-  border-left-color: #27272a;
+  border-left-color: #e11d48;
 }
 
 .toast-info {
-  border-left-color: #52525b;
+  border-left-color: #f59e0b;
 }
 
 .toast-content {
@@ -47,14 +47,19 @@
   font-weight: bold;
   font-size: 13px;
   flex-shrink: 0;
-  background: #09090b;
+  background: #10b981;
   color: #ffffff;
 }
 
 .toast-error .toast-icon {
-  background: #ffffff;
+  background: #e11d48;
+  color: #ffffff;
+  border: none;
+}
+
+.toast-info .toast-icon {
+  background: #f59e0b;
   color: #09090b;
-  border: 1.5px solid #09090b;
 }
 
 .toast-message {

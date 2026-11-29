@@ -230,10 +230,11 @@
   color: var(--text-muted);
 }
 
-.dashboard-container .activity-icon.status-accepted { background: #09090b; color: #ffffff; }
-.dashboard-container .activity-icon.status-wrong_answer { background: #f4f4f5; color: #09090b; border: 1px dashed #71717a; }
+.dashboard-container .activity-icon.status-accepted { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.dashboard-container .activity-icon.status-wrong_answer,
+.dashboard-container .activity-icon.status-compilation_error { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
 .dashboard-container .activity-icon.status-runtime_error,
-.dashboard-container .activity-icon.status-time_limit_exceeded { background: #ffffff; color: #09090b; border: 1px solid #09090b; }
+.dashboard-container .activity-icon.status-time_limit_exceeded { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
 
 .dashboard-container .activity-content {
   flex: 1;
@@ -278,10 +279,11 @@
   color: var(--text-secondary);
 }
 
-.dashboard-container .status-badge.status-accepted { background: #09090b; color: #ffffff; }
-.dashboard-container .status-badge.status-wrong_answer { background: #f4f4f5; color: #27272a; border: 1px dashed #71717a; }
+.dashboard-container .status-badge.status-accepted { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.dashboard-container .status-badge.status-wrong_answer,
+.dashboard-container .status-badge.status-compilation_error { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
 .dashboard-container .status-badge.status-runtime_error,
-.dashboard-container .status-badge.status-time_limit_exceeded { background: #ffffff; color: #09090b; border: 1px solid #09090b; }
+.dashboard-container .status-badge.status-time_limit_exceeded { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
 
 .dashboard-container .activity-score {
   flex-shrink: 0;
@@ -723,6 +725,10 @@
   /* square at the baseline (left), 4px rounded data-end */
   border-radius: 0 4px 4px 0;
 }
+
+.dashboard-container .bar-fill--accepted { background: #10b981; }
+.dashboard-container .bar-fill--warning { background: #f59e0b; }
+.dashboard-container .bar-fill--danger { background: #e11d48; }
 
 .dashboard-container .bar-value {
   position: absolute;

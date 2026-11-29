@@ -9,11 +9,11 @@ interface ProblemsTableProps {
 const getDifficultyStyle = (difficulty: string): React.CSSProperties => {
   switch (difficulty) {
     case 'EASY':
-      return { background: '#f4f4f5', color: '#09090b', border: '1px solid #d4d4d8', padding: '2px 10px', borderRadius: '999px' };
+      return { background: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0', padding: '2px 10px', borderRadius: '999px' };
     case 'MEDIUM':
-      return { background: '#ffffff', color: '#09090b', border: '1px solid #09090b', padding: '2px 10px', borderRadius: '999px' };
+      return { background: '#fffbeb', color: '#b45309', border: '1px solid #fde68a', padding: '2px 10px', borderRadius: '999px' };
     case 'HARD':
-      return { background: '#09090b', color: '#ffffff', border: '1px solid #09090b', padding: '2px 10px', borderRadius: '999px' };
+      return { background: '#fff1f2', color: '#be123c', border: '1px solid #fecdd3', padding: '2px 10px', borderRadius: '999px' };
     default:
       return { color: '#52525b' };
   }

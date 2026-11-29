@@ -80,7 +80,7 @@
 }
 
 .unread-count-badge {
-  background: #09090b;
+  background: #e11d48;
   color: white;
   border: 1px solid #ffffff;
   font-size: 10px;
@@ -116,6 +116,10 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.navbar-score-pill i {
+  color: #fbbf24;
 }
 
 .navbar-score-pill:hover {

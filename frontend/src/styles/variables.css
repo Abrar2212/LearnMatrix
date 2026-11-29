@@ -22,15 +22,21 @@
   --color-accent-soft: #f4f4f5;
   --color-accent-ring: rgba(9, 9, 11, 0.18);
 
-  /* Monochrome Semantic Tokens */
-  --color-success: #09090b;
-  --color-success-hover: #27272a;
+  /* Semantic Tones (Green, Amber/Yellow, Reddish) on Monochrome Base */
+  --color-success: #10b981;
+  --color-success-hover: #059669;
+  --color-success-soft: #ecfdf5;
+  --color-success-ink: #047857;
 
-  --color-danger: #18181b;
-  --color-danger-hover: #000000;
+  --color-warning: #f59e0b;
+  --color-warning-hover: #d97706;
+  --color-warning-soft: #fffbeb;
+  --color-warning-ink: #b45309;
 
-  --color-warning: #3f3f46;
-  --color-warning-hover: #18181b;
+  --color-danger: #e11d48;
+  --color-danger-hover: #be123c;
+  --color-danger-soft: #fff1f2;
+  --color-danger-ink: #be123c;
 
   /* -------- Surfaces (Translucent Glass + Stark Monochrome) -------- */
   --bg-primary: rgba(255, 255, 255, 0.88);
@@ -283,22 +289,27 @@
   border-radius: var(--radius-full);
 }
 
-.badge-primary,
-.badge-success {
+.badge-primary {
   background: #09090b;
   color: #ffffff;
 }
 
+.badge-success {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
 .badge-secondary {
-  background: #f4f4f5;
-  color: #27272a;
-  border: 1px solid #e4e4e7;
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
 }
 
 .badge-danger {
-  background: #ffffff;
-  color: #09090b;
-  border: 1px dashed #27272a;
+  background: #fff1f2;
+  color: #be123c;
+  border: 1px solid #fecdd3;
 }
 
 /* ========================================
