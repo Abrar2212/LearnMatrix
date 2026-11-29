@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import Navbar from '../../components/navbar/navbar';
 import ProblemDescription from '../../components/online-judge/ProblemDescription';
 import CodeEditorPanel from '../../components/online-judge/CodeEditorPanel';
 import OutputPanel from '../../components/online-judge/OutputPanel';
@@ -30,7 +29,7 @@ const ProblemInBattle: React.FC = () => {
   const [submissionResult, setSubmissionResult] = useState<any>(null);
   const [selectedTestCase, setSelectedTestCase] = useState<number>(0);
   const [battleEnded, setBattleEnded] = useState(false);
-  const [finalResult, setFinalResult] = useState<any>(null);
+  const [, setFinalResult] = useState<any>(null);
   const [showResults, setShowResults] = useState(false);
   const [battleData, setBattleData] = useState<Battle | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -41,7 +40,6 @@ const ProblemInBattle: React.FC = () => {
     outputHeight,
     leftPanelWidth,
     handleMouseDown,
-    handleVerticalDividerMouseDown,
   } = useResizablePanels();
 
   useEffect(() => {
@@ -93,7 +91,7 @@ const ProblemInBattle: React.FC = () => {
     startBattlePolling(parseInt(battleIdStr));
 
     // Start countdown timer
-    timerRef.current = setInterval(() => {
+    timerRef.current = window.setInterval(() => {
       setTimeRemaining((prev) => {
         if (prev <= 1) {
           handleTimeUp();
@@ -106,7 +104,7 @@ const ProblemInBattle: React.FC = () => {
 
   const startBattlePolling = (battleId: number) => {
     // Poll every 2 seconds to check if battle is completed
-    pollingRef.current = setInterval(async () => {
+    pollingRef.current = window.setInterval(async () => {
       try {
         const battle = await battleService.getBattle(battleId);
         if (battle.status === 'COMPLETED') {
@@ -457,7 +455,6 @@ const ProblemInBattle: React.FC = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-white">
-        <Navbar />
         <div className="loading-container">Loading problem...</div>
       </div>
     );
@@ -466,7 +463,6 @@ const ProblemInBattle: React.FC = () => {
   if (!problem) {
     return (
       <div className="min-h-screen bg-white">
-        <Navbar />
         <div className="error-container">Problem not found</div>
       </div>
     );
@@ -474,7 +470,6 @@ const ProblemInBattle: React.FC = () => {
 
   return (
     <div className="battle-page">
-      <Navbar />
       <div className="battle-container">
         {/* Battle Timer Header */}
         <div className="battle-timer-header" style={{ borderTopColor: battleEnded ? '#10b981' : getTimerColor() }}>

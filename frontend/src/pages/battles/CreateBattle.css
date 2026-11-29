@@ -1,507 +1,390 @@
+/* Create battle. Scoped to .create-battle-page: .form-group, .problem-title, .submit-btn and the
+   difficulty classes also exist in other pages' CSS. Pending cards are styled in BattlesPage.css. */
+
 .create-battle-page {
-  max-width: 1600px;
+  width: 100%;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 2rem;
+  padding: 32px 24px 48px;
 }
 
-.create-battle-container {
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 0;
-  border: 1px solid #e5e7eb;
+.create-battle-page .create-battle-container {
   display: grid;
-  grid-template-columns: 1fr 400px;
-  grid-template-areas:
-    "header header"
-    "form aside";
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
 }
 
-.create-battle-container h1 {
-  grid-area: header;
-  color: #0f172a;
-  margin: 0;
-  padding: 2.25rem 2.25rem 1.5rem 2.25rem;
+.create-battle-page .create-battle-heading {
+  grid-column: 1 / -1;
+}
+
+.create-battle-page .create-battle-title {
   font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
 }
 
-.battle-form {
-  grid-area: form;
+.create-battle-page .create-battle-subtitle {
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+/* Cards */
+.create-battle-page .battle-form,
+.create-battle-page .pending-section {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  max-width: 100%;
-  padding: 0 2.25rem 2.25rem 2.25rem;
+  gap: 28px;
+  padding: 28px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
-.form-group {
+.create-battle-page .pending-section {
+  gap: 16px;
+  padding: 20px;
+  position: sticky;
+  top: 88px;
+}
+
+.create-battle-page .form-group {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 10px;
+  margin: 0;
 }
 
-.form-label {
-  color: #000000;
-  font-weight: 600;
-  font-size: 0.875rem;
+.create-battle-page .form-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
 }
 
-.battle-type-selector {
-  display: flex;
-  gap: 1rem;
-  align-items: stretch;
+/* Battle type: two selectable cards */
+.create-battle-page .battle-type-selector {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
-.type-btn {
+.create-battle-page .type-btn {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 1.5rem;
+  gap: 14px;
+  padding: 16px;
+  border: 1.5px solid var(--border-light);
+  border-radius: 10px;
   background: #ffffff;
-  border: 2px solid #e5e7eb;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.3s;
-}
-
-.type-btn:hover {
-  border-color: #000000;
-  transform: translateY(-2px);
-}
-
-.type-btn.active {
-  border-color: #000000;
-  background: #f9fafb;
-}
-
-.type-icon {
-  font-size: 2rem;
-}
-
-.type-title {
-  color: #000000;
-  font-weight: 600;
-  font-size: 1rem;
   text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.type-desc {
-  color: #6b7280;
-  font-size: 0.75rem;
-  text-align: left;
+.create-battle-page .type-btn:hover {
+  border-color: var(--border-medium);
 }
 
-.form-select,
-.form-input {
-  padding: 0.75rem;
-  background: #ffffff;
-  border: 2px solid #e5e7eb;
-  border-radius: 8px;
-  color: #000000;
+.create-battle-page .type-btn.active {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.create-battle-page .type-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
   font-size: 1rem;
-  transition: border-color 0.3s;
 }
 
-.form-select:focus,
-.form-input:focus {
-  outline: none;
-  border-color: #000000;
+.create-battle-page .type-btn.active .type-icon {
+  background: var(--color-accent);
+  color: #ffffff;
 }
 
-/* Problem Search - Matching Online Judge Style */
-.problem-search-header {
-  margin-bottom: 0.75rem;
+.create-battle-page .type-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
-.problem-search-input {
+.create-battle-page .type-desc {
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+/* Inputs */
+.create-battle-page .form-input,
+.create-battle-page .problem-search-input {
   width: 100%;
-  padding: 10px 16px;
-  border: 1px solid #e5e7eb;
-  border-radius: 4px;
-  background: #f9fafb;
-  color: #000000;
-  font-size: 14px;
-  transition: all 0.2s;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.problem-search-input:focus {
+.create-battle-page .problem-search-input {
+  padding-left: 38px;
+  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235c5c5c' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center;
+}
+
+.create-battle-page .form-input::placeholder,
+.create-battle-page .problem-search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.create-battle-page .form-input:focus,
+.create-battle-page .problem-search-input:focus {
   outline: none;
-  border-color: #000000;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-ring);
+}
+
+.create-battle-page .problem-search-input:disabled {
+  opacity: 0.6;
+}
+
+/* Problem picker */
+.create-battle-page .problems-list {
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
   background: #ffffff;
 }
 
-.problem-search-input:disabled {
+.create-battle-page .problem-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 16px;
+  border: none;
+  border-bottom: 1px solid var(--border-light);
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.create-battle-page .problem-item:last-child {
+  border-bottom: none;
+}
+
+.create-battle-page .problem-item:hover {
+  background: var(--bg-secondary);
+}
+
+.create-battle-page .problem-item.selected {
+  background: var(--color-accent-soft);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.create-battle-page .problem-info {
+  min-width: 0;
+}
+
+.create-battle-page .problem-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.create-battle-page .problem-item.selected .problem-title {
+  color: var(--color-accent-hover);
+  font-weight: 700;
+}
+
+.create-battle-page .problem-difficulty {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.create-battle-page .difficulty-easy { background: #ecfdf5; color: #047857; }
+.create-battle-page .difficulty-medium { background: #fffbeb; color: #b45309; }
+.create-battle-page .difficulty-hard { background: #fef2f2; color: #b91c1c; }
+
+.create-battle-page .problems-loading,
+.create-battle-page .problems-empty {
+  padding: 32px 16px;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+/* Time limit slider */
+.create-battle-page .form-range {
+  width: 100%;
+  height: 6px;
+  margin: 6px 0 0;
+  border: none;
+  background: transparent;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.create-battle-page .range-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Friend picker */
+.create-battle-page .friends-selector {
+  display: flex;
+  flex-direction: column;
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+}
+
+.create-battle-page .friend-select-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-light);
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.create-battle-page .friend-select-item:last-child {
+  border-bottom: none;
+}
+
+.create-battle-page .friend-select-item:hover {
+  background: var(--bg-secondary);
+}
+
+.create-battle-page .friend-select-item.selected {
+  background: var(--color-accent-soft);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.create-battle-page .friend-select-info {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+
+.create-battle-page .friend-select-info .username {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.create-battle-page .friend-select-action {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--color-accent-hover);
+}
+
+/* Form buttons */
+.create-battle-page .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-light);
+}
+
+.create-battle-page .form-actions .submit-btn,
+.create-battle-page .form-actions .cancel-btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.create-battle-page .form-actions .submit-btn {
+  border: 1px solid var(--color-primary);
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.create-battle-page .form-actions .submit-btn:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.create-battle-page .form-actions .cancel-btn {
+  border: 1px solid var(--border-light);
+  background: #ffffff;
+  color: var(--text-primary);
+}
+
+.create-battle-page .form-actions .cancel-btn:hover:not(:disabled) {
+  background: var(--bg-tertiary);
+}
+
+.create-battle-page .form-actions button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.problem-search-input::placeholder {
-  color: #9ca3af;
-}
-
-/* Problems List */
-.problems-list {
-  max-height: 300px;
-  overflow-y: auto;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: #ffffff;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
-  padding: 6px;
-}
-
-.problem-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 16px;
-  margin: 6px 0;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: all 0.15s;
-  border: 1px solid #f3f4f6;
-  background: #ffffff;
-}
-
-.problem-item:last-child {
-  border-bottom: none;
-}
-
-.problem-item:hover {
-  background: #f9fafb;
-}
-
-.problem-item.selected {
-  background: #000000;
-  color: #ffffff;
-  border-color: #000000;
-}
-
-.problem-item.selected .problem-title {
-  color: #ffffff;
-}
-
-.problem-item.selected .problem-difficulty {
-  color: #ffffff;
-  background: transparent;
-}
-
-.problem-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.problem-title {
-  color: #000000;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.problem-difficulty {
-  padding: 4px 12px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.difficulty-easy {
-  color: #10b981;
-  background: #ecfdf5;
-}
-
-.difficulty-medium {
-  color: #f59e0b;
-  background: #fffbeb;
-}
-
-.difficulty-hard {
-  color: #ef4444;
-  background: #fef2f2;
-}
-
-.problems-loading,
-.problems-empty {
-  padding: 24px;
-  text-align: center;
-  color: #6b7280;
-  font-size: 14px;
-}
-
-.form-select option {
-  background: #ffffff;
-  color: #000000;
-}
-
-.form-range {
-  width: 100%;
-  height: 6px;
-  background: #e5e7eb;
-  border-radius: 3px;
-  outline: none;
-  -webkit-appearance: none;
-}
-
-.form-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 20px;
-  height: 20px;
-  background: #000000;
-  border-radius: 50%;
-  cursor: pointer;
-}
-
-.form-range::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  background: #000000;
-  border-radius: 50%;
-  cursor: pointer;
-  border: none;
-}
-
-.range-labels {
-  display: flex;
-  justify-content: space-between;
-  color: #6b7280;
-  font-size: 0.75rem;
-}
-
-.form-actions {
-  display: flex;
-  gap: 1rem;
-  margin-top: 1rem;
-}
-
-.cancel-btn,
-.submit-btn {
-  flex: 1;
-  padding: 0.75rem;
-  border-radius: 8px;
-  border: none;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.cancel-btn {
-  background: #f3f4f6;
-  color: #000000;
-  border: 2px solid #e5e7eb;
-}
-
-.cancel-btn:hover:not(:disabled) {
-  background: #e5e7eb;
-}
-
-.submit-btn {
-  background: #ffffff;
-  color: #000000;
-  border: 2px solid #000000;
-}
-
-.submit-btn:hover:not(:disabled) {
-  background: #000000;
-  color: #ffffff;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-}
-
-.cancel-btn:disabled,
-.submit-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.friends-selector {
-  max-height: 220px;
-  overflow-y: auto;
-  margin-top: 8px;
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
-  background: #ffffff;
-}
-
-.friend-select-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 12px;
-  border-bottom: 1px solid #f3f4f6;
-  cursor: pointer;
-}
-
-.friend-select-item:hover {
-  background: #f9fafb;
-}
-
-.friend-select-item.selected {
-  background: #000000;
-  color: #ffffff;
-}
-
-.friend-select-info {
-  display: flex;
-  flex-direction: column;
-}
-
-.friend-select-info .username {
-  color: #6b7280;
-  font-size: 12px;
-}
-
-.friend-select-action {
-  font-weight: 600;
-}
-
-/* Pending Section */
-.pending-section {
-  grid-area: aside;
-  padding: 0;
-  border: 2px solid #d1cccc;
-
-  border-radius: 25px;
-  background: #ffffff;
-  max-height: 800px;
-  overflow-y: auto;
-}
-
-.pending-title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin: 0;
-  padding: 1.5rem 1.5rem 1rem 1.5rem;
-  color: #000;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.pending-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding: 0 1.5rem 1.5rem 1.5rem;
-}
-
-.pending-card {
-  display: flex;
-  flex-direction: column;
-  background: #ffffff;
-  border-radius: 0;
-  padding: 1.25rem;
-  border: 2px solid #000;
-  transition: all 0.2s;
-}
-
-.pending-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
-}
-
-.card-type {
-  font-size: 0.875rem;
-  color: #000;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.card-badge {
-  background: #000;
-  color: white;
-  padding: 6px 12px;
-  border-radius: 0;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.card-body {
-  padding: 0.5rem 0 1rem 0;
-}
-
-.card-title {
-  margin: 0 0 1rem 0;
+/* Pending invitations panel */
+.create-battle-page .pending-title {
   font-size: 1rem;
-  color: #000;
   font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-primary);
 }
 
-.card-row {
+.create-battle-page .pending-list {
   display: flex;
-  justify-content: space-between;
-  font-size: 0.875rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid #f3f4f6;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.card-row:last-child {
-  border-bottom: none;
-}
-
-.card-row .label {
-  font-weight: 700;
-  color: #000;
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  letter-spacing: 0.5px;
-}
-
-.card-row .value {
-  color: #000;
-  font-weight: 600;
-}
-
-.card-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 2px solid #000;
-}
-
-.opponent-actions {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.card-footer .cancel-btn,
-.card-footer .submit-btn {
-  flex: none;
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
-  border-radius: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  font-weight: 700;
-}
-
-/* Responsive */
 @media (max-width: 1024px) {
-  .create-battle-container {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "header"
-      "form"
-      "aside";
+  .create-battle-page .create-battle-container {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .battle-form {
-    max-width: 100%;
+  .create-battle-page .pending-section {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .create-battle-page {
+    padding: 20px 16px 32px;
   }
 
-  .pending-section {
-    max-height: 600px;
+  .create-battle-page .battle-form {
+    padding: 20px;
+  }
+
+  .create-battle-page .battle-type-selector {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .create-battle-page .form-actions .submit-btn {
+    flex: 1;
   }
 }

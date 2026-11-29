@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import friendService, { Friend } from '../../services/friendService';
-import ActionButton from '../button/ActionButton';
 import './FriendList.css';
 
 const FriendList: React.FC = () => {

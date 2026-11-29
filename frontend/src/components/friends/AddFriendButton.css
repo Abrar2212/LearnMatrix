@@ -2,7 +2,7 @@
   padding: 10px 20px;
   font-size: 14px;
   font-weight: 600;
-  font-family: "Lato", "Montserrat", sans-serif;
+  font-family: var(--font-sans);
   border: none;
   border-radius: 12px;
   cursor: pointer;
@@ -13,7 +13,6 @@
 }
 
 .add-friend-btn:hover {
-  transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   background: #1f2937;
 }

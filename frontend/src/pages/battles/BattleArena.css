@@ -3,7 +3,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #cf0f47 0%, #9f0b38 100%);
   padding: 2rem;
 }
 
@@ -30,7 +30,7 @@
 
 .battle-header h1 {
   font-size: 2.5rem;
-  color: #667eea;
+  color: #cf0f47;
   margin-bottom: 1rem;
 }
 
@@ -43,7 +43,7 @@
 .battle-type {
   display: inline-block;
   background: #f0f4ff;
-  color: #667eea;
+  color: #cf0f47;
   padding: 0.5rem 1rem;
   border-radius: 20px;
   font-weight: 600;
@@ -82,7 +82,7 @@
 
 .participant-avatar {
   font-size: 4rem;
-  color: #667eea;
+  color: #cf0f47;
 }
 
 .participant.ready .participant-avatar {
@@ -159,7 +159,7 @@
 .vs-divider {
   font-size: 2rem;
   font-weight: bold;
-  color: #667eea;
+  color: #cf0f47;
   background: white;
   width: 60px;
   height: 60px;
@@ -167,7 +167,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 12px rgba(207, 15, 71, 0.3);
 }
 
 .waiting-status {
@@ -188,7 +188,7 @@
   width: 50px;
   height: 50px;
   border: 4px solid #f3f3f3;
-  border-top: 4px solid #667eea;
+  border-top: 4px solid #cf0f47;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -239,7 +239,7 @@
 }
 
 .detail-item i {
-  color: #667eea;
+  color: #cf0f47;
 }
 
 .battle-actions {
@@ -272,7 +272,6 @@
 
 .btn-cancel:hover {
   background: #ee5a52;
-  transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
 }
 
@@ -283,7 +282,6 @@
 
 .btn-surrender:hover {
   background: #ff8c00;
-  transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(255, 165, 0, 0.3);
 }
 
@@ -294,19 +292,17 @@
 
 .btn-secondary:hover {
   background: #5a6268;
-  transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
 }
 
 .btn-primary {
-  background: #667eea;
+  background: #cf0f47;
   color: white;
 }
 
 .btn-primary:hover {
   background: #5568d3;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 12px rgba(207, 15, 71, 0.3);
 }
 
 .loading-spinner,
@@ -320,7 +316,7 @@
 
 .loading-spinner i {
   font-size: 3rem;
-  color: #667eea;
+  color: #cf0f47;
   margin-bottom: 1rem;
 }
 

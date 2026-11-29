@@ -1,4 +1,3 @@
-import React from 'react';
 import { UserProfile } from '../../services/profileService';
 import './PostComposer.css';
 

@@ -13,8 +13,8 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.1) 0%, transparent 50%),
-                radial-gradient(circle at 20% 80%, rgba(16, 185, 129, 0.05) 0%, transparent 50%);
+    background: radial-gradient(circle at 80% 20%, rgba(225, 29, 72, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 20% 80%, rgba(225, 29, 72, 0.05) 0%, transparent 50%);
     pointer-events: none;
 }
 
@@ -31,7 +31,7 @@
 }
 
 .about-tag {
-    color: #10b981;
+    color: #e11d48;
     font-weight: 600;
     font-size: 0.9rem;
     text-transform: uppercase;
@@ -68,8 +68,8 @@
 
 .motivation-card:hover {
     background: rgba(255, 255, 255, 0.05);
-    border-color: #10b981;
-    box-shadow: 0 10px 40px rgba(16, 185, 129, 0.2);
+    border-color: #e11d48;
+    box-shadow: 0 10px 40px rgba(225, 29, 72, 0.2);
 }
 
 .motivation-icon {
@@ -79,7 +79,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    background: linear-gradient(135deg, #e11d48 0%, #cf0f47 100%);
     border-radius: 12px;
     font-size: 1.8rem;
     color: white;
@@ -122,8 +122,8 @@
 .team-card:hover {
     transform: translateY(-10px);
     background: rgba(255, 255, 255, 0.05);
-    border-color: #10b981;
-    box-shadow: 0 15px 50px rgba(16, 185, 129, 0.3);
+    border-color: #e11d48;
+    box-shadow: 0 15px 50px rgba(225, 29, 72, 0.3);
 }
 
 .team-icon {
@@ -133,7 +133,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    background: linear-gradient(135deg, #e11d48 0%, #cf0f47 100%);
     border-radius: 50%;
     font-size: 2rem;
     color: white;
@@ -153,7 +153,7 @@
 
 .team-id {
     font-size: 0.95rem;
-    color: #10b981;
+    color: #e11d48;
     margin-bottom: 12px;
     font-weight: 500;
 }
@@ -161,10 +161,10 @@
 .team-role {
     display: inline-block;
     padding: 6px 16px;
-    background: rgba(16, 185, 129, 0.1);
-    border: 1px solid rgba(16, 185, 129, 0.3);
+    background: rgba(225, 29, 72, 0.1);
+    border: 1px solid rgba(225, 29, 72, 0.3);
     border-radius: 20px;
-    color: #10b981;
+    color: #e11d48;
     font-size: 0.85rem;
     font-weight: 500;
 }

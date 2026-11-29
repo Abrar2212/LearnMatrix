@@ -21,7 +21,6 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/friends")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*", maxAge = 3600)
 public class FriendController {
 
     private final FriendService friendService;
@@ -37,16 +36,6 @@ public class FriendController {
         // Extract token
         String token = authHeader.substring(7);
 
-        // First try: dummy token format "dummy-jwt-token-{userId}"
-        if (token.startsWith("dummy-jwt-token-")) {
-            try {
-                return Long.parseLong(token.replace("dummy-jwt-token-", ""));
-            } catch (NumberFormatException e) {
-                // Continue to try JWT parsing
-            }
-        }
-
-        // Second try: Real JWT token - extract username and find user
         try {
             if (jwtTokenProvider.validateToken(token)) {
                 String username = jwtTokenProvider.getUsernameFromToken(token);

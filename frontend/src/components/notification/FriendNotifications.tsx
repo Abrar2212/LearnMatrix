@@ -18,8 +18,9 @@ const FriendNotifications: React.FC = () => {
 
     // Subscribe to real-time notifications
     const user = authService.getCurrentUser();
+    let unsubscribe = () => { };
     if (user) {
-      socketService.subscribeToNotifications(user.username, (notification) => {
+      unsubscribe = socketService.subscribeToNotifications(user.username, (notification) => {
         setNotifications(prev => [notification, ...prev]);
         setUnreadCount(prev => prev + 1);
 
@@ -36,7 +37,10 @@ const FriendNotifications: React.FC = () => {
 
     // Poll for new notifications every 30 seconds
     const interval = setInterval(loadNotifications, 30000);
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      unsubscribe(); // otherwise every page change adds another subscription and duplicate notifications
+    };
   }, []);
 
   useEffect(() => {

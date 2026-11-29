@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { gsap, ScrollTrigger } from 'gsap/all';
 import { scrollToSection } from '../../../utils/scrollUtils';
@@ -109,7 +109,7 @@ const Hero = () => {
                         We're here to <br />
                         Increase your <span className="highlight-text">Productivity
                             <svg className="highlight-curve" viewBox="0 0 200 20" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M5 15 Q 100 5 195 15" fill="none" stroke="#10b981" strokeWidth="4" strokeLinecap="round" />
+                                <path d="M5 15 Q 100 5 195 15" fill="none" stroke="#cf0f47" strokeWidth="4" strokeLinecap="round" />
                             </svg>
                         </span>
                     </h1>
@@ -119,7 +119,7 @@ const Hero = () => {
                     </p>
                     <div className="hero-buttons" ref={buttonsRef}>
                         <button
-                            className="hero-btn"
+                            className="hero-btn primary"
                             onClick={(e) => { e.preventDefault(); scrollToSection('features'); }}
 
                         >

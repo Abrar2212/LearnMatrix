@@ -1,240 +1,288 @@
+/* Problems list. Scoped to .problems-page: .search-input, .tag and .loading exist elsewhere too. */
+
 .problems-page {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   color: var(--text-primary);
 }
 
-.problems-page-content {
-  padding: 20px;
+.problems-page .problems-page-content {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px 48px;
 }
 
-.problems-header {
-  max-width: 1400px;
-  margin: 0 auto 30px;
+/* Header */
+.problems-page .problems-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 
-.problems-header h1 {
-  font-size: 28px;
-  font-weight: 600;
+.problems-page .problems-header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   color: var(--text-primary);
 }
 
-.header-actions {
+.problems-page .header-actions {
   display: flex;
-  gap: 15px;
+  gap: 12px;
 }
 
-.search-input {
-  padding: 10px 16px;
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  font-size: 14px;
+.problems-page .search-input {
   width: 300px;
-  transition: all 0.2s;
+  height: 40px;
+  padding: 0 14px 0 38px;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.search-input:focus {
+.problems-page .search-input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.problems-page .search-input:focus {
   outline: none;
-  border-color: var(--primary-color);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-ring);
 }
 
-.back-btn {
-  padding: 10px 20px;
-  background: var(--primary-color);
-  color: white;
+/* Difficulty filter: segmented control */
+.problems-page .filter-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 16px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.problems-page .filter-tab {
+  padding: 7px 16px;
   border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: 600;
-  transition: all 0.2s;
-  font-size: 14px;
-}
-
-.back-btn:hover {
-  background: var(--primary-hover);
-  transform: translateY(-1px);
-}
-
-.filter-tabs {
-  max-width: 1400px;
-  margin: 0 auto 20px;
-  display: flex;
-  gap: 10px;
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 15px;
-}
-
-.filter-tabs button {
-  padding: 8px 20px;
+  border-radius: 7px;
   background: transparent;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: 600;
   color: var(--text-secondary);
-  transition: all 0.2s;
-  font-size: 14px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.filter-tabs button:hover {
-  background: var(--bg-hover);
+.problems-page .filter-tab:hover {
+  background: var(--bg-tertiary);
   color: var(--text-primary);
 }
 
-.filter-tabs button.active {
-  background: var(--primary-color);
-  color: white;
+.problems-page .filter-tab.active {
+  background: var(--color-primary);
+  color: #ffffff;
 }
 
-.problems-table {
-  max-width: 1400px;
-  margin: 0 auto;
-  background: var(--bg-secondary);
-  border-radius: 4px;
+.problems-page .filter-tab--easy.active { background: #047857; }
+.problems-page .filter-tab--medium.active { background: #b45309; }
+.problems-page .filter-tab--hard.active { background: #b91c1c; }
+
+/* Table */
+.problems-page .problems-table {
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-sm);
 }
 
-.table-header {
+.problems-page .table-header,
+.problems-page .table-row {
   display: grid;
-  grid-template-columns: 80px 1fr 150px 150px;
-  padding: 16px 20px;
-  background: var(--bg-tertiary);
+  grid-template-columns: 56px minmax(0, 1fr) 120px 110px;
+  align-items: center;
+  column-gap: 12px;
+  padding: 0 20px;
+}
+
+.problems-page .table-header {
+  height: 44px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-light);
+  font-size: 0.75rem;
   font-weight: 600;
-  font-size: 14px;
-  color: var(--text-secondary);
-  border-bottom: 1px solid var(--border-color);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
-.table-row {
-  display: grid;
-  grid-template-columns: 80px 1fr 150px 150px;
-  padding: 20px;
-  border-bottom: 1px solid var(--border-color);
+.problems-page .table-header > div {
+  font-size: inherit;
+}
+
+.problems-page .table-row {
+  min-height: 64px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-light);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.12s ease;
 }
 
-.table-row:hover {
-  background: var(--bg-hover);
+.problems-page .table-row:last-child {
+  border-bottom: none;
 }
 
-.col-status {
+.problems-page .table-row:hover {
+  background: var(--bg-secondary);
+}
+
+.problems-page .table-row:hover .problem-title {
+  color: var(--color-accent-hover);
+}
+
+.problems-page .col-status {
   display: flex;
   align-items: center;
-  font-size: 20px;
 }
 
-.solved-icon {
-  color: #00b8a3;
-  font-weight: bold;
+.problems-page .solved-icon,
+.problems-page .unsolved-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 0;
 }
 
-.unsolved-icon {
-  color: var(--text-tertiary);
+.problems-page .solved-icon {
+  background: #10b981;
 }
 
-.col-title {
+.problems-page .solved-icon::before {
+  content: "";
+  width: 9px;
+  height: 5px;
+  margin-top: -2px;
+  border-left: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  transform: rotate(-45deg);
+}
+
+.problems-page .unsolved-icon {
+  border: 1.5px solid var(--border-medium);
+}
+
+.problems-page .col-title {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
 }
 
-.problem-title {
-  font-size: 16px;
+.problems-page .problem-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
   color: var(--text-primary);
-  font-weight: 500;
+  transition: color 0.12s ease;
 }
 
-.problem-tags {
+.problems-page .problem-tags {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
 }
 
-.tag {
-  padding: 4px 10px;
-  background: var(--tag-bg);
-  border-radius: 4px;
-  font-size: 12px;
+.problems-page .tag {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--bg-tertiary);
   color: var(--text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 500;
 }
 
-.col-acceptance,
-.col-difficulty {
-  display: flex;
-  align-items: center;
-  font-size: 14px;
+.problems-page .col-acceptance {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
-.difficulty-badge {
-  font-weight: 600;
+.problems-page .difficulty-badge {
+  display: inline-flex;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  /* Tint follows the colour the table sets inline */
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
-.loading,
-.no-problems {
+.problems-page .loading,
+.problems-page .no-problems {
   text-align: center;
-  padding: 60px 20px;
-  font-size: 18px;
-  color: var(--text-secondary);
+  padding: 64px 20px;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
 }
 
-/* Light mode colors */
-:root {
-  --bg-primary: #f8f9fa;
-  --bg-secondary: #ffffff;
-  --bg-tertiary: #f8f9fa;
-  --bg-hover: #f5f7f9;
-  --text-primary: #1a1a1a;
-  --text-secondary: #666666;
-  --text-tertiary: #999999;
-  --border-color: #e2e8f0;
-  --primary-color: #3b82f6;
-  --primary-hover: #2563eb;
-  --tag-bg: #f1f5f9;
-}
-
-/* Dark mode colors */
-[data-theme="dark"] {
-  --bg-primary: #0a0a0a;
-  --bg-secondary: #1a1a1a;
-  --bg-tertiary: #262626;
+/* Dark mode for the problem detail page (data-theme is set on <html> only while that page is open).
+   Only these page-level variables change; the shared tokens in variables.css stay as they are. */
+:root[data-theme="dark"] {
   --bg-hover: #2a2a2a;
-  --text-primary: #ffffff;
-  --text-secondary: #a1a1a1;
   --text-tertiary: #666666;
   --border-color: #333333;
-  --primary-color: #3b82f6;
-  --primary-hover: #2563eb;
   --tag-bg: #2a2a2a;
 }
 
 @media (max-width: 768px) {
-  .problems-header {
-    flex-direction: column;
-    gap: 15px;
-    align-items: flex-start;
+  .problems-page .problems-page-content {
+    padding: 20px 16px 32px;
   }
 
-  .header-actions {
-    width: 100%;
+  .problems-page .problems-header {
     flex-direction: column;
+    align-items: stretch;
   }
 
-  .search-input {
+  .problems-page .header-actions {
     width: 100%;
   }
 
-  .table-header,
-  .table-row {
-    grid-template-columns: 60px 1fr 100px;
+  .problems-page .search-input {
+    width: 100%;
   }
 
-  .col-acceptance {
+  .problems-page .filter-tabs {
+    display: flex;
+  }
+
+  .problems-page .filter-tab {
+    flex: 1;
+    padding: 7px 8px;
+  }
+
+  .problems-page .table-header,
+  .problems-page .table-row {
+    grid-template-columns: 32px minmax(0, 1fr) 84px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .problems-page .col-acceptance {
     display: none;
   }
 }

@@ -4,7 +4,6 @@ import gsap from 'gsap';
 // Kept if needed by other logic, but usually we remove. PostModal uses its own Modal? PostModal uses reusable Modal. 
 import PostComposer from '../../components/post/PostComposer';
 import PostModal from '../../components/post/PostModal';
-import Navbar from '../../components/navbar/navbar';
 import PostCard from '../../components/post/PostCard';
 import CommentItem from '../../components/profile/CommentItem';
 import CommentInput from '../../components/profile/CommentInput';
@@ -124,12 +123,6 @@ const Forum: React.FC = () => {
     
     return () => clearTimeout(handler);
   }, [currentPage, debouncedSearchQuery, targetPostId, sortBy]);
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    setTargetPostId('');
-    setCurrentPage(0);
-  };
 
   const handleSortChange = (newSort: 'newest' | 'oldest' | 'mostLiked') => {
     setSortBy(newSort);
@@ -423,7 +416,6 @@ const Forum: React.FC = () => {
 
   return (
     <div className="forum-container">
-      <Navbar />
       <div className="forum-content-wrapper">
         <div className="forum-grid-layout">
           {/* Left Sidebar - Filters */}

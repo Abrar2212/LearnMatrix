@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 
-import Navbar from '../../components/navbar/navbar';
 import Sidebar from '../../components/setting/sidebar/Sidebar';
 import ProfileCard from '../../components/profile/ProfileCard';
 import ProfileForm from '../../components/setting/ProfileForm/ProfileForm';
@@ -63,7 +62,6 @@ const Settings: React.FC = () => {
 
   return (
     <div className="settings-page-container">
-      <Navbar />
       {alertVariant && (
         <div style={{
           position: 'fixed',

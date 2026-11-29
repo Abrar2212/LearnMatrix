@@ -12,6 +12,7 @@ import com.learnmatrix.onlinejudge.repository.ProblemRepository;
 import com.learnmatrix.onlinejudge.service.CodeExecutionService;
 import com.learnmatrix.onlinejudge.service.SubmissionService;
 import com.learnmatrix.repository.UserRepository;
+import com.learnmatrix.security.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -27,7 +28,6 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/online-judge/submissions")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:3000")
 @Slf4j
 public class SubmissionController {
 
@@ -37,9 +37,34 @@ public class SubmissionController {
     private final ProblemRepository problemRepository;
     private final UserRepository userRepository;
     private final SubmissionService submissionService;
+    private final JwtTokenProvider jwtTokenProvider;
+
+    /** The signed-in user from the Bearer token, or null. Never trust a userId sent by the client. */
+    private User currentUser(String authHeader) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return null;
+        }
+        String token = authHeader.substring(7);
+        if (!jwtTokenProvider.validateToken(token)) {
+            return null;
+        }
+        return userRepository.findByUsername(jwtTokenProvider.getUsernameFromToken(token)).orElse(null);
+    }
+
+    private static ResponseEntity<Map<String, Object>> signInRequired() {
+        Map<String, Object> result = new HashMap<>();
+        result.put("status", "ERROR");
+        result.put("message", "Please sign in to run code");
+        result.put("errorMessage", "Please sign in to run code");
+        return ResponseEntity.status(401).body(result);
+    }
 
     @PostMapping("/run")
-    public ResponseEntity<Map<String, Object>> runCode(@RequestBody Map<String, Object> request) {
+    public ResponseEntity<Map<String, Object>> runCode(@RequestBody Map<String, Object> request,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        if (currentUser(authHeader) == null) {
+            return signInRequired();
+        }
         try {
             String code = (String) request.get("sourceCode");
             Integer languageId = ((Number) request.get("languageId")).intValue();
@@ -177,23 +202,16 @@ public class SubmissionController {
 
     @PostMapping
     public ResponseEntity<Map<String, Object>> submitCode(
-            @RequestBody Map<String, Object> request) {
+            @RequestBody Map<String, Object> request,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        User user = currentUser(authHeader);
+        if (user == null) {
+            return signInRequired();
+        }
         try {
             String code = (String) request.get("sourceCode");
             Integer languageId = ((Number) request.get("languageId")).intValue();
             Long problemId = ((Number) request.get("problemId")).longValue();
-            Long userId = request.get("userId") != null ? ((Number) request.get("userId")).longValue() : null;
-
-            // Get user
-            if (userId == null) {
-                Map<String, Object> result = new HashMap<>();
-                result.put("status", "ERROR");
-                result.put("errorMessage", "User ID is required");
-                return ResponseEntity.status(400).body(result);
-            }
-
-            User user = userRepository.findById(userId)
-                    .orElseThrow(() -> new RuntimeException("User not found"));
 
             // Get language and problem
             ProgrammingLanguage language = languageRepository.findById(languageId)
@@ -333,11 +351,11 @@ public class SubmissionController {
     public ResponseEntity<ApiResponse<Object>> getUserSubmissions(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
-            @RequestParam(required = false) Long userId) {
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
 
         try {
-            // If userId not provided, try to get from token (for future JWT implementation)
-            if (userId == null) {
+            User user = currentUser(authHeader);
+            if (user == null) {
                 return ResponseEntity.ok(ApiResponse.success("Submissions retrieved", Map.of(
                         "content", new Object[0],
                         "totalElements", 0,
@@ -345,9 +363,6 @@ public class SubmissionController {
                         "size", size,
                         "number", page)));
             }
-
-            User user = userRepository.findById(userId)
-                    .orElseThrow(() -> new RuntimeException("User not found"));
 
             Page<Submission> submissions = submissionService.getUserSubmissions(
                     user.getUserId(), PageRequest.of(page, size));

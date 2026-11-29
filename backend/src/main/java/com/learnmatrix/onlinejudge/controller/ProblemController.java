@@ -14,7 +14,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/online-judge/problems")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:3000")
 public class ProblemController {
 
     private final ProblemService problemService;

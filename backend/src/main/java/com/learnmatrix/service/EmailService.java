@@ -17,12 +17,15 @@ public class EmailService {
     @Value("${spring.mail.username:not-configured}")
     private String emailUsername;
 
+    @Value("${app.frontend-url}")
+    private String frontendUrl;
+
     public void sendPasswordResetEmail(String toEmail, String resetToken) {
-        String resetLink = "http://localhost:3000/reset-password?token=" + resetToken;
+        String resetLink = frontendUrl + "/reset-password?token=" + resetToken;
 
         // Check if email is configured
         if (mailSender == null || "your-email@gmail.com".equals(emailUsername)
-                || "not-configured".equals(emailUsername)) {
+                || "not-configured".equals(emailUsername) || emailUsername.isBlank()) {
             // Development mode - log to console instead of sending email
             log.warn("=================================================================");
             log.warn("EMAIL NOT CONFIGURED - Development Mode");

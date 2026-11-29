@@ -1,19 +1,18 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { authService } from '../services/authService';
 import { profileService, UserProfile } from '../services/profileService';
 import { onlineJudgeService } from '../services/onlineJudgeService';
-import Navbar from '../components/navbar/navbar';
 import Footer from './home/footer/footer';
+import DashboardCharts from '../components/dashboard/DashboardCharts';
 import './Dashboard.css';
 
-gsap.registerPlugin(ScrollTrigger);
 
 interface Submission {
   submissionId: number;
   problemTitle: string;
+  languageName?: string;
   status: string;
   submittedAt: string;
   score: number;
@@ -23,7 +22,8 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const user = authService.getCurrentUser();
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [recentSubmissions, setRecentSubmissions] = useState<Submission[]>([]);
+  const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const recentSubmissions = submissions.slice(0, 5); // newest first from the API
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -37,11 +37,11 @@ export default function Dashboard() {
       const profileData = await profileService.getCurrentUser();
       setProfile(profileData);
 
-      // Fetch recent submissions
+      // Recent submissions feed both the activity list and the charts.
+      // shortcut: charts only see the latest 100 submissions; add a stats endpoint if users submit more in 14 days.
       try {
-        const submissionsResponse = await onlineJudgeService.getUserSubmissions(0, 5, Number(profileData.id));
-        const submissions = submissionsResponse.data?.content || [];
-        setRecentSubmissions(submissions);
+        const submissionsResponse = await onlineJudgeService.getUserSubmissions(0, 100, Number(profileData.id));
+        setSubmissions(submissionsResponse.data?.content || []);
       } catch (err) {
         console.error('Error fetching submissions:', err);
       }
@@ -80,98 +80,17 @@ export default function Dashboard() {
 
 
   useEffect(() => {
-    // Initial animations
-    let ctx: gsap.Context;
-
-    // Small delay to ensure DOM is fully rendered and layout is settled
-    const timer = setTimeout(() => {
-      ctx = gsap.context(() => {
-        // Welcome Section Animation
-        gsap.from('.welcome-section', {
-          y: 30,
-          opacity: 0,
-          duration: 1,
-          ease: 'power3.out'
-        });
-
-        // Profile Avatar Pop
-        gsap.from('.profile-avatar1', {
-          scale: 0.5,
-          opacity: 0,
-          duration: 0.8,
-          delay: 0.3,
-          ease: 'back.out(1.7)'
-        });
-
-        // Stats Cards - using batch
-        gsap.set('.stat-card', { y: 50, autoAlpha: 0 });
-        ScrollTrigger.batch('.stat-card', {
-          start: 'top 95%',
-          onEnter: batch => gsap.to(batch, {
-            autoAlpha: 1,
-            y: 0,
-            stagger: 0.1,
-            duration: 0.8,
-            ease: 'power3.out',
-            overwrite: true
-          }),
-          once: true
-        });
-
-        // Quick Actions - using batch
-        gsap.set('.action-card', { scale: 0.9, autoAlpha: 0 });
-        ScrollTrigger.batch('.action-card', {
-          start: 'top 95%',
-          onEnter: batch => gsap.to(batch, {
-            autoAlpha: 1,
-            scale: 1,
-            stagger: 0.05,
-            duration: 0.5,
-            ease: 'power2.out',
-            overwrite: true
-          }),
-          once: true
-        });
-
-        // Activity Feed Slide In
-        gsap.set('.activity-item', { x: -20, autoAlpha: 0 });
-        ScrollTrigger.batch('.activity-item', {
-          start: 'top 95%',
-          onEnter: batch => gsap.to(batch, {
-            autoAlpha: 1,
-            x: 0,
-            stagger: 0.1,
-            duration: 0.5,
-            ease: 'power2.out',
-            overwrite: true
-          }),
-          once: true
-        });
-
-        // Dashboard Sections Fade In
-        gsap.from('.dashboard-section', {
-          y: 30,
-          opacity: 0,
-          duration: 0.8,
-          stagger: 0.2,
-          ease: 'power3.out',
-          delay: 0.6
-        });
-
-        ScrollTrigger.refresh();
-      });
-    }, 100);
-
-    return () => {
-      clearTimeout(timer);
-      if (ctx) ctx.revert();
-    };
+    // One short, subtle entrance once data is in. Long staggered animations made every visit feel slow.
+    if (loading || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = gsap.context(() => {
+      gsap.from('.dashboard-content > *', { opacity: 0, y: 8, duration: 0.3, stagger: 0.04, ease: 'power2.out' });
+    });
+    return () => ctx.revert();
   }, [loading]); // Re-run when loading finishes to ensure elements exist
 
   if (loading) {
     return (
       <div className="dashboard-container">
-        <Navbar />
         <div className="dashboard-loading">
           <i className="fas fa-spinner fa-spin"></i>
           <p>Loading dashboard...</p>
@@ -191,7 +110,6 @@ export default function Dashboard() {
 
   return (
     <div className="dashboard-container">
-      <Navbar />
       <div className="dashboard-content">
 
         {/* Welcome Section with Profile Picture */}
@@ -259,6 +177,8 @@ export default function Dashboard() {
           </div>
         </div>
 
+        <DashboardCharts submissions={submissions} />
+
         {/* Main Content Grid */}
         <div className="dashboard-grid">
 
@@ -320,7 +240,7 @@ export default function Dashboard() {
                 <span>Solve Problems</span>
               </button>
               <button onClick={() => navigate('/battles')} className="action-card">
-                <i className="fas fa-swords"></i>
+                <i className="fas fa-gamepad"></i>
                 <span>Start Battle</span>
               </button>
               <button onClick={async () => {
@@ -334,7 +254,7 @@ export default function Dashboard() {
                 <i className="fas fa-user"></i>
                 <span>View Profile</span>
               </button>
-              <button onClick={() => navigate('/community')} className="action-card">
+              <button onClick={() => navigate('/forum')} className="action-card">
                 <i className="fas fa-users"></i>
                 <span>Community</span>
               </button>

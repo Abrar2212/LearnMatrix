@@ -37,7 +37,7 @@
   color: #000000;
   resize: vertical;
   transition: all 0.2s;
-  font-family: "Montserrat", sans-serif;
+  font-family: var(--font-sans);
 }
 
 .post-input-content:focus {
@@ -167,6 +167,5 @@
 .cancel-button:hover {
   background-color: #000000 !important;
   color: #ffffff !important;
-  transform: translateY(-1px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }

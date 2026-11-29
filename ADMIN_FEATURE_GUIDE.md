@@ -6,34 +6,26 @@ The admin feature allows designated users to review and approve/reject contribut
 
 ## Database Setup
 
-### 1. Add is_admin Column
+Admin status comes from the `user_roles` table: a user is an admin when they have the `ADMIN` role (`role_id = 3`).
+The `users.is_admin` column is not used for this.
 
-Run the SQL migration:
-
-```sql
-ALTER TABLE users ADD COLUMN is_admin BOOLEAN DEFAULT FALSE AFTER is_contributor;
-CREATE INDEX idx_users_is_admin ON users(is_admin);
-```
-
-### 2. Set Admin User
-
-To make a user an admin, update their record:
+### Set Admin User
 
 ```sql
-UPDATE users SET is_admin = TRUE WHERE user_id = YOUR_USER_ID;
+INSERT INTO user_roles (user_id, role_id) VALUES (YOUR_USER_ID, 3);
 ```
 
 To find your user_id:
 
 ```sql
-SELECT user_id, username, email, is_admin FROM users WHERE email = 'your.email@example.com';
+SELECT user_id, username, email FROM users WHERE email = 'your.email@example.com';
 ```
 
 ## Features
 
 ### Admin Dashboard
 
-- **Location**: `/admin` route (accessible via navbar "Admin" link for admin users)
+- **Location**: Settings > Admin Dashboard (shown only to admin users; also at the `/admin` route)
 - **Two Main Tabs**:
   1. **Applications Tab**: Review contributor applications
   2. **Problems Tab**: Review problem submissions
@@ -95,12 +87,11 @@ Admin can:
 
 ### For Admins:
 
-1. "Admin" link appears in navbar (orange color)
-2. Click to access admin dashboard
-3. Review pending applications and problems
-4. Click "Review" button on any item
-5. Add optional/required notes
-6. Confirm approval or rejection
+1. Open Settings > Admin Dashboard
+2. Review pending applications and problems
+3. Click "Review" button on any item
+4. Add optional/required notes
+5. Confirm approval or rejection
 
 ## API Endpoints
 
@@ -151,7 +142,8 @@ Admin can:
 
 ```sql
 -- Make yourself admin
-UPDATE users SET is_admin = TRUE WHERE email = 'your.email@example.com';
+INSERT INTO user_roles (user_id, role_id)
+SELECT user_id, 3 FROM users WHERE email = 'your.email@example.com';
 ```
 
 ### 2. Test Application Flow
@@ -159,7 +151,7 @@ UPDATE users SET is_admin = TRUE WHERE email = 'your.email@example.com';
 1. Create a second test account (non-admin)
 2. Submit contributor application
 3. Login as admin
-4. Go to `/admin` (Admin link in navbar)
+4. Go to Settings > Admin Dashboard
 5. Review and approve/reject application
 6. Verify applicant sees updated status
 
@@ -174,26 +166,14 @@ UPDATE users SET is_admin = TRUE WHERE email = 'your.email@example.com';
 
 ### Current Implementation:
 
-- Admin endpoints at `/api/admin/*` are accessible to authenticated users
-- Frontend checks `isAdmin` flag to show/hide admin UI
+- Every `/api/admin/*` request is checked on the backend by `AdminController.requireAdmin()`:
+  no valid JWT → `401`, logged in but not `ADMIN` (role_id 3) → `403`
+- Frontend checks the `isAdmin` flag from `/api/profile/me` to show/hide admin UI
 
 ### Recommended Enhancements:
 
-1. **Backend Authorization**: Add `@PreAuthorize("hasRole('ADMIN')")` to AdminController
-2. **Role-Based Access**: Use Spring Security roles instead of boolean flag
-3. **Audit Logging**: Track who approved/rejected what and when
-4. **Email Notifications**: Notify users when their submissions are reviewed
-
-### Example Spring Security Configuration:
-
-```java
-@RestController
-@RequestMapping("/api/admin")
-@PreAuthorize("hasRole('ADMIN')")
-public class AdminController {
-    // ... endpoints
-}
-```
+1. **Audit Logging**: Track who approved/rejected what and when
+2. **Email Notifications**: Notify users when their submissions are reviewed
 
 ## Future Enhancements
 
@@ -202,7 +182,7 @@ public class AdminController {
 - [x] Admin dashboard UI
 - [x] Application approval/rejection
 - [x] Problem approval/rejection
-- [ ] Backend role-based authorization
+- [x] Backend role-based authorization
 
 ### Phase 2 (Soon):
 
@@ -220,17 +200,16 @@ public class AdminController {
 
 ## Troubleshooting
 
-### Admin Link Not Showing
+### Admin Dashboard Not Showing in Settings
 
-1. Check database: `SELECT is_admin FROM users WHERE user_id = YOUR_ID`
+1. Check database: `SELECT * FROM user_roles WHERE user_id = YOUR_ID AND role_id = 3`
 2. Clear localStorage and re-login
 3. Check browser console for errors
 
 ### 403 Forbidden on Admin Endpoints
 
-1. Verify JWT token is being sent
-2. Check backend logs for authentication errors
-3. Ensure user has `is_admin = TRUE` in database
+1. `401`: the JWT is missing or expired; log in again
+2. `403`: the user is logged in but has no `role_id = 3` row in `user_roles`
 
 ### Application/Problem Not Updating After Approval
 

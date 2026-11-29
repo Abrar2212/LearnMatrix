@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { gsap, Draggable, ScrollTrigger } from 'gsap/all';
 import { FaSyncAlt, FaUniversity, FaCertificate, FaUsers, FaChartLine } from 'react-icons/fa';
 import './feature.css';

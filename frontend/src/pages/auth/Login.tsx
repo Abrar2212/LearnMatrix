@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { authService, SignInRequest, SignUpRequest } from '../../services/authService';
 import { config } from '../../config/config';
-import Button from '../../components/button/button';
 import './Auth.css';
 
 export default function Auth() {

@@ -25,7 +25,7 @@
 .footer-title {
     font-size: 1.5rem;
     font-weight: 700;
-    color: #10b981;
+    color: #e11d48;
     margin-bottom: 16px;
 }
 
@@ -56,8 +56,8 @@
 }
 
 .social-link:hover {
-    background: #10b981;
-    border-color: #10b981;
+    background: #e11d48;
+    border-color: #e11d48;
     color: white;
     transform: translateY(-3px);
 }
@@ -92,7 +92,7 @@
 }
 
 .footer-links a:hover {
-    color: #10b981;
+    color: #e11d48;
     transform: translateX(5px);
 }
 
@@ -125,7 +125,7 @@
 }
 
 .footer-bottom-links a:hover {
-    color: #10b981;
+    color: #e11d48;
 }
 
 .separator {
@@ -160,4 +160,27 @@
         flex-wrap: wrap;
         justify-content: center;
     }
+}
+
+/* Slim footer inside the signed-in app: light, one line, out of the way */
+.footer-container--compact {
+    background: #ffffff;
+    border-top: 1px solid var(--border-light);
+    padding: 20px 32px;
+}
+
+.footer-container--compact .footer-bottom {
+    padding-top: 0;
+    border-top: none;
+}
+
+.footer-container--compact .footer-copyright,
+.footer-container--compact .footer-bottom-links,
+.footer-container--compact .footer-bottom-links a {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+
+.footer-container--compact .footer-bottom-links a:hover {
+    color: var(--color-accent-hover);
 }

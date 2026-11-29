@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import Navbar from '../components/navbar/navbar';
 import Submissions from '../components/submission/Submissions';
 import SubmissionsChart from '../components/submission/SubmissionsChart';
 import { profileService } from '../services/profileService';
@@ -15,7 +14,6 @@ const SubmissionsPage: React.FC = () => {
     mediumSolved: 0,
     hardSolved: 0,
   });
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchStats();
@@ -23,7 +21,6 @@ const SubmissionsPage: React.FC = () => {
 
   const fetchStats = async () => {
     try {
-      setLoading(true);
       const profile = await profileService.getCurrentUser();
       if (profile.stats) {
         setStats({
@@ -37,14 +34,11 @@ const SubmissionsPage: React.FC = () => {
       }
     } catch (error) {
       console.error('Error fetching stats:', error);
-    } finally {
-      setLoading(false);
     }
   };
 
   return (
     <div className="submissions-page">
-      <Navbar />
       <div className="submissions-container">
         <div className="submissions-header">
           <h1>My Submissions</h1>

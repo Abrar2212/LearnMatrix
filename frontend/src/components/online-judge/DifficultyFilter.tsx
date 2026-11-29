@@ -1,5 +1,4 @@
 import React from 'react';
-import ActionButton from '../button/ActionButton';
 
 type DifficultyFilter = 'ALL' | 'EASY' | 'MEDIUM' | 'HARD';
 
@@ -8,28 +7,30 @@ interface DifficultyFilterProps {
   onFilterChange: (filter: DifficultyFilter) => void;
 }
 
+const filters: { label: string; value: DifficultyFilter }[] = [
+  { label: 'All', value: 'ALL' },
+  { label: 'Easy', value: 'EASY' },
+  { label: 'Medium', value: 'MEDIUM' },
+  { label: 'Hard', value: 'HARD' },
+];
+
 const DifficultyFilter: React.FC<DifficultyFilterProps> = ({
   activeFilter,
   onFilterChange,
 }) => {
-  const filters: { label: string; value: DifficultyFilter; color: 'primary' | 'success' | 'secondary' | 'error' }[] = [
-    { label: 'All', value: 'ALL', color: 'primary' },
-    { label: 'Easy', value: 'EASY', color: 'success' },
-    { label: 'Medium', value: 'MEDIUM', color: 'secondary' },
-    { label: 'Hard', value: 'HARD', color: 'error' },
-  ];
-
   return (
-    <div className="filter-tabs flex gap-2 max-w-[1400px] mx-auto mb-5 pb-4 border-b border-gray-700">
+    <div className="filter-tabs" role="tablist" aria-label="Filter by difficulty">
       {filters.map((filter) => (
-        <ActionButton
+        <button
           key={filter.value}
-          variant={activeFilter === filter.value ? 'contained' : 'outlined'}
-          color={filter.color}
+          type="button"
+          role="tab"
+          aria-selected={activeFilter === filter.value}
+          className={`filter-tab filter-tab--${filter.value.toLowerCase()} ${activeFilter === filter.value ? 'active' : ''}`}
           onClick={() => onFilterChange(filter.value)}
         >
           {filter.label}
-        </ActionButton>
+        </button>
       ))}
     </div>
   );

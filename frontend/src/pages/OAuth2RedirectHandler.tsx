@@ -36,7 +36,7 @@ export default function OAuth2RedirectHandler() {
       justifyContent: 'center',
       alignItems: 'center',
       height: '100vh',
-      fontFamily: 'Montserrat, sans-serif'
+      fontFamily: 'inherit'
     }}>
       <div>
         <h2>Authenticating with Google...</h2>

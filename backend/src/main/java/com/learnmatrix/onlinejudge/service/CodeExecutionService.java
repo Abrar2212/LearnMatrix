@@ -1,365 +1,281 @@
 package com.learnmatrix.onlinejudge.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
-import java.io.*;
-import java.nio.file.*;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
-import java.util.concurrent.*;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+/**
+ * Runs submitted code.
+ * Production: Judge0 (app.judge0.url), which sandboxes every run.
+ * Dev: app.judge.local-runner=true runs code directly on this machine with NO sandbox.
+ * With neither set, execution is refused, so a forgotten setting can never expose the host.
+ */
 @Service
 @Slf4j
 public class CodeExecutionService {
 
-    private static final String TEMP_DIR = System.getProperty("java.io.tmpdir") + "learnmatrix/";
-    private static final int TIMEOUT_SECONDS = 5;
+    private static final int RUN_TIMEOUT_SECONDS = 5;
+    private static final int COMPILE_TIMEOUT_SECONDS = 20;
+    private static final int MAX_OUTPUT_BYTES = 64 * 1024;
+    private static final Pattern PUBLIC_CLASS = Pattern.compile("public\\s+(?:final\\s+)?class\\s+(\\w+)");
+    // Judge0 CE language ids, see <judge0-url>/languages
+    private static final Map<String, Integer> JUDGE0_LANGUAGE_IDS = Map.of(
+            "java", 62, "python", 71, "python3", 71, "cpp", 54, "c++", 54, "c", 50);
+
+    private final String judge0Url;
+    private final String judge0ApiKey;
+    private final boolean localRunner;
+    private final RestClient http;
+
+    public CodeExecutionService(@Value("${app.judge0.url:}") String judge0Url,
+            @Value("${app.judge0.api-key:}") String judge0ApiKey,
+            @Value("${app.judge.local-runner:false}") boolean localRunner) {
+        this.judge0Url = judge0Url.replaceAll("/+$", "");
+        this.judge0ApiKey = judge0ApiKey;
+        this.localRunner = localRunner;
+        SimpleClientHttpRequestFactory timeouts = new SimpleClientHttpRequestFactory();
+        timeouts.setConnectTimeout(5_000);
+        timeouts.setReadTimeout(30_000);
+        this.http = RestClient.builder().requestFactory(timeouts).build();
+        if (this.judge0Url.isBlank() && localRunner) {
+            log.warn("Local code runner is ON: submitted code runs on this machine with no sandbox. Never enable it on a public server.");
+        }
+    }
 
     public Map<String, Object> executeCode(String code, String languageCode, String input) {
-        Map<String, Object> result = new HashMap<>();
-
+        String lang = languageCode.toLowerCase();
         try {
-            // Create temp directory
-            Files.createDirectories(Paths.get(TEMP_DIR));
-            String timestamp = String.valueOf(System.currentTimeMillis());
-
-            switch (languageCode.toLowerCase()) {
-                case "java":
-                    return executeJava(code, input, timestamp);
-                case "python":
-                case "python3":
-                    return executePython(code, input, timestamp);
-                case "cpp":
-                case "c++":
-                    return executeCpp(code, input, timestamp);
-                case "c":
-                    return executeC(code, input, timestamp);
-                default:
-                    result.put("status", "ERROR");
-                    result.put("errorMessage", "Unsupported language: " + languageCode);
-                    return result;
+            if (!judge0Url.isBlank()) {
+                return runOnJudge0(code, lang, input);
             }
+            if (localRunner) {
+                return runLocally(code, lang, input);
+            }
+            return result("ERROR", null, "Code execution is not configured on this server", 0);
         } catch (Exception e) {
             log.error("Execution error", e);
-            result.put("status", "ERROR");
-            result.put("errorMessage", e.getMessage());
-            return result;
+            return result("ERROR", null, "Code execution failed. Please try again.", 0);
         }
     }
 
-    private Map<String, Object> executeJava(String code, String input, String timestamp) throws Exception {
-        Map<String, Object> result = new HashMap<>();
-        String className = extractJavaClassName(code);
-        if (className == null)
-            className = "Solution";
+    // ---------- Judge0 ----------
 
-        String fileName = className + ".java";
-        Path sourceFile = Paths.get(TEMP_DIR, timestamp + "_" + fileName);
+    private Map<String, Object> runOnJudge0(String code, String lang, String input) {
+        Integer languageId = JUDGE0_LANGUAGE_IDS.get(lang);
+        if (languageId == null) {
+            return result("ERROR", null, "Unsupported language: " + lang, 0);
+        }
+        if (lang.equals("java")) {
+            code = toJudge0Java(code);
+        }
+        Map<String, Object> body = Map.of(
+                "source_code", b64(code),
+                "language_id", languageId,
+                "stdin", b64(input == null ? "" : input),
+                "cpu_time_limit", RUN_TIMEOUT_SECONDS);
 
+        Map<?, ?> res = http.post()
+                .uri(judge0Url + "/submissions?base64_encoded=true&wait=true")
+                .headers(h -> {
+                    if (!judge0ApiKey.isBlank()) { // RapidAPI-hosted Judge0
+                        h.set("X-RapidAPI-Key", judge0ApiKey);
+                        h.set("X-RapidAPI-Host", URI.create(judge0Url).getHost());
+                    }
+                })
+                .body(body)
+                .retrieve()
+                .body(Map.class);
+
+        int statusId = ((Number) ((Map<?, ?>) res.get("status")).get("id")).intValue();
+        String stdout = unb64(res.get("stdout"));
+        String stderr = unb64(res.get("stderr"));
+        String message = unb64(res.get("message"));
+        long millis = res.get("time") == null ? 0 : Math.round(Double.parseDouble(res.get("time").toString()) * 1000);
+
+        return switch (statusId) {
+            case 3 -> result("SUCCESS", stdout, null, millis);
+            case 5 -> result("TIME_LIMIT_EXCEEDED", stdout, "Execution time exceeded " + RUN_TIMEOUT_SECONDS + " seconds", millis);
+            case 6 -> result("COMPILATION_ERROR", null, firstNonBlank(unb64(res.get("compile_output")), "Compilation failed"), millis);
+            case 7, 8, 9, 10, 11, 12 -> result("RUNTIME_ERROR", stdout, firstNonBlank(stderr, message, "Runtime error occurred"), millis);
+            default -> result("ERROR", stdout, firstNonBlank(message, stderr, "Code execution failed"), millis);
+        };
+    }
+
+    /** Judge0 saves Java as Main.java and runs `java Main`, so a public class with another name gets a Main that calls it. */
+    static String toJudge0Java(String code) {
+        Matcher m = PUBLIC_CLASS.matcher(code);
+        if (!m.find() || m.group(1).equals("Main")) {
+            return code;
+        }
+        String cls = m.group(1);
+        return code.substring(0, m.start()) + "class " + cls + code.substring(m.end())
+                + "\nclass Main { public static void main(String[] args) throws Exception { " + cls + ".main(args); } }\n";
+    }
+
+    // ---------- Local runner (dev only, no sandbox) ----------
+
+    private Map<String, Object> runLocally(String code, String lang, String input) throws IOException, InterruptedException {
+        Path dir = Files.createTempDirectory("learnmatrix-run-"); // one folder per run: no name clashes between users
         try {
-            // Write source file
-            Files.writeString(sourceFile, code);
-
-            // Compile
-            long compileStart = System.currentTimeMillis();
-            ProcessBuilder compileBuilder = new ProcessBuilder("javac", sourceFile.toString());
-            compileBuilder.directory(new File(TEMP_DIR));
-            Process compileProcess;
-            try {
-                compileProcess = compileBuilder.start();
-            } catch (IOException e) {
-                result.put("status", "ERROR");
-                result.put("errorMessage",
-                        "Java compiler (javac) not found. Please install JDK and ensure it's in system PATH.");
-                return result;
-            }
-
-            String compileError = readStream(compileProcess.getErrorStream());
-            boolean compiled = compileProcess.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS);
-
-            if (!compiled || compileProcess.exitValue() != 0) {
-                result.put("status", "COMPILATION_ERROR");
-                result.put("errorMessage", compileError.isEmpty() ? "Compilation failed" : compileError);
-                return result;
-            }
-
-            // Execute
-            long execStart = System.currentTimeMillis();
-            ProcessBuilder runBuilder = new ProcessBuilder("java", "-cp", TEMP_DIR, timestamp + "_" + className);
-            Process runProcess = runBuilder.start();
-
-            // Write input
-            if (input != null && !input.isEmpty()) {
-                try (OutputStream os = runProcess.getOutputStream()) {
-                    os.write(input.getBytes());
-                    os.flush();
+            List<String> compile = null;
+            List<String> run;
+            switch (lang) {
+                case "java" -> {
+                    Matcher m = PUBLIC_CLASS.matcher(code);
+                    String cls = m.find() ? m.group(1) : "Solution";
+                    Files.writeString(dir.resolve(cls + ".java"), code); // javac requires the file to match the public class
+                    compile = List.of("javac", cls + ".java");
+                    run = List.of("java", "-cp", ".", cls);
+                }
+                case "python", "python3" -> {
+                    Files.writeString(dir.resolve("main.py"), code);
+                    run = List.of(pythonCommand(), "main.py");
+                }
+                case "cpp", "c++" -> {
+                    Files.writeString(dir.resolve("main.cpp"), code);
+                    compile = List.of("g++", "main.cpp", "-o", "main.exe");
+                    run = List.of(dir.resolve("main.exe").toString());
+                }
+                case "c" -> {
+                    Files.writeString(dir.resolve("main.c"), code);
+                    compile = List.of("gcc", "main.c", "-o", "main.exe");
+                    run = List.of(dir.resolve("main.exe").toString());
+                }
+                default -> {
+                    return result("ERROR", null, "Unsupported language: " + lang, 0);
                 }
             }
 
-            String output = readStream(runProcess.getInputStream());
-            String error = readStream(runProcess.getErrorStream());
-            boolean completed = runProcess.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS);
-            long execTime = System.currentTimeMillis() - execStart;
-
-            if (!completed) {
-                runProcess.destroyForcibly();
-                result.put("status", "TIME_LIMIT_EXCEEDED");
-                result.put("errorMessage", "Execution time exceeded " + TIMEOUT_SECONDS + " seconds");
-            } else if (runProcess.exitValue() != 0) {
-                result.put("status", "RUNTIME_ERROR");
-                result.put("errorMessage", error.isEmpty() ? "Runtime error occurred" : error);
-                result.put("output", output);
-            } else {
-                result.put("status", "SUCCESS");
-                result.put("output", output);
+            if (compile != null) {
+                Run c = exec(compile, dir, "", COMPILE_TIMEOUT_SECONDS);
+                if (c == null) {
+                    return result("ERROR", null, compile.get(0) + " is not installed on the server", 0);
+                }
+                if (c.timedOut() || c.exitCode() != 0) {
+                    return result("COMPILATION_ERROR", null, firstNonBlank(c.stderr(), c.stdout(), "Compilation failed"), 0);
+                }
             }
 
-            result.put("executionTime", execTime);
-
+            Run r = exec(run, dir, input, RUN_TIMEOUT_SECONDS);
+            if (r == null) {
+                return result("ERROR", null, run.get(0) + " is not installed on the server", 0);
+            }
+            if (r.timedOut()) {
+                return result("TIME_LIMIT_EXCEEDED", r.stdout(), "Execution time exceeded " + RUN_TIMEOUT_SECONDS + " seconds", r.millis());
+            }
+            if (r.exitCode() != 0) {
+                return result("RUNTIME_ERROR", r.stdout(), firstNonBlank(r.stderr(), "Runtime error occurred"), r.millis());
+            }
+            return result("SUCCESS", r.stdout(), null, r.millis());
         } finally {
-            // Cleanup
-            try {
-                Files.deleteIfExists(sourceFile);
-                Files.deleteIfExists(Paths.get(TEMP_DIR, timestamp + "_" + className + ".class"));
-            } catch (Exception e) {
-                log.warn("Cleanup failed", e);
-            }
+            deleteQuietly(dir);
         }
-
-        return result;
     }
 
-    private Map<String, Object> executePython(String code, String input, String timestamp) throws Exception {
-        Map<String, Object> result = new HashMap<>();
-        Path sourceFile = Paths.get(TEMP_DIR, timestamp + ".py");
+    private record Run(int exitCode, boolean timedOut, String stdout, String stderr, long millis) {}
 
+    /**
+     * Runs cmd inside dir; returns null if the program isn't installed.
+     * Output goes to files, not pipes, so the timeout fires even if the program never exits.
+     * shortcut: a program printing in a tight loop can write a lot to the temp dir before the timeout; fine for the dev-only runner.
+     */
+    private static Run exec(List<String> cmd, Path dir, String input, int timeoutSeconds) throws IOException, InterruptedException {
+        Path in = Files.writeString(dir.resolve("stdin.txt"), input == null ? "" : input);
+        Path out = dir.resolve("stdout.txt");
+        Path err = dir.resolve("stderr.txt");
+        long start = System.currentTimeMillis();
+        Process p;
         try {
-            Files.writeString(sourceFile, code);
+            p = new ProcessBuilder(cmd).directory(dir.toFile())
+                    .redirectInput(in.toFile())
+                    .redirectOutput(out.toFile())
+                    .redirectError(err.toFile())
+                    .start();
+        } catch (IOException notInstalled) {
+            return null;
+        }
+        boolean finished = p.waitFor(timeoutSeconds, TimeUnit.SECONDS);
+        if (!finished) {
+            p.destroyForcibly();
+            p.waitFor(2, TimeUnit.SECONDS);
+        }
+        long millis = System.currentTimeMillis() - start;
+        return new Run(finished ? p.exitValue() : -1, !finished, readCapped(out), readCapped(err), millis);
+    }
 
-            // Try python3 first, then python
-            String pythonCommand = "python3";
-            try {
-                ProcessBuilder testBuilder = new ProcessBuilder(pythonCommand, "--version");
-                Process testProcess = testBuilder.start();
-                testProcess.waitFor(2, TimeUnit.SECONDS);
-                if (testProcess.exitValue() != 0) {
-                    pythonCommand = "python";
-                }
-            } catch (Exception e) {
-                pythonCommand = "python";
+    private static String pythonCommand() {
+        try {
+            Process p = new ProcessBuilder("python3", "--version").start();
+            if (p.waitFor(2, TimeUnit.SECONDS) && p.exitValue() == 0) {
+                return "python3";
             }
+            p.destroyForcibly();
+        } catch (Exception ignored) {
+            // fall through to "python"
+        }
+        return "python";
+    }
 
-            long execStart = System.currentTimeMillis();
-            ProcessBuilder builder = new ProcessBuilder(pythonCommand, sourceFile.toString());
-            Process process = builder.start();
+    private static String readCapped(Path file) throws IOException {
+        if (!Files.exists(file)) {
+            return "";
+        }
+        try (InputStream s = Files.newInputStream(file)) {
+            return new String(s.readNBytes(MAX_OUTPUT_BYTES), StandardCharsets.UTF_8);
+        }
+    }
 
-            if (input != null && !input.isEmpty()) {
-                try (OutputStream os = process.getOutputStream()) {
-                    os.write(input.getBytes());
-                    os.flush();
-                }
-            }
-
-            String output = readStream(process.getInputStream());
-            String error = readStream(process.getErrorStream());
-            boolean completed = process.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS);
-            long execTime = System.currentTimeMillis() - execStart;
-
-            if (!completed) {
-                process.destroyForcibly();
-                result.put("status", "TIME_LIMIT_EXCEEDED");
-                result.put("errorMessage", "Execution time exceeded " + TIMEOUT_SECONDS + " seconds");
-            } else if (process.exitValue() != 0) {
-                result.put("status", "RUNTIME_ERROR");
-                result.put("errorMessage", error.isEmpty() ? "Runtime error occurred" : error);
-                result.put("output", output);
-            } else {
-                result.put("status", "SUCCESS");
-                result.put("output", output);
-            }
-
-            result.put("executionTime", execTime);
-
+    private static void deleteQuietly(Path dir) {
+        try (var paths = Files.walk(dir)) {
+            paths.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
         } catch (IOException e) {
-            result.put("status", "ERROR");
-            result.put("errorMessage", "Python not found. Please install Python and ensure it's in system PATH.");
-            return result;
-        } finally {
-            Files.deleteIfExists(sourceFile);
+            log.warn("Could not clean up {}", dir);
         }
-
-        return result;
     }
 
-    private Map<String, Object> executeCpp(String code, String input, String timestamp) throws Exception {
-        Map<String, Object> result = new HashMap<>();
-        Path sourceFile = Paths.get(TEMP_DIR, timestamp + ".cpp");
-        Path exeFile = Paths.get(TEMP_DIR, timestamp + ".exe");
+    // ---------- helpers ----------
 
-        try {
-            Files.writeString(sourceFile, code);
-
-            // Compile
-            ProcessBuilder compileBuilder = new ProcessBuilder("g++", sourceFile.toString(), "-o", exeFile.toString());
-            Process compileProcess;
-            try {
-                compileProcess = compileBuilder.start();
-            } catch (IOException e) {
-                result.put("status", "ERROR");
-                result.put("errorMessage",
-                        "C++ compiler (g++) not found. Please install MinGW or GCC and ensure it's in system PATH.");
-                return result;
-            }
-
-            String compileError = readStream(compileProcess.getErrorStream());
-            boolean compiled = compileProcess.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS);
-
-            if (!compiled || compileProcess.exitValue() != 0) {
-                result.put("status", "COMPILATION_ERROR");
-                result.put("errorMessage", compileError.isEmpty() ? "Compilation failed" : compileError);
-                return result;
-            }
-
-            // Execute
-            long execStart = System.currentTimeMillis();
-            ProcessBuilder runBuilder = new ProcessBuilder(exeFile.toString());
-            Process runProcess = runBuilder.start();
-
-            if (input != null && !input.isEmpty()) {
-                try (OutputStream os = runProcess.getOutputStream()) {
-                    os.write(input.getBytes());
-                    os.flush();
-                }
-            }
-
-            String output = readStream(runProcess.getInputStream());
-            String error = readStream(runProcess.getErrorStream());
-            boolean completed = runProcess.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS);
-            long execTime = System.currentTimeMillis() - execStart;
-
-            if (!completed) {
-                runProcess.destroyForcibly();
-                result.put("status", "TIME_LIMIT_EXCEEDED");
-                result.put("errorMessage", "Execution time exceeded " + TIMEOUT_SECONDS + " seconds");
-            } else if (runProcess.exitValue() != 0) {
-                result.put("status", "RUNTIME_ERROR");
-                result.put("errorMessage", error.isEmpty() ? "Runtime error occurred" : error);
-                result.put("output", output);
-            } else {
-                result.put("status", "SUCCESS");
-                result.put("output", output);
-            }
-
-            result.put("executionTime", execTime);
-
-        } finally {
-            try {
-                Files.deleteIfExists(sourceFile);
-            } catch (Exception e) {
-                // Ignore cleanup errors
-            }
-            try {
-                // Windows may lock the exe file briefly
-                Thread.sleep(100);
-                Files.deleteIfExists(exeFile);
-            } catch (Exception e) {
-                // Ignore cleanup errors - file will be cleaned up later
-            }
+    private static Map<String, Object> result(String status, String output, String error, long millis) {
+        Map<String, Object> r = new HashMap<>();
+        r.put("status", status);
+        if (output != null) {
+            r.put("output", output.trim());
         }
-
-        return result;
+        if (error != null) {
+            r.put("errorMessage", error.trim());
+        }
+        r.put("executionTime", millis);
+        return r;
     }
 
-    private Map<String, Object> executeC(String code, String input, String timestamp) throws Exception {
-        Map<String, Object> result = new HashMap<>();
-        Path sourceFile = Paths.get(TEMP_DIR, timestamp + ".c");
-        Path exeFile = Paths.get(TEMP_DIR, timestamp + ".exe");
-
-        try {
-            Files.writeString(sourceFile, code);
-
-            // Compile
-            ProcessBuilder compileBuilder = new ProcessBuilder("gcc", sourceFile.toString(), "-o", exeFile.toString());
-            Process compileProcess;
-            try {
-                compileProcess = compileBuilder.start();
-            } catch (IOException e) {
-                result.put("status", "ERROR");
-                result.put("errorMessage",
-                        "C compiler (gcc) not found. Please install MinGW or GCC and ensure it's in system PATH.");
-                return result;
+    private static String firstNonBlank(String... values) {
+        for (String v : values) {
+            if (v != null && !v.isBlank()) {
+                return v;
             }
-
-            String compileError = readStream(compileProcess.getErrorStream());
-            boolean compiled = compileProcess.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS);
-
-            if (!compiled || compileProcess.exitValue() != 0) {
-                result.put("status", "COMPILATION_ERROR");
-                result.put("errorMessage", compileError.isEmpty() ? "Compilation failed" : compileError);
-                return result;
-            }
-
-            // Execute
-            long execStart = System.currentTimeMillis();
-            ProcessBuilder runBuilder = new ProcessBuilder(exeFile.toString());
-            Process runProcess = runBuilder.start();
-
-            if (input != null && !input.isEmpty()) {
-                try (OutputStream os = runProcess.getOutputStream()) {
-                    os.write(input.getBytes());
-                    os.flush();
-                }
-            }
-
-            String output = readStream(runProcess.getInputStream());
-            String error = readStream(runProcess.getErrorStream());
-            boolean completed = runProcess.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS);
-            long execTime = System.currentTimeMillis() - execStart;
-
-            if (!completed) {
-                runProcess.destroyForcibly();
-                result.put("status", "TIME_LIMIT_EXCEEDED");
-                result.put("errorMessage", "Execution time exceeded " + TIMEOUT_SECONDS + " seconds");
-            } else if (runProcess.exitValue() != 0) {
-                result.put("status", "RUNTIME_ERROR");
-                result.put("errorMessage", error.isEmpty() ? "Runtime error occurred" : error);
-                result.put("output", output);
-            } else {
-                result.put("status", "SUCCESS");
-                result.put("output", output);
-            }
-
-            result.put("executionTime", execTime);
-
-        } finally {
-            Files.deleteIfExists(sourceFile);
-            Files.deleteIfExists(exeFile);
         }
-
-        return result;
+        return "";
     }
 
-    private String extractJavaClassName(String code) {
-        String[] lines = code.split("\n");
-        for (String line : lines) {
-            if (line.trim().startsWith("public class ")) {
-                String[] parts = line.trim().split("\\s+");
-                if (parts.length >= 3) {
-                    return parts[2].replace("{", "").trim();
-                }
-            }
-        }
-        return null;
+    private static String b64(String s) {
+        return Base64.getEncoder().encodeToString(s.getBytes(StandardCharsets.UTF_8));
     }
 
-    private String readStream(InputStream stream) throws IOException {
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream))) {
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                sb.append(line).append("\n");
-            }
-            return sb.toString().trim();
-        }
+    private static String unb64(Object s) {
+        // Judge0 wraps base64 lines every 60 chars; the MIME decoder accepts that
+        return s == null ? "" : new String(Base64.getMimeDecoder().decode(s.toString()), StandardCharsets.UTF_8);
     }
 }

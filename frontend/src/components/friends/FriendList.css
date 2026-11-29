@@ -86,7 +86,7 @@
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); /* Softer shadow */
   overflow: hidden;
-  font-family: var(--font-family, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue");
+  font-family: var(--font-sans);
   transition: transform 0.2s, box-shadow 0.2s;
   cursor: pointer;
   display: flex;
@@ -139,7 +139,7 @@
 }
 
 .avatar-placeholder {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #cf0f47 0%, #9f0b38 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -251,12 +251,12 @@
 }
 
 .action-btn.accept {
-  background-color: #3b82f6; /* Blue for primary action */
+  background-color: #cf0f47; /* Blue for primary action */
   color: white;
 }
 
 .action-btn.accept:hover {
-  background-color: #2563eb;
+  background-color: #a50c39;
 }
 
 /* Empty State */

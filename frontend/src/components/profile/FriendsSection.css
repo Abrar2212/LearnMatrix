@@ -20,7 +20,7 @@
 .view-all-btn {
   background: none;
   border: none;
-  color: #3b82f6;
+  color: #cf0f47;
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
@@ -30,12 +30,12 @@
 }
 
 .view-all-btn:hover {
-  background-color: #eff6ff;
+  background-color: #fff1f3;
 }
 
 /* Pending Requests Banner */
 .pending-requests-banner {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #cf0f47 0%, #9f0b38 100%);
   color: white;
   padding: 0.75rem 1rem;
   border-radius: 8px;
@@ -106,7 +106,7 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #cf0f47 0%, #9f0b38 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -139,7 +139,7 @@
 }
 
 .find-friends-btn {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #cf0f47 0%, #9f0b38 100%);
   color: white;
   border: none;
   padding: 0.5rem 1rem;
@@ -151,7 +151,6 @@
 }
 
 .find-friends-btn:hover {
-  transform: translateY(-2px);
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 

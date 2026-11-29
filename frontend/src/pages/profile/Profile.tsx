@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { profileService, UserProfile } from '../../services/profileService';
-import Navbar from '../../components/navbar/navbar';
 // SuccessButton removed from this file (edit button removed)
 import PostModal from '../../components/post/PostModal';
 import AddFriendButton from '../../components/friends/AddFriendButton';
@@ -77,7 +76,7 @@ const Profile: React.FC = () => {
           title: '',
           bio: '',
           avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.username || 'user'}`,
-          coverPhoto: 'https://images.unsplash.com/photo-1557683316-973673baf926?w=1200',
+          coverPhoto: '',
           location: '',
           company: '',
           website: '',
@@ -109,44 +108,15 @@ const Profile: React.FC = () => {
     fetchProfile();
   }, [userId]); // Re-fetch when userId changes
 
-  // header/scroll animations
+  // One short, subtle entrance once data is in (the old 1s slide-in made every visit feel slow)
   useEffect(() => {
-    if (loading) return; // Don't animate if still loading
-
-    // Slight delay to ensure DOM is ready
-    const timer = setTimeout(() => {
-      const ctx = gsap.context(() => {
-        // Safe check for refs
-        if (headerRef.current) {
-          gsap.from(headerRef.current, {
-            y: -30,
-            opacity: 0,
-            duration: 0.8,
-            ease: 'power3.out'
-          });
-        }
-
-        const elementsToAnimate = [
-          profileCardRef.current,
-          sidebarRef.current,
-          '.profile-main-column'
-        ].filter(Boolean); // Filter out nulls
-
-        if (elementsToAnimate.length > 0) {
-          gsap.from(elementsToAnimate, {
-            y: 30,
-            opacity: 0,
-            duration: 0.8,
-            stagger: 0.1,
-            ease: 'power3.out',
-            delay: 0.2
-          });
-        }
-      });
-      return () => ctx.revert();
-    }, 100);
-
-    return () => clearTimeout(timer);
+    if (loading || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const targets = [headerRef.current, profileCardRef.current, sidebarRef.current].filter(Boolean);
+    if (targets.length === 0) return;
+    const ctx = gsap.context(() => {
+      gsap.from(targets, { opacity: 0, y: 8, duration: 0.3, stagger: 0.04, ease: 'power2.out' });
+    });
+    return () => ctx.revert();
   }, [loading]); // Re-run when loading finishes
 
 
@@ -185,7 +155,6 @@ const Profile: React.FC = () => {
   if (loading) {
     return (
       <div className="profile-page-container">
-        <Navbar />
         <div className="profile-loading">
           <i className="fas fa-spinner fa-spin"></i>
           <p>Loading profile...</p>
@@ -197,7 +166,6 @@ const Profile: React.FC = () => {
   if (error || !profile) {
     return (
       <div className="profile-page-container">
-        <Navbar />
         <div className="profile-error">
           <div className="error-icon">!</div>
           <h2>Unable to Load Profile</h2>
@@ -214,14 +182,13 @@ const Profile: React.FC = () => {
 
   return (
     <div className="profile-page-container">
-      <Navbar />
 
       <main className="profile-main-content">
         {/* Cover & Avatar Section */}
         <div ref={headerRef} className="profile-header-section">
           <div
             className="cover-photo"
-            style={{ backgroundImage: profile.coverPhoto ? `url(${profile.coverPhoto})` : 'none' }}
+            style={profile.coverPhoto ? { backgroundImage: `url(${profile.coverPhoto})` } : undefined}
           >
             {!profile.coverPhoto && <div className="cover-gradient"></div>}
           </div>

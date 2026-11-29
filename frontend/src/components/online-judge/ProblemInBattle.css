@@ -1,7 +1,7 @@
 .battle-page {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: calc(100vh - 64px);
   background: white;
 }
 
@@ -60,7 +60,7 @@
   gap: 0.4rem;
   font-size: 1.1rem;
   font-weight: 700;
-  font-family: "Courier New", monospace;
+  font-family: var(--font-mono);
   background: #f3f4f6;
   padding: 0.4rem 0.8rem;
   border-radius: 8px;
@@ -90,7 +90,6 @@
 .end-battle-btn:hover:not(:disabled) {
   background: #000000;
   color: #ffffff;
-  transform: translateY(-1px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
 }
 
@@ -100,7 +99,7 @@
 }
 
 .back-to-battles-btn {
-  background: #10b981;
+  background: #e11d48;
   color: #ffffff;
   padding: 0.5rem 1rem;
   border-radius: 8px;
@@ -112,9 +111,8 @@
 }
 
 .back-to-battles-btn:hover {
-  background: #059669;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(16, 185, 129, 0.4);
+  background: #cf0f47;
+  box-shadow: 0 4px 8px rgba(225, 29, 72, 0.4);
 }
 
 .problem-workspace {

@@ -4,7 +4,6 @@ import EmojiPicker, { EmojiClickData } from 'emoji-picker-react';
 import { socketService, ChatMessage } from '../../services/socketService';
 import { chatService } from '../../services/chatService';
 import { authService } from '../../services/authService';
-import Navbar from '../../components/navbar/navbar';
 import './Chat.css';
 
 
@@ -38,8 +37,11 @@ const ChatPage = () => {
         setCurrentUser(user);
         const token = localStorage.getItem('accessToken');
 
-        if (user && token && !socketService.isConnected()) {
-            socketService.connect(user.username, token, (msg) => {
+        // Always register the listener: the navbar may already have opened the shared connection
+        let removeListener = () => { };
+        if (user && token) {
+            socketService.connect(user.username, token);
+            removeListener = socketService.addMessageListener((msg) => {
                 // Use ref to get current recipient value
                 const currentRecipient = recipientRef.current;
 
@@ -77,6 +79,8 @@ const ChatPage = () => {
         if (user) {
             fetchConversations(user.username);
         }
+
+        return removeListener;
     }, []); // Only run once on mount
 
     const fetchConversations = async (username: string) => {
@@ -274,7 +278,6 @@ const ChatPage = () => {
 
     return (
         <div className="chat-page-container">
-            <Navbar />
 
             <main className="chat-main-content">
                 <aside className="chat-sidebar">

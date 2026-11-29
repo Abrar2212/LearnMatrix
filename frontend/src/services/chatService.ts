@@ -1,7 +1,8 @@
 import axios from 'axios';
 import { ChatMessage } from './socketService';
+import { config } from '../config/config';
 
-const API_BASE_URL = 'http://localhost:8080/api/chat';
+const API_BASE_URL = `${config.apiBaseUrl}/chat`;
 
 export const chatService = {
     getChatHistory: async (user1: string, user2: string): Promise<ChatMessage[]> => {
@@ -35,12 +36,12 @@ export const chatService = {
     },
 
     getFileUrl: (fileName: string) => {
-        return `http://localhost:8080${fileName}`;
+        return `${config.backendBaseUrl}${fileName}`;
     },
 
     searchUsers: async (query: string): Promise<any[]> => {
         const token = localStorage.getItem('accessToken');
-        const response = await axios.get(`http://localhost:8080/api/search?q=${query}`, {
+        const response = await axios.get(`${config.apiBaseUrl}/search?q=${encodeURIComponent(query)}`, {
             headers: { Authorization: `Bearer ${token}` }
         });
         return response.data.users;
