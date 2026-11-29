@@ -1,5 +1,7 @@
 package com.learnmatrix.dto;
 
+import java.time.LocalDateTime;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -19,5 +21,5 @@ public class NotificationDTO {
     private Long entityId;
     private String message; // Notification message
     private Boolean isRead;
-    private String createdAt;
+    private LocalDateTime createdAt;
 }

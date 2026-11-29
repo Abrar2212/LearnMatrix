@@ -208,10 +208,10 @@ public class ContributorProblemService {
             dto.setCreatedAt(problem.getCreatedAt());
         }
         if (problem.getUpdatedAt() != null) {
-            dto.setUpdatedAt(problem.getUpdatedAt().toString());
+            dto.setUpdatedAt(problem.getUpdatedAt());
         }
         if (problem.getApprovedAt() != null) {
-            dto.setApprovedAt(problem.getApprovedAt().toString());
+            dto.setApprovedAt(problem.getApprovedAt());
         }
 
         dto.setTags(new ArrayList<>());

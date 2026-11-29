@@ -30,8 +30,8 @@ public class ContributorProblemDTO {
     private String status;
     private String rejectionReason;
     private LocalDateTime createdAt;
-    private String updatedAt;
-    private String approvedAt;
+    private LocalDateTime updatedAt;
+    private LocalDateTime approvedAt;
 
     @Data
     @NoArgsConstructor

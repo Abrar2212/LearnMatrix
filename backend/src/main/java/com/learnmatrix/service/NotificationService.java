@@ -116,7 +116,7 @@ public class NotificationService {
         dto.setEntityId(notification.getEntityId());
         dto.setMessage(notification.getMessage());
         dto.setIsRead(notification.getIsRead());
-        dto.setCreatedAt(notification.getCreatedAt().toString());
+        dto.setCreatedAt(notification.getCreatedAt());
 
         // Fetch actor information
         userRepository.findById(notification.getActorId()).ifPresent(actor -> {
