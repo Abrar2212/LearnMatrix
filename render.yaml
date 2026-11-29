@@ -5,7 +5,7 @@ services:
   - type: web
     name: learnmatrix-api
     runtime: docker
-    plan: free
+    plan: starter # paid: 5x the CPU of free and never sleeps; "free" here would downgrade it on the next Blueprint sync
     region: singapore # closest Render region to the Aiven MySQL server (Bengaluru)
     branch: main
     dockerfilePath: ./backend/Dockerfile
@@ -30,6 +30,8 @@ services:
         value: https://learnmatrix-web.onrender.com
       - key: CORS_ORIGINS
         value: https://learnmatrix-web.onrender.com
+      - key: JUDGE0_URL # free public Judge0 server, no API key needed
+        value: https://ce.judge0.com
 
   - type: web
     name: learnmatrix-web
