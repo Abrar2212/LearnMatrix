@@ -1,7 +1,6 @@
 import { forwardRef } from 'react';
 import FriendsSection from './FriendsSection';
 
-// Define UserProfile type here if the service file does not exist
 export type UserProfile = {
   id: string;
   stats?: {
@@ -9,6 +8,13 @@ export type UserProfile = {
     totalSubmissions: number;
     acceptanceRate: number;
     contestRating?: number;
+    score?: number;
+    totalXp?: number;
+    rank?: number;
+    totalBattles?: number;
+    battleWins?: number;
+    battleLosses?: number;
+    battleDraws?: number;
   };
   skills?: string[];
   company?: string;
@@ -21,21 +27,65 @@ type Props = {
 };
 
 const ProfileSidebar = forwardRef<HTMLDivElement, Props>(({ profile, isOwnProfile = false }, ref) => {
+  const score = profile.stats?.score ?? profile.stats?.contestRating ?? 0;
+  const rank = profile.stats?.rank ?? 1;
+  const wins = profile.stats?.battleWins ?? 0;
+  const losses = profile.stats?.battleLosses ?? 0;
+  const draws = profile.stats?.battleDraws ?? 0;
+  const totalBattles = profile.stats?.totalBattles ?? wins + losses + draws;
+
   return (
     <div ref={ref} className="profile-sidebar">
       <FriendsSection userId={profile.id} isOwnProfile={isOwnProfile} />
-      
+
       {profile.stats && (
         <div className="info-card stats-card">
           <h3>Statistics</h3>
           <div className="stats-list">
             <div className="stat-item">
               <div className="stat-header">
+                <span className="stat-label">Battle Score (Rank #{rank})</span>
+                <span className="stat-value" style={{ color: '#cf0f47' }}>
+                  {score} pts
+                </span>
+              </div>
+              <div className="progress-bar">
+                <div
+                  className="progress-fill rating"
+                  style={{ width: `${Math.min((score / 500) * 100, 100)}%` }}
+                ></div>
+              </div>
+            </div>
+
+            <div className="stat-item">
+              <div className="stat-header">
+                <span className="stat-label">Battle Record ({totalBattles})</span>
+                <span className="stat-value" style={{ fontSize: '0.95rem' }}>
+                  <span style={{ color: '#047857' }}>{wins}W</span> ·{' '}
+                  <span style={{ color: '#b91c1c' }}>{losses}L</span> ·{' '}
+                  <span style={{ color: '#b45309' }}>{draws}D</span>
+                </span>
+              </div>
+              <div className="progress-bar">
+                <div
+                  className="progress-fill acceptance"
+                  style={{
+                    width: `${totalBattles > 0 ? Math.min((wins / totalBattles) * 100, 100) : 0}%`,
+                  }}
+                ></div>
+              </div>
+            </div>
+
+            <div className="stat-item">
+              <div className="stat-header">
                 <span className="stat-label">Problems Solved</span>
                 <span className="stat-value">{profile.stats.problemsSolved}</span>
               </div>
               <div className="progress-bar">
-                <div className="progress-fill" style={{ width: `${Math.min((profile.stats.problemsSolved / 100) * 100, 100)}%` }}></div>
+                <div
+                  className="progress-fill"
+                  style={{ width: `${Math.min((profile.stats.problemsSolved / 100) * 100, 100)}%` }}
+                ></div>
               </div>
             </div>
 
@@ -45,7 +95,12 @@ const ProfileSidebar = forwardRef<HTMLDivElement, Props>(({ profile, isOwnProfil
                 <span className="stat-value">{profile.stats.totalSubmissions}</span>
               </div>
               <div className="progress-bar">
-                <div className="progress-fill" style={{ width: `${Math.min((profile.stats.totalSubmissions / 200) * 100, 100)}%` }}></div>
+                <div
+                  className="progress-fill"
+                  style={{
+                    width: `${Math.min((profile.stats.totalSubmissions / 200) * 100, 100)}%`,
+                  }}
+                ></div>
               </div>
             </div>
 
@@ -55,17 +110,10 @@ const ProfileSidebar = forwardRef<HTMLDivElement, Props>(({ profile, isOwnProfil
                 <span className="stat-value">{profile.stats.acceptanceRate}%</span>
               </div>
               <div className="progress-bar">
-                <div className="progress-fill acceptance" style={{ width: `${profile.stats.acceptanceRate}%` }}></div>
-              </div>
-            </div>
-
-            <div className="stat-item">
-              <div className="stat-header">
-                <span className="stat-label">Contest Rating</span>
-                <span className="stat-value">{profile.stats.contestRating || 0}</span>
-              </div>
-              <div className="progress-bar">
-                <div className="progress-fill rating" style={{ width: `${Math.min((profile.stats.contestRating || 0) / 1000 * 100, 100)}%` }}></div>
+                <div
+                  className="progress-fill acceptance"
+                  style={{ width: `${profile.stats.acceptanceRate}%` }}
+                ></div>
               </div>
             </div>
           </div>
@@ -77,7 +125,9 @@ const ProfileSidebar = forwardRef<HTMLDivElement, Props>(({ profile, isOwnProfil
         {profile.skills && profile.skills.length > 0 ? (
           <div className="skills-container">
             {profile.skills.map((skill, idx) => (
-              <span key={idx} className="skill-badge">{skill}</span>
+              <span key={idx} className="skill-badge">
+                {skill}
+              </span>
             ))}
           </div>
         ) : (

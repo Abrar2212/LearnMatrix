@@ -54,6 +54,48 @@ public class Battle {
     @Column(name = "opponent_xp_earned")
     private Integer opponentXpEarned = 0;
 
+    @Column(name = "challenger_score_change")
+    private Integer challengerScoreChange = 0;
+
+    @Column(name = "opponent_score_change")
+    private Integer opponentScoreChange = 0;
+
+    @Column(name = "challenger_submission_count")
+    private Integer challengerSubmissionCount = 0;
+
+    @Column(name = "opponent_submission_count")
+    private Integer opponentSubmissionCount = 0;
+
+    @Column(name = "challenger_best_score")
+    private Double challengerBestScore = 0.0;
+
+    @Column(name = "opponent_best_score")
+    private Double opponentBestScore = 0.0;
+
+    @Column(name = "challenger_tests_passed")
+    private Integer challengerTestsPassed = 0;
+
+    @Column(name = "opponent_tests_passed")
+    private Integer opponentTestsPassed = 0;
+
+    @Column(name = "total_test_cases")
+    private Integer totalTestCases = 0;
+
+    @Column(name = "challenger_execution_time")
+    private Integer challengerExecutionTime;
+
+    @Column(name = "opponent_execution_time")
+    private Integer opponentExecutionTime;
+
+    @Column(name = "challenger_memory_used")
+    private Integer challengerMemoryUsed;
+
+    @Column(name = "opponent_memory_used")
+    private Integer opponentMemoryUsed;
+
+    @Column(name = "win_reason", length = 255)
+    private String winReason;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
 

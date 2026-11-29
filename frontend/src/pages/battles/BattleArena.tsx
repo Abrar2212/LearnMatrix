@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import battleService, { Battle } from '../../services/battleService';
+import battleService, { Battle, getBattleScoreStakes, notifyScoreUpdated } from '../../services/battleService';
 import { profileService } from '../../services/profileService';
 import BattleResultsModal from '../../components/battle/BattleResultsModal';
 import Footer from '../home/footer/footer';
@@ -149,6 +149,7 @@ const BattleArena: React.FC = () => {
           if (pollingIntervalRef.current) {
             clearInterval(pollingIntervalRef.current);
           }
+          notifyScoreUpdated();
           setBattle(updatedBattle);
           setShowResults(true);
         } else if (updatedBattle.status === 'ACTIVE' && !challengerId) {
@@ -281,7 +282,9 @@ const BattleArena: React.FC = () => {
             </div>
             <div className="participant-info">
               <h3>{battle.challengerUsername}</h3>
-              <span className="badge challenger-badge">Challenger</span>
+              <span className="badge challenger-badge">
+                Challenger · {battle.challengerCurrentScore ?? 0} pts
+              </span>
             </div>
             <div className={`status-indicator ${currentUserId === battle.challengerId || bothPlayersReady ? 'ready' : 'waiting'}`}>
               {currentUserId === battle.challengerId || bothPlayersReady ? (
@@ -306,7 +309,9 @@ const BattleArena: React.FC = () => {
             </div>
             <div className="participant-info">
               <h3>{battle.opponentUsername || 'Waiting...'}</h3>
-              <span className="badge opponent-badge">Opponent</span>
+              <span className="badge opponent-badge">
+                Opponent{battle.opponentUsername ? ` · ${battle.opponentCurrentScore ?? 0} pts` : ''}
+              </span>
             </div>
             <div className={`status-indicator ${battle.opponentId && (currentUserId === battle.opponentId || bothPlayersReady) ? 'ready' : 'waiting'}`}>
               {battle.opponentId && (currentUserId === battle.opponentId || bothPlayersReady) ? (
@@ -332,18 +337,23 @@ const BattleArena: React.FC = () => {
             <p className="sub-waiting-text">Please wait while the other player joins...</p>
           )}
 
-          {battle.status === 'PENDING' && (
-            <div className="battle-details">
-              <div className="detail-item">
-                <i className="fas fa-clock"></i>
-                <span>Time Limit: {battle.timeLimit} minutes</span>
+          {battle.status === 'PENDING' && (() => {
+            const stakes = getBattleScoreStakes(battle.problemDifficulty, battle.battleType);
+            return (
+              <div className="battle-details">
+                <div className="detail-item">
+                  <i className="fas fa-clock"></i>
+                  <span>Time Limit: {battle.timeLimit} minutes</span>
+                </div>
+                <div className="detail-item">
+                  <i className="fas fa-trophy"></i>
+                  <span>
+                    Win: +{stakes.win} pts · Loss: {stakes.loss} pts
+                  </span>
+                </div>
               </div>
-              <div className="detail-item">
-                <i className="fas fa-trophy"></i>
-                <span>XP on the line!</span>
-              </div>
-            </div>
-          )}
+            );
+          })()}
         </div>
 
         <div className="battle-actions">

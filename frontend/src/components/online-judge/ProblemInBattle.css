@@ -48,6 +48,36 @@
   font-size: 1rem;
 }
 
+.battle-live-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f4f4f5;
+  color: #111111;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.live-pill.stakes-pill {
+  background: #fff1f3;
+  color: #cf0f47;
+  font-weight: 700;
+}
+
+.live-pill.opponent-pill {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
 .timer-section {
   display: flex;
   align-items: center;

@@ -212,11 +212,30 @@ const Profile: React.FC = () => {
                 </span>
               </h1>
               <p className="profile-title">{profile.title || 'LearnMatrix Member'}</p>
-              {profile.location && (
-                <p className="profile-location">
-                  <LocationIcon /> {profile.location}
-                </p>
-              )}
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', marginTop: '8px' }}>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '4px 12px',
+                    borderRadius: '999px',
+                    background: '#fff1f3',
+                    border: '1px solid #fecdd3',
+                    color: '#cf0f47',
+                    fontSize: '0.85rem',
+                    fontWeight: 800,
+                  }}
+                >
+                  <i className="fas fa-trophy" aria-hidden="true"></i>
+                  Score: {profile.stats?.score ?? 0} pts · Rank #{profile.stats?.rank ?? 1}
+                </span>
+                {profile.location && (
+                  <p className="profile-location" style={{ margin: 0 }}>
+                    <LocationIcon /> {profile.location}
+                  </p>
+                )}
+              </div>
             </div>
 
             {/* Add Friend Button - Only show if viewing another user's profile */}

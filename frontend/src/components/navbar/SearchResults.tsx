@@ -76,7 +76,10 @@ const SearchResults: React.FC<SearchResultsProps> = ({ users, problems, onClose,
               </div>
               <div className="user-info">
                 <div className="user-name">{user.fullName}</div>
-                <div className="user-username">@{user.username}</div>
+                <div className="user-username">
+                  @{user.username}
+                  {user.score !== undefined ? ` · ${user.score} pts` : ''}
+                </div>
                 {user.title && <div className="user-title">{user.title}</div>}
               </div>
             </div>

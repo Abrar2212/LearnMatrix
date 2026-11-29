@@ -52,6 +52,13 @@ export interface UserProfile {
     totalSubmissions: number;
     acceptanceRate: number;
     contestRating?: number;
+    score?: number;
+    totalXp?: number;
+    rank?: number;
+    totalBattles?: number;
+    battleWins?: number;
+    battleLosses?: number;
+    battleDraws?: number;
   };
 }
 
@@ -349,7 +356,14 @@ class ProfileService {
         problemsSolved: 0,
         totalSubmissions: 0,
         acceptanceRate: 0,
-        contestRating: 0
+        contestRating: 0,
+        score: 0,
+        totalXp: 0,
+        rank: 1,
+        totalBattles: 0,
+        battleWins: 0,
+        battleLosses: 0,
+        battleDraws: 0
       }
     };
   }

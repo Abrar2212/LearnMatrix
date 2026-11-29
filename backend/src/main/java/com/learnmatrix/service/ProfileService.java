@@ -1,5 +1,6 @@
 package com.learnmatrix.service;
 
+import com.learnmatrix.battle.repository.BattleRepository;
 import com.learnmatrix.dto.ProfileDTO;
 import com.learnmatrix.entity.User;
 import com.learnmatrix.repository.UserRepository;
@@ -21,6 +22,7 @@ public class ProfileService {
 
     private final UserRepository userRepository;
     private final SubmissionRepository submissionRepository;
+    private final BattleRepository battleRepository;
 
     @Transactional(readOnly = true)
     public ProfileDTO getProfileById(Long userId) {
@@ -159,6 +161,19 @@ public class ProfileService {
         long problemsSolved = submissionRepository.countDistinctProblemsSolvedByUser(userId);
         double acceptanceRate = totalSubmissions > 0 ? (double) acceptedSubmissions / totalSubmissions * 100 : 0.0;
 
+        int userScore = user.getScore() != null ? user.getScore() : 0;
+        int totalXp = user.getTotalXp() != null ? user.getTotalXp() : 0;
+        Long rankLong = userRepository.findUserRankByScore(userScore);
+        int rank = rankLong != null && rankLong > 0 ? rankLong.intValue() : 1;
+        Long totalBattlesLong = battleRepository.countCompletedBattlesByUser(userId);
+        Long battleWinsLong = battleRepository.countWinsByUser(userId);
+        Long battleLossesLong = battleRepository.countLossesByUser(userId);
+        Long battleDrawsLong = battleRepository.countDrawsByUser(userId);
+        int totalBattles = totalBattlesLong != null ? totalBattlesLong.intValue() : 0;
+        int battleWins = battleWinsLong != null ? battleWinsLong.intValue() : 0;
+        int battleLosses = battleLossesLong != null ? battleLossesLong.intValue() : 0;
+        int battleDraws = battleDrawsLong != null ? battleDrawsLong.intValue() : 0;
+
         return ProfileDTO.builder()
                 .id(user.getUserId())
                 .username(user.getUsername())
@@ -188,7 +203,14 @@ public class ProfileService {
                         .problemsSolved((int) problemsSolved)
                         .totalSubmissions((int) totalSubmissions)
                         .acceptanceRate(Math.round(acceptanceRate * 10.0) / 10.0)
-                        .contestRating(user.getTotalXp() != null ? user.getTotalXp() : 0)
+                        .contestRating(userScore)
+                        .score(userScore)
+                        .totalXp(totalXp)
+                        .rank(rank)
+                        .totalBattles(totalBattles)
+                        .battleWins(battleWins)
+                        .battleLosses(battleLosses)
+                        .battleDraws(battleDraws)
                         .build())
                 .build();
     }

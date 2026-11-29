@@ -103,7 +103,13 @@ export default function Dashboard() {
     problemsSolved: 0,
     totalSubmissions: 0,
     acceptanceRate: 0,
-    contestRating: 0
+    contestRating: 0,
+    score: 0,
+    rank: 1,
+    totalBattles: 0,
+    battleWins: 0,
+    battleLosses: 0,
+    battleDraws: 0,
   };
 
 
@@ -136,6 +142,36 @@ export default function Dashboard() {
 
         {/* Stats Cards Grid */}
         <div className="stats-grid">
+          <div
+            className="stat-card battle-score-card"
+            onClick={() => navigate('/leaderboard')}
+            style={{ cursor: 'pointer' }}
+          >
+            <div className="stat-icon">
+              <i className="fas fa-star"></i>
+            </div>
+            <div className="stat-content">
+              <h3>{stats.score ?? 0} pts</h3>
+              <p>Battle Score · Rank #{stats.rank ?? 1}</p>
+            </div>
+          </div>
+
+          <div
+            className="stat-card battle-wins"
+            onClick={() => navigate('/battles?tab=all')}
+            style={{ cursor: 'pointer' }}
+          >
+            <div className="stat-icon">
+              <i className="fas fa-trophy"></i>
+            </div>
+            <div className="stat-content">
+              <h3>{stats.battleWins ?? 0}</h3>
+              <p>
+                Battle Wins ({stats.battleWins ?? 0}W/{stats.battleLosses ?? 0}L/{stats.battleDraws ?? 0}D)
+              </p>
+            </div>
+          </div>
+
           <div className="stat-card problems-solved">
             <div className="stat-icon">
               <i className="fas fa-code"></i>
@@ -153,16 +189,6 @@ export default function Dashboard() {
             <div className="stat-content">
               <h3>{stats.acceptanceRate.toFixed(1)}%</h3>
               <p>Acceptance Rate</p>
-            </div>
-          </div>
-
-          <div className="stat-card battle-wins">
-            <div className="stat-icon">
-              <i className="fas fa-trophy"></i>
-            </div>
-            <div className="stat-content">
-              <h3>{stats.contestRating || 0}</h3>
-              <p>Battle Wins</p>
             </div>
           </div>
 
@@ -242,6 +268,10 @@ export default function Dashboard() {
               <button onClick={() => navigate('/battles')} className="action-card">
                 <i className="fas fa-gamepad"></i>
                 <span>Start Battle</span>
+              </button>
+              <button onClick={() => navigate('/leaderboard')} className="action-card">
+                <i className="fas fa-trophy"></i>
+                <span>Leaderboard</span>
               </button>
               <button onClick={async () => {
                 try {

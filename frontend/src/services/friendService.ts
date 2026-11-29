@@ -14,6 +14,7 @@ export interface Friend {
   createdAt: string;
   updatedAt?: string;
   isRequester: boolean;
+  score?: number;
 }
 
 export interface FriendNotification {

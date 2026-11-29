@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import battleService, { Battle } from '../../services/battleService';
+import battleService, { Battle, getBattleScoreStakes } from '../../services/battleService';
 import { onlineJudgeService, Problem } from '../../services/onlineJudgeService';
 import friendService, { Friend } from '../../services/friendService';
 import { profileService } from '../../services/profileService';
@@ -294,6 +294,43 @@ const CreateBattle: React.FC = () => {
               </div>
             </div>
 
+            {/* Score Stakes Preview */}
+            {selectedProblem && (() => {
+              const chosenProblem = problems.find((p) => p.problemId === selectedProblem);
+              const stakes = getBattleScoreStakes(chosenProblem?.difficulty, battleType);
+              return (
+                <div
+                  style={{
+                    padding: '14px 16px',
+                    borderRadius: '10px',
+                    background: '#fafafa',
+                    border: '1px solid #e5e5e5',
+                    marginBottom: '16px',
+                    fontSize: '0.85rem',
+                  }}
+                >
+                  <div style={{ fontWeight: 700, color: '#111111', marginBottom: '6px' }}>
+                    <i className="fas fa-trophy" style={{ color: '#cf0f47', marginRight: '6px' }}></i>
+                    Battle Score Stakes ({chosenProblem?.difficulty || 'MEDIUM'})
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', color: '#404040' }}>
+                    <span>
+                      Win: <strong style={{ color: '#047857' }}>+{stakes.win} pts</strong>
+                      {stakes.firstTryBonus ? ` (+${stakes.firstTryBonus} 1st-try AC bonus)` : ''}
+                    </span>
+                    <span>
+                      Loss: <strong style={{ color: '#b91c1c' }}>{stakes.loss} pts</strong>
+                    </span>
+                    {battleType === 'FRIEND' && (
+                      <span>
+                        Draw Tie-Breakers: <strong>Test Score → Fewer Submissions → Runtime → Memory</strong>
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+
             {/* Opponent ID (only for FRIEND battles) */}
             {battleType === 'FRIEND' && (
               <div className="form-group">
@@ -325,7 +362,9 @@ const CreateBattle: React.FC = () => {
                         >
                           <div className="friend-select-info">
                             <strong>{f.fullName}</strong>
-                            <span className="username">@{f.username}</span>
+                            <span className="username">
+                              @{f.username} · {f.score ?? 0} pts
+                            </span>
                           </div>
                           <div className="friend-select-action">
                             {selectedFriend && selectedFriend.userId === f.userId ? 'Selected' : 'Select'}
