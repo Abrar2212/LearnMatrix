@@ -683,6 +683,7 @@ public class BattleService {
     public List<LeaderboardEntryDTO> getLeaderboard(int limit) {
         int safeLimit = Math.min(Math.max(limit, 1), 100);
         List<User> topUsers = userRepository.findLeaderboardUsers(PageRequest.of(0, safeLimit));
+        var results = battleRepository.countResultsByUsers(topUsers.stream().map(User::getUserId).toList());
 
         List<LeaderboardEntryDTO> entries = new ArrayList<>(topUsers.size());
         for (int i = 0; i < topUsers.size(); i++) {
@@ -690,10 +691,8 @@ public class BattleService {
             Long uid = u.getUserId();
             int score = u.getScore() != null ? u.getScore() : 0;
             int totalXp = u.getTotalXp() != null ? u.getTotalXp() : 0;
-            int totalBattles = safeInt(battleRepository.countCompletedBattlesByUser(uid));
-            int wins = safeInt(battleRepository.countWinsByUser(uid));
-            int losses = safeInt(battleRepository.countLossesByUser(uid));
-            int draws = safeInt(battleRepository.countDrawsByUser(uid));
+            BattleRepository.Results r = results.getOrDefault(uid, BattleRepository.Results.NONE);
+            int totalBattles = r.total(), wins = r.wins(), losses = r.losses(), draws = r.draws();
             double winRate = totalBattles > 0 ? roundOneDecimal((wins * 100.0) / totalBattles) : 0.0;
 
             entries.add(LeaderboardEntryDTO.builder()
@@ -722,10 +721,8 @@ public class BattleService {
         int score = user.getScore() != null ? user.getScore() : 0;
         int totalXp = user.getTotalXp() != null ? user.getTotalXp() : 0;
         int rank = safeInt(userRepository.findUserRankByScore(score));
-        int totalBattles = safeInt(battleRepository.countCompletedBattlesByUser(userId));
-        int wins = safeInt(battleRepository.countWinsByUser(userId));
-        int losses = safeInt(battleRepository.countLossesByUser(userId));
-        int draws = safeInt(battleRepository.countDrawsByUser(userId));
+        BattleRepository.Results r = battleRepository.countResultsByUser(userId);
+        int totalBattles = r.total(), wins = r.wins(), losses = r.losses(), draws = r.draws();
         double winRate = totalBattles > 0 ? roundOneDecimal((wins * 100.0) / totalBattles) : 0.0;
 
         return BattleStatsDTO.builder()

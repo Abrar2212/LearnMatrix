@@ -26,6 +26,8 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
+        # Load related rows (e.g. every listed user's roles) in batches, not one query per row: each query crosses to the remote DB
+        default_batch_fetch_size: 50
 
   security:
     oauth2:

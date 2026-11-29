@@ -206,14 +206,8 @@ public class ProfileService {
         int totalXp = user.getTotalXp() != null ? user.getTotalXp() : 0;
         Long rankLong = userRepository.findUserRankByScore(userScore);
         int rank = rankLong != null && rankLong > 0 ? rankLong.intValue() : 1;
-        Long totalBattlesLong = battleRepository.countCompletedBattlesByUser(userId);
-        Long battleWinsLong = battleRepository.countWinsByUser(userId);
-        Long battleLossesLong = battleRepository.countLossesByUser(userId);
-        Long battleDrawsLong = battleRepository.countDrawsByUser(userId);
-        int totalBattles = totalBattlesLong != null ? totalBattlesLong.intValue() : 0;
-        int battleWins = battleWinsLong != null ? battleWinsLong.intValue() : 0;
-        int battleLosses = battleLossesLong != null ? battleLossesLong.intValue() : 0;
-        int battleDraws = battleDrawsLong != null ? battleDrawsLong.intValue() : 0;
+        BattleRepository.Results battles = battleRepository.countResultsByUser(userId);
+        int totalBattles = battles.total(), battleWins = battles.wins(), battleLosses = battles.losses(), battleDraws = battles.draws();
 
         return ProfileDTO.builder()
                 .id(user.getUserId())
