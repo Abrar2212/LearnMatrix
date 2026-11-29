@@ -36,7 +36,7 @@
   position: absolute;
   top: 2px;
   right: 2px;
-  background: #ef4444;
+  background: #09090b;
   color: white;
   font-size: 0.625rem;
   font-weight: 700;
@@ -46,7 +46,7 @@
   text-align: center;
   line-height: 1;
   border: 2px solid white;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
 }
 
 .notifications-dropdown {
@@ -83,9 +83,9 @@
 .mark-all-read {
   background: none;
   border: none;
-  color: #cf0f47;
+  color: #09090b;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
@@ -93,7 +93,7 @@
 }
 
 .mark-all-read:hover {
-  background: #fff1f3;
+  background: #f4f4f5;
 }
 
 .notifications-list {
@@ -115,11 +115,11 @@
 }
 
 .notification-item.unread {
-  background: #fff1f3;
+  background: #f4f4f5;
 }
 
 .notification-item.unread:hover {
-  background: #ffe4e8;
+  background: #e4e4e7;
 }
 
 .notification-avatar {
@@ -137,7 +137,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #cf0f47 0%, #9f0b38 100%);
+  background: #09090b;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -42,20 +42,18 @@ const BattleHistory: React.FC = () => {
     return battle.winnerId === Number(currentUser?.id) ? 'Victory' : 'Defeat';
   };
 
-  const getResultColor = (result: string) => {
+  const getResultStyle = (result: string): React.CSSProperties => {
     switch (result) {
       case 'Victory':
       case 'Solved':
-        return '#10b981';
+        return { background: '#09090b', color: '#ffffff', border: '1px solid #09090b' };
       case 'Defeat':
       case 'Unsolved':
-        return '#ef4444';
+        return { background: '#f4f4f5', color: '#3f3f46', border: '1px dashed #71717a' };
       case 'Draw':
-        return '#f59e0b';
-      case 'PENDING':
-        return '#9ca3af';
+        return { background: '#ffffff', color: '#09090b', border: '1px solid #09090b' };
       default:
-        return '#6b7280';
+        return { background: '#f4f4f5', color: '#52525b', border: '1px solid #e4e4e7' };
     }
   };
 
@@ -103,8 +101,8 @@ const BattleHistory: React.FC = () => {
             Battle History
           </h2>
           {currentUser?.stats && (
-            <p style={{ margin: '4px 0 0', fontSize: '0.875rem', color: '#5c5c5c' }}>
-              Current Score: <strong style={{ color: '#cf0f47' }}>{currentUser.stats.score ?? 0} pts</strong>{' '}
+            <p style={{ margin: '4px 0 0', fontSize: '0.875rem', color: '#52525b' }}>
+              Current Score: <strong style={{ color: '#09090b' }}>{currentUser.stats.score ?? 0} pts</strong>{' '}
               · Rank #{currentUser.stats.rank ?? 1} · {currentUser.stats.battleWins ?? 0}W /{' '}
               {currentUser.stats.battleLosses ?? 0}L / {currentUser.stats.battleDraws ?? 0}D
             </p>
@@ -223,9 +221,10 @@ const BattleHistory: React.FC = () => {
                       style={{
                         padding: '14px 16px',
                         fontWeight: 700,
-                        fontSize: '0.875rem',
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '0.85rem',
                         color:
-                          scoreDelta > 0 ? '#047857' : scoreDelta < 0 ? '#b91c1c' : '#6b7280',
+                          scoreDelta > 0 ? '#09090b' : scoreDelta < 0 ? '#52525b' : '#71717a',
                       }}
                     >
                       {battle.status === 'COMPLETED'
@@ -235,12 +234,12 @@ const BattleHistory: React.FC = () => {
                     <td style={{ padding: '14px 16px' }}>
                       <span
                         style={{
-                          color: getResultColor(result),
-                          fontWeight: 600,
+                          ...getResultStyle(result),
+                          fontWeight: 700,
+                          fontFamily: 'var(--font-mono)',
                           padding: '4px 10px',
-                          borderRadius: '20px',
-                          background: `${getResultColor(result)}15`,
-                          fontSize: '0.8rem',
+                          borderRadius: '999px',
+                          fontSize: '0.75rem',
                         }}
                       >
                         {result}

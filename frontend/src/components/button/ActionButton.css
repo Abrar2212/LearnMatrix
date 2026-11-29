@@ -1,9 +1,9 @@
 .action-btn {
   padding: 6px 16px;
   font-size: 13px;
-  font-weight: 500;
-  border-radius: 4px;
-  border: none;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid transparent;
   cursor: pointer;
   transition: all 0.2s ease;
   font-family: inherit;
@@ -20,162 +20,63 @@
   pointer-events: none;
 }
 
-/* Contained variants */
-.action-btn-contained.action-btn-primary {
-  background: #cf0f47;
-  color: white;
+.action-btn-contained.action-btn-primary,
+.action-btn-contained.action-btn-success {
+  background: #09090b;
+  color: #ffffff;
+  border-color: #09090b;
 }
 
-.action-btn-contained.action-btn-primary:hover:not(:disabled) {
-  background: #a50c39;
+.action-btn-contained.action-btn-primary:hover:not(:disabled),
+.action-btn-contained.action-btn-success:hover:not(:disabled) {
+  background: #27272a;
 }
 
 .action-btn-contained.action-btn-secondary {
-  background: #64748b;
-  color: white;
+  background: #3f3f46;
+  color: #ffffff;
 }
 
 .action-btn-contained.action-btn-secondary:hover:not(:disabled) {
-  background: #475569;
-}
-
-.action-btn-contained.action-btn-success {
-  background: #2cbb5d;
-  color: white;
-}
-
-.action-btn-contained.action-btn-success:hover:not(:disabled) {
-  background: #26a54e;
+  background: #18181b;
 }
 
 .action-btn-contained.action-btn-error {
-  background: #ef4444;
-  color: white;
+  background: #ffffff;
+  color: #09090b;
+  border-color: #09090b;
 }
 
 .action-btn-contained.action-btn-error:hover:not(:disabled) {
-  background: #dc2626;
+  background: #09090b;
+  color: #ffffff;
 }
 
-/* Outlined variants */
 .action-btn.action-btn-outlined {
   background: transparent;
-  border: 1px solid;
+  border: 1px solid #09090b;
+  color: #09090b;
 }
 
-.action-btn-outlined.action-btn-primary {
-  border-color: #cf0f47;
-  color: #cf0f47;
-}
-
-.action-btn-outlined.action-btn-primary:hover:not(:disabled) {
-  background: rgba(207, 15, 71, 0.08);
+.action-btn.action-btn-outlined:hover:not(:disabled) {
+  background: #f4f4f5;
 }
 
 .action-btn-outlined.action-btn-secondary {
-  border-color: #64748b;
-  color: #64748b;
+  border-color: #71717a;
+  color: #3f3f46;
 }
 
-.action-btn-outlined.action-btn-secondary:hover:not(:disabled) {
-  background: rgba(100, 116, 139, 0.08);
-}
-
-.action-btn-outlined.action-btn-success {
-  border-color: #2cbb5d;
-  color: #2cbb5d;
-}
-
-.action-btn-outlined.action-btn-success:hover:not(:disabled) {
-  background: rgba(44, 187, 93, 0.08);
-}
-
-.action-btn-outlined.action-btn-error {
-  border-color: #ef4444;
-  color: #ef4444;
-}
-
-.action-btn-outlined.action-btn-error:hover:not(:disabled) {
-  background: rgba(239, 68, 68, 0.08);
-}
-
-/* Text variants */
 .action-btn-text {
   background: transparent;
   border: none;
+  color: #09090b;
 }
 
-.action-btn-text.action-btn-primary {
-  color: #cf0f47;
+.action-btn-text:hover:not(:disabled) {
+  background: #f4f4f5;
 }
 
-.action-btn-text.action-btn-primary:hover:not(:disabled) {
-  background: rgba(207, 15, 71, 0.08);
-}
-
-.action-btn-text.action-btn-secondary {
-  color: #64748b;
-}
-
-.action-btn-text.action-btn-secondary:hover:not(:disabled) {
-  background: rgba(100, 116, 139, 0.08);
-}
-
-.action-btn-text.action-btn-success {
-  color: #2cbb5d;
-}
-
-.action-btn-text.action-btn-success:hover:not(:disabled) {
-  background: rgba(44, 187, 93, 0.08);
-}
-
-.action-btn-text.action-btn-error {
-  color: #ef4444;
-}
-
-.action-btn-text.action-btn-error:hover:not(:disabled) {
-  background: rgba(239, 68, 68, 0.08);
-}
-
-/* Dark mode adjustments */
-[data-theme="dark"] .action-btn-outlined.action-btn-primary {
-  border-color: #fb7185;
-  color: #fb7185;
-}
-
-[data-theme="dark"] .action-btn-outlined.action-btn-secondary {
-  border-color: #94a3b8;
-  color: #94a3b8;
-}
-
-[data-theme="dark"] .action-btn-outlined.action-btn-success {
-  border-color: #34d399;
-  color: #34d399;
-}
-
-[data-theme="dark"] .action-btn-outlined.action-btn-error {
-  border-color: #f87171;
-  color: #f87171;
-}
-
-[data-theme="dark"] .action-btn-text.action-btn-primary {
-  color: #fb7185;
-}
-
-[data-theme="dark"] .action-btn-text.action-btn-secondary {
-  color: #94a3b8;
-}
-
-[data-theme="dark"] .action-btn-text.action-btn-success {
-  color: #34d399;
-}
-
-[data-theme="dark"] .action-btn-text.action-btn-error {
-  color: #f87171;
-}
-
-/* Size to content. FriendList.css and Profile.css also define a bare .action-btn
-   (width: 100%, display: flex) that would otherwise stretch this shared button. */
 .action-btn.action-btn-contained,
 .action-btn.action-btn-outlined,
 .action-btn.action-btn-text {

@@ -76,13 +76,14 @@
 }
 
 :where(.auth-page) button.ghost {
-  background-color: black;
-  border-color: #cf0f47;
+  background-color: transparent;
+  border: 1.5px solid #ffffff;
   color: #ffffff;
 }
 
 :where(.auth-page) button.ghost:hover {
-  background-color: rgba(247, 247, 247, 0.1);
+  background-color: #ffffff;
+  color: #050505;
 }
 
 :where(.auth-page) form {
@@ -178,12 +179,12 @@
 }
 
 .overlay {
-  background: #cf0f47;
-  background: -webkit-linear-gradient(to right, #9f0b38, #cf0f47);
-  background: linear-gradient(to right, #cf0f47, #9f0b38, #cf0f47);
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-position: 0 0;
+  background: #050505;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    radial-gradient(circle at 50% 50%, #18181b 0%, #050505 85%);
+  background-size: 36px 36px, 36px 36px, 100% 100%;
   color: #ffffff;
   position: relative;
   left: -100%;
@@ -380,10 +381,10 @@
   }
 
   .tab-btn.active {
-    background: linear-gradient(135deg, #cf0f47, #9f0b38) !important;
+    background: #09090b !important;
     color: white !important;
-    border-color: transparent !important;
-    box-shadow: 0 4px 12px rgba(207, 15, 71, 0.3) !important;
+    border-color: #09090b !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
   }
 
   .tab-btn:active {
@@ -512,7 +513,7 @@
 
   :where(.auth-page) input:focus {
     background: white;
-    border-color: #cf0f47;
+    border-color: #09090b;
     outline: none;
   }
 
@@ -521,7 +522,7 @@
   }
 
   :where(.auth-page) a {
-    color: #cf0f47;
+    color: #09090b;
     font-size: 14px;
     margin: 12px 0;
   }
@@ -532,10 +533,10 @@
     margin-top: 20px;
     width: 100%;
     max-width: 100%;
-    background: white;
-    border: 2px solid #cf0f47;
-    color: #cf0f47;
-    border-radius: 5px;
+    background: #09090b;
+    border: 2px solid #09090b;
+    color: #ffffff;
+    border-radius: 8px;
     font-weight: 600;
     box-shadow: none;
     transition: all 0.2s ease;
@@ -543,7 +544,7 @@
   }
 
   :where(.auth-page) button[type="submit"]:active {
-    background: #cf0f47;
+    background: #27272a;
     color: white;
     transform: scale(0.98);
   }
@@ -609,12 +610,12 @@
 
   .google-btn i {
     font-size: 20px;
-    color: #db4437;
+    color: #09090b;
   }
 
   .google-btn:active {
     background: #fafafa;
-    border-color: #cf0f47;
+    border-color: #09090b;
     transform: scale(0.98);
   }
 
@@ -626,7 +627,7 @@
     font-size: 14px;
     margin: 15px 0;
     display: block;
-    color: #cf0f47;
+    color: #09090b;
     font-weight: 500;
   }
 

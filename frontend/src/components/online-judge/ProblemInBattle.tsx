@@ -355,9 +355,9 @@ const ProblemInBattle: React.FC = () => {
   };
 
   const getTimerColor = (): string => {
-    if (timeRemaining > 300) return '#10b981';
-    if (timeRemaining > 60) return '#f59e0b';
-    return '#ef4444';
+    if (timeRemaining > 300) return '#09090b';
+    if (timeRemaining > 60) return '#27272a';
+    return '#000000';
   };
 
   if (loading) {
@@ -411,11 +411,11 @@ const ProblemInBattle: React.FC = () => {
         {/* Battle Timer Header */}
         <div
           className="battle-timer-header"
-          style={{ borderTopColor: battleEnded ? '#10b981' : getTimerColor() }}
+          style={{ borderTopColor: '#09090b' }}
         >
           <div className="battle-info-section">
             <span className="battle-label">
-              {battleEnded ? '🏁 BATTLE ENDED' : '⚔️ BATTLE MODE'}
+              {battleEnded ? 'BATTLE ENDED' : 'BATTLE MODE'}
             </span>
             <span className="problem-title">{problem.title}</span>
             <div className="battle-live-pills">
@@ -436,7 +436,7 @@ const ProblemInBattle: React.FC = () => {
             {!battleEnded ? (
               <>
                 <div className="timer" style={{ color: getTimerColor() }}>
-                  <span className="timer-icon">⏱️</span>
+                  <i className="fas fa-clock timer-icon" aria-hidden="true"></i>
                   <span className="timer-value">{formatTime(timeRemaining)}</span>
                 </div>
                 <button

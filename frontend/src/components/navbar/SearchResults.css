@@ -72,7 +72,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #cf0f47 0%, #9f0b38 100%);
+  background: #09090b;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -103,7 +103,7 @@
 
 .user-title {
   font-size: 0.75rem;
-  color: #cf0f47;
+  color: #3f3f46;
   margin-top: 0.25rem;
 }
 
@@ -139,18 +139,20 @@
 }
 
 .difficulty-easy {
-  background: #dcfce7;
-  color: #15803d;
+  background: #f4f4f5;
+  color: #09090b;
+  border: 1px solid #d4d4d8;
 }
 
 .difficulty-medium {
-  background: #fef3c7;
-  color: #d97706;
+  background: #ffffff;
+  color: #09090b;
+  border: 1px solid #09090b;
 }
 
 .difficulty-hard {
-  background: #fee2e2;
-  color: #dc2626;
+  background: #09090b;
+  color: #ffffff;
 }
 
 .acceptance-rate {

@@ -161,7 +161,7 @@ export default function Navbar() {
             href="#"
             onClick={(e) => { e.preventDefault(); navigate('/profile/dashboard'); }}
             className={`navbar-link admin-link ${isActive('/profile/dashboard') ? 'active' : ''}`}
-            style={{ color: '#ef4444', fontWeight: 'bold' }}
+            style={{ color: '#09090b', fontWeight: 700 }}
           >
             Admin Dashboard
           </a>

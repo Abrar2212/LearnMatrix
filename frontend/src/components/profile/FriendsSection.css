@@ -20,9 +20,9 @@
 .view-all-btn {
   background: none;
   border: none;
-  color: #cf0f47;
+  color: #09090b;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
@@ -30,12 +30,12 @@
 }
 
 .view-all-btn:hover {
-  background-color: #fff1f3;
+  background-color: #f4f4f5;
 }
 
 /* Pending Requests Banner */
 .pending-requests-banner {
-  background: linear-gradient(135deg, #cf0f47 0%, #9f0b38 100%);
+  background: #09090b;
   color: white;
   padding: 0.75rem 1rem;
   border-radius: 8px;
@@ -106,7 +106,7 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #cf0f47 0%, #9f0b38 100%);
+  background: #09090b;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -139,7 +139,7 @@
 }
 
 .find-friends-btn {
-  background: linear-gradient(135deg, #cf0f47 0%, #9f0b38 100%);
+  background: #09090b;
   color: white;
   border: none;
   padding: 0.5rem 1rem;

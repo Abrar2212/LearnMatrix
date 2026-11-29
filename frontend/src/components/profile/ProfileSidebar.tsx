@@ -45,7 +45,7 @@ const ProfileSidebar = forwardRef<HTMLDivElement, Props>(({ profile, isOwnProfil
             <div className="stat-item">
               <div className="stat-header">
                 <span className="stat-label">Battle Score (Rank #{rank})</span>
-                <span className="stat-value" style={{ color: '#cf0f47' }}>
+                <span className="stat-value" style={{ color: '#09090b', fontFamily: 'var(--font-mono)' }}>
                   {score} pts
                 </span>
               </div>
@@ -60,10 +60,10 @@ const ProfileSidebar = forwardRef<HTMLDivElement, Props>(({ profile, isOwnProfil
             <div className="stat-item">
               <div className="stat-header">
                 <span className="stat-label">Battle Record ({totalBattles})</span>
-                <span className="stat-value" style={{ fontSize: '0.95rem' }}>
-                  <span style={{ color: '#047857' }}>{wins}W</span> ·{' '}
-                  <span style={{ color: '#b91c1c' }}>{losses}L</span> ·{' '}
-                  <span style={{ color: '#b45309' }}>{draws}D</span>
+                <span className="stat-value" style={{ fontSize: '0.92rem', fontFamily: 'var(--font-mono)' }}>
+                  <span style={{ color: '#09090b' }}>{wins}W</span> ·{' '}
+                  <span style={{ color: '#52525b' }}>{losses}L</span> ·{' '}
+                  <span style={{ color: '#71717a' }}>{draws}D</span>
                 </span>
               </div>
               <div className="progress-bar">

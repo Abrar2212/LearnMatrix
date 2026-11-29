@@ -268,7 +268,9 @@ const BattleArena: React.FC = () => {
     <div className="battle-arena-container">
       <div className="battle-waiting-room">
         <div className="battle-header">
-          <h1>⚔️ Battle Arena</h1>
+          <h1>
+            <i className="fas fa-bolt" aria-hidden="true"></i> Battle Arena
+          </h1>
           <div className="battle-info">
             <h2>{battle.problemTitle}</h2>
             <p className="battle-type">{battle.battleType} Battle</p>

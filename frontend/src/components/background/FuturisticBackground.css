@@ -1,0 +1,116 @@
+.futuristic-vector-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  color: #09090b;
+  background:
+    radial-gradient(900px 500px at 15% 10%, rgba(0, 0, 0, 0.035), transparent 70%),
+    radial-gradient(900px 500px at 85% 90%, rgba(0, 0, 0, 0.04), transparent 70%),
+    #fafafa;
+}
+
+.futuristic-vector-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Smooth GPU rotation around each group's local origin */
+.vector-orbit--slow {
+  animation: lmOrbitSpin 64s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.vector-orbit--reverse {
+  animation: lmOrbitSpinReverse 78s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes lmOrbitSpin {
+  from {
+    transform: translate(170px, 210px) rotate(0deg);
+  }
+  to {
+    transform: translate(170px, 210px) rotate(360deg);
+  }
+}
+
+@keyframes lmOrbitSpinReverse {
+  from {
+    transform: translate(1280px, 680px) rotate(360deg);
+  }
+  to {
+    transform: translate(1280px, 680px) rotate(0deg);
+  }
+}
+
+/* Flowing AI vector data pulses */
+.vector-pulse {
+  stroke-dasharray: 110 1500;
+  stroke-linecap: round;
+}
+
+.vector-pulse--1 {
+  animation: lmPulseFlow 14s linear infinite;
+}
+
+.vector-pulse--2 {
+  animation: lmPulseFlow 18s linear infinite 3s;
+}
+
+.vector-pulse--3 {
+  stroke-dasharray: 80 1100;
+  animation: lmPulseFlowVert 15s linear infinite 1.5s;
+}
+
+.vector-pulse--4 {
+  stroke-dasharray: 80 1100;
+  animation: lmPulseFlowVert 17s linear infinite 5s;
+}
+
+@keyframes lmPulseFlow {
+  from {
+    stroke-dashoffset: 1610;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes lmPulseFlowVert {
+  from {
+    stroke-dashoffset: 1180;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Subtle breathing nodes */
+.vector-node {
+  animation: lmNodePulse 4.5s ease-in-out infinite;
+}
+
+.node-b,
+.node-e {
+  animation-delay: 1.5s;
+}
+
+.node-c,
+.node-f {
+  animation-delay: 3s;
+}
+
+@keyframes lmNodePulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}

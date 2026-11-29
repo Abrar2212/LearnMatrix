@@ -19,6 +19,7 @@ import BattleArena from './pages/battles/BattleArena';
 import Leaderboard from './pages/battles/Leaderboard';
 import ChatPage from './pages/chat/ChatPage';
 import Navbar from './components/navbar/navbar';
+import FuturisticBackground from './components/background/FuturisticBackground';
 import './index.css';
 
 import Home from './pages/home/Home';
@@ -39,31 +40,34 @@ function AppLayout() {
 function App() {
   return (
     <Router>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Auth />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="/oauth2/redirect" element={<OAuth2RedirectHandler />} />
-        <Route element={<AppLayout />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="/submissions" element={<SubmissionsPage />} />
-          <Route path="/online-judge" element={<ProblemsPage />} />
-          <Route path="/online-judge/problems/:slug" element={<ProblemDetailPage />} />
-          <Route path="/online-judge/problems/battle/:slug" element={<ProblemInBattle />} />
-          <Route path="/battles" element={<BattlesPage />} />
-          <Route path="/battles/create" element={<CreateBattle />} />
-          <Route path="/leaderboard" element={<Leaderboard />} />
-          <Route path="/forum" element={<Forum />} />
-          <Route path="/friends" element={<FriendsPage />} />
-          <Route path="/chat" element={<ChatPage />} />
-        </Route>
-        {/* Full-screen pages without the navbar */}
-        <Route path="/battles/:id" element={<BattleArena />} />
-        <Route path="/profile/dashboard" element={<AdminDashboard />} />
-      </Routes>
+      <FuturisticBackground />
+      <div className="app-foreground">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Auth />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/oauth2/redirect" element={<OAuth2RedirectHandler />} />
+          <Route element={<AppLayout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/submissions" element={<SubmissionsPage />} />
+            <Route path="/online-judge" element={<ProblemsPage />} />
+            <Route path="/online-judge/problems/:slug" element={<ProblemDetailPage />} />
+            <Route path="/online-judge/problems/battle/:slug" element={<ProblemInBattle />} />
+            <Route path="/battles" element={<BattlesPage />} />
+            <Route path="/battles/create" element={<CreateBattle />} />
+            <Route path="/leaderboard" element={<Leaderboard />} />
+            <Route path="/forum" element={<Forum />} />
+            <Route path="/friends" element={<FriendsPage />} />
+            <Route path="/chat" element={<ChatPage />} />
+          </Route>
+          {/* Full-screen pages without the navbar */}
+          <Route path="/battles/:id" element={<BattleArena />} />
+          <Route path="/profile/dashboard" element={<AdminDashboard />} />
+        </Routes>
+      </div>
     </Router>
   );
 }

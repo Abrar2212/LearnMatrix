@@ -1,7 +1,8 @@
 .contact-container {
     width: 100%;
     padding: 100px 20px;
-    background: linear-gradient(135deg, #0a0f1a 0%, #1a1f2e 100%);
+    background: #0a0a0c;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
     position: relative;
     overflow: hidden;
 }
@@ -9,12 +10,11 @@
 .contact-container::before {
     content: '';
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: radial-gradient(circle at 20% 50%, rgba(225, 29, 72, 0.1) 0%, transparent 50%),
-                radial-gradient(circle at 80% 80%, rgba(225, 29, 72, 0.05) 0%, transparent 50%);
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 64px 64px;
     pointer-events: none;
 }
 
@@ -31,12 +31,16 @@
 }
 
 .contact-tag {
-    color: #e11d48;
+    color: #ffffff;
+    font-family: var(--font-mono);
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 0.78rem;
     text-transform: uppercase;
-    letter-spacing: 2px;
+    letter-spacing: 0.16em;
     display: inline-block;
+    padding: 5px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
     margin-bottom: 16px;
 }
 
@@ -49,8 +53,8 @@
 }
 
 .contact-description {
-    font-size: 1.1rem;
-    color: #94a3b8;
+    font-size: 1.05rem;
+    color: #a1a1aa;
     max-width: 600px;
     margin: 0 auto;
 }
@@ -64,8 +68,8 @@
 
 .contact-card {
     background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 18px;
     padding: 40px 30px;
     text-align: center;
     transition: all 0.3s ease;
@@ -74,22 +78,22 @@
 
 .contact-card:hover {
     transform: translateY(-5px);
-    background: rgba(255, 255, 255, 0.05);
-    border-color: #e11d48;
-    box-shadow: 0 10px 40px rgba(225, 29, 72, 0.2);
+    background: rgba(255, 255, 255, 0.06);
+    border-color: #ffffff;
+    box-shadow: 0 12px 36px rgba(255, 255, 255, 0.07);
 }
 
 .contact-icon {
-    width: 60px;
-    height: 60px;
+    width: 56px;
+    height: 56px;
     margin: 0 auto 20px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #e11d48 0%, #cf0f47 100%);
+    background: #ffffff;
     border-radius: 12px;
-    font-size: 1.5rem;
-    color: white;
+    font-size: 1.4rem;
+    color: #050505;
 }
 
 .contact-card-title {
@@ -100,12 +104,11 @@
 }
 
 .contact-card-text {
-    font-size: 1rem;
-    color: #94a3b8;
+    font-size: 0.98rem;
+    color: #a1a1aa;
     line-height: 1.6;
 }
 
-/* Responsive Design */
 @media (max-width: 768px) {
     .contact-container {
         padding: 60px 20px;

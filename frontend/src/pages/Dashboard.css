@@ -40,7 +40,9 @@
 .dashboard-container .stat-card,
 .dashboard-container .dashboard-section,
 .dashboard-container .feature-card {
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
@@ -52,8 +54,8 @@
   overflow: hidden;
   padding: 28px 32px;
   background:
-    radial-gradient(600px 200px at 100% 0%, rgba(225, 29, 72, 0.12), transparent 70%),
-    #ffffff;
+    radial-gradient(600px 200px at 100% 0%, rgba(9, 9, 11, 0.06), transparent 70%),
+    rgba(255, 255, 255, 0.9);
 }
 
 .dashboard-container .welcome-header {
@@ -147,8 +149,8 @@
   font-size: 1.125rem;
 }
 
-/* One brand tint for every stat (black, white and crimson theme) */
-.dashboard-container .stat-icon { background: var(--color-accent-soft); color: var(--color-accent); }
+/* Monochrome stat icon */
+.dashboard-container .stat-icon { background: #09090b; color: #ffffff; }
 
 .dashboard-container .stat-content h3 {
   font-size: 1.625rem;
@@ -228,10 +230,10 @@
   color: var(--text-muted);
 }
 
-.dashboard-container .activity-icon.status-accepted { background: #ecfdf5; color: #059669; }
-.dashboard-container .activity-icon.status-wrong_answer { background: #fef2f2; color: #dc2626; }
+.dashboard-container .activity-icon.status-accepted { background: #09090b; color: #ffffff; }
+.dashboard-container .activity-icon.status-wrong_answer { background: #f4f4f5; color: #09090b; border: 1px dashed #71717a; }
 .dashboard-container .activity-icon.status-runtime_error,
-.dashboard-container .activity-icon.status-time_limit_exceeded { background: #fffbeb; color: #d97706; }
+.dashboard-container .activity-icon.status-time_limit_exceeded { background: #ffffff; color: #09090b; border: 1px solid #09090b; }
 
 .dashboard-container .activity-content {
   flex: 1;
@@ -276,10 +278,10 @@
   color: var(--text-secondary);
 }
 
-.dashboard-container .status-badge.status-accepted { background: #ecfdf5; color: #047857; }
-.dashboard-container .status-badge.status-wrong_answer { background: #fef2f2; color: #b91c1c; }
+.dashboard-container .status-badge.status-accepted { background: #09090b; color: #ffffff; }
+.dashboard-container .status-badge.status-wrong_answer { background: #f4f4f5; color: #27272a; border: 1px dashed #71717a; }
 .dashboard-container .status-badge.status-runtime_error,
-.dashboard-container .status-badge.status-time_limit_exceeded { background: #fffbeb; color: #b45309; }
+.dashboard-container .status-badge.status-time_limit_exceeded { background: #ffffff; color: #09090b; border: 1px solid #09090b; }
 
 .dashboard-container .activity-score {
   flex-shrink: 0;
@@ -360,9 +362,13 @@
 }
 
 .dashboard-container .action-card:hover {
-  background: var(--color-accent-soft);
-  border-color: #fecdd3;
-  color: var(--color-accent-hover);
+  background: #09090b;
+  border-color: #09090b;
+  color: #ffffff;
+}
+
+.dashboard-container .action-card:hover i {
+  color: #ffffff;
 }
 
 /* Feature cards */
@@ -385,7 +391,7 @@
 }
 
 .dashboard-container .feature-card:hover {
-  border-color: #fecdd3;
+  border-color: #09090b;
   box-shadow: var(--shadow-lg);
   transform: translateY(-2px);
 }
@@ -398,10 +404,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #cf0f47 0%, #9f0b38 100%);
+  background: #09090b;
   color: #ffffff;
   font-size: 1.125rem;
-  box-shadow: 0 4px 10px rgba(207, 15, 71, 0.25);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
 }
 
 .dashboard-container .feature-card h3 {

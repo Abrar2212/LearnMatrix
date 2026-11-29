@@ -309,17 +309,17 @@ const CreateBattle: React.FC = () => {
                     fontSize: '0.85rem',
                   }}
                 >
-                  <div style={{ fontWeight: 700, color: '#111111', marginBottom: '6px' }}>
-                    <i className="fas fa-trophy" style={{ color: '#cf0f47', marginRight: '6px' }}></i>
+                  <div style={{ fontWeight: 700, color: '#09090b', marginBottom: '6px' }}>
+                    <i className="fas fa-trophy" style={{ color: '#09090b', marginRight: '6px' }}></i>
                     Battle Score Stakes ({chosenProblem?.difficulty || 'MEDIUM'})
                   </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', color: '#404040' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', color: '#3f3f46' }}>
                     <span>
-                      Win: <strong style={{ color: '#047857' }}>+{stakes.win} pts</strong>
+                      Win: <strong style={{ color: '#09090b' }}>+{stakes.win} pts</strong>
                       {stakes.firstTryBonus ? ` (+${stakes.firstTryBonus} 1st-try AC bonus)` : ''}
                     </span>
                     <span>
-                      Loss: <strong style={{ color: '#b91c1c' }}>{stakes.loss} pts</strong>
+                      Loss: <strong style={{ color: '#52525b' }}>{stakes.loss} pts</strong>
                     </span>
                     {battleType === 'FRIEND' && (
                       <span>
@@ -374,7 +374,9 @@ const CreateBattle: React.FC = () => {
                   )}
                 </div>
                 {selectedFriend && (
-                  <p className="text-sm text-green-600 mt-2">Selected opponent: {selectedFriend.fullName} (@{selectedFriend.username})</p>
+                  <p className="text-sm font-semibold mt-2" style={{ color: '#09090b' }}>
+                    Selected opponent: {selectedFriend.fullName} (@{selectedFriend.username})
+                  </p>
                 )}
               </div>
             )}

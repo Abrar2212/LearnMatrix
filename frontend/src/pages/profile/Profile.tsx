@@ -220,11 +220,12 @@ const Profile: React.FC = () => {
                     gap: '6px',
                     padding: '4px 12px',
                     borderRadius: '999px',
-                    background: '#fff1f3',
-                    border: '1px solid #fecdd3',
-                    color: '#cf0f47',
-                    fontSize: '0.85rem',
-                    fontWeight: 800,
+                    background: '#09090b',
+                    border: '1px solid #09090b',
+                    color: '#ffffff',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.8rem',
+                    fontWeight: 700,
                   }}
                 >
                   <i className="fas fa-trophy" aria-hidden="true"></i>

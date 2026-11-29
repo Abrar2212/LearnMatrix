@@ -139,7 +139,7 @@
 }
 
 .avatar-placeholder {
-  background: linear-gradient(135deg, #cf0f47 0%, #9f0b38 100%);
+  background: #09090b;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -251,12 +251,12 @@
 }
 
 .action-btn.accept {
-  background-color: #cf0f47; /* Blue for primary action */
+  background-color: #09090b;
   color: white;
 }
 
 .action-btn.accept:hover {
-  background-color: #a50c39;
+  background-color: #27272a;
 }
 
 /* Empty State */

@@ -15,7 +15,7 @@ html {
 /* Font is set on body (inherited), not on *, so the Monaco code editor keeps its monospace font */
 body {
   font-family: var(--font-sans);
-  background: var(--bg-secondary);
+  background: #fafafa;
   color: var(--text-primary);
   min-height: 100vh;
   overflow-x: hidden;
@@ -26,6 +26,13 @@ body {
 
 #root {
   min-height: 100vh;
+  position: relative;
+}
+
+.app-foreground {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
 }
 
 input,
@@ -35,16 +42,33 @@ select {
   font-family: inherit;
 }
 
-/* Remove uppercase text-transform from all buttons globally */
 button {
   text-transform: none;
 }
 
-/* Defaults only: component CSS is unlayered, so it always wins over this layer */
+/* Custom sleek monochrome scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f4f4f5;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #a1a1aa;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #27272a;
+}
+
 @layer base {
   h1, h2, h3, h4 {
     color: var(--text-primary);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     line-height: 1.2;
   }
 
@@ -53,8 +77,8 @@ button {
   }
 
   ::selection {
-    background: #fecdd3;
-    color: var(--text-primary);
+    background: #09090b;
+    color: #ffffff;
   }
 
   button, a, [role="button"], select, summary {
@@ -66,9 +90,9 @@ button {
   }
 }
 
-/* Visible keyboard focus everywhere, invisible for mouse clicks */
+/* Visible monochrome keyboard focus */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid #09090b;
   outline-offset: 2px;
 }
 

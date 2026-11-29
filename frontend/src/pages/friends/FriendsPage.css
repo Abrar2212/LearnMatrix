@@ -1,6 +1,6 @@
 .friends-page {
   min-height: 100vh;
-  background: #f9fafb;
-  padding-top: 0; /* navbar rendered inside this container */
+  background: transparent;
+  padding-top: 0;
 }
 

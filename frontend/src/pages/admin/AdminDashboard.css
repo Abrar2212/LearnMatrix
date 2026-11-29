@@ -47,9 +47,9 @@
 }
 
 .sidebar-item.active {
-  background-color: #fff1f3;
-  color: #cf0f47; /* Blue-600 */
-  border-right: 3px solid #cf0f47;
+  background-color: #f4f4f5;
+  color: #09090b;
+  border-right: 3px solid #09090b;
 }
 
 .sidebar-item i {
@@ -358,8 +358,8 @@
 
 .filter-group select:focus {
   outline: none;
-  border-color: #cf0f47;
-  box-shadow: 0 0 0 3px rgba(207, 15, 71, 0.1);
+  border-color: #09090b;
+  box-shadow: 0 0 0 3px rgba(9, 9, 11, 0.08);
 }
 
 .admin-card {
@@ -451,7 +451,8 @@
 }
 
 .field a {
-  color: #cf0f47;
+  color: #09090b;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -491,8 +492,8 @@
 
 .action-form textarea:focus {
   outline: none;
-  border-color: #cf0f47;
-  box-shadow: 0 0 0 3px rgba(207, 15, 71, 0.1);
+  border-color: #09090b;
+  box-shadow: 0 0 0 3px rgba(9, 9, 11, 0.08);
   background: white;
 }
 
@@ -512,23 +513,23 @@
 }
 
 .btn-approve {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  background: #09090b;
   color: white;
 }
 
 .btn-approve:hover {
-  background: linear-gradient(135deg, #059669 0%, #047857 100%);
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+  background: #27272a;
 }
 
 .btn-reject {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-  color: white;
+  background: #ffffff;
+  color: #09090b;
+  border: 1.5px solid #09090b !important;
 }
 
 .btn-reject:hover {
-  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+  background: #09090b;
+  color: #ffffff;
 }
 
 .btn-cancel {

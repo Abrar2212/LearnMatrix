@@ -100,7 +100,11 @@ const Leaderboard: React.FC = () => {
                     onClick={() => navigate(`/profile?userId=${entry.userId}`)}
                   >
                     <div className="podium-medal">
-                      {entry.rank === 1 ? '🥇 #1' : entry.rank === 2 ? '🥈 #2' : '🥉 #3'}
+                      <i
+                        className={`fas ${entry.rank === 1 ? 'fa-crown' : 'fa-medal'}`}
+                        aria-hidden="true"
+                      ></i>{' '}
+                      RANK #{entry.rank}
                     </div>
                     <img src={getAvatar(entry)} alt={entry.username} className="podium-avatar" />
                     <h3 className="podium-name">{entry.fullName || entry.username}</h3>

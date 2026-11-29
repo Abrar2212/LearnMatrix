@@ -221,9 +221,9 @@
   letter-spacing: 0.04em;
 }
 
-.create-battle-page .difficulty-easy { background: #ecfdf5; color: #047857; }
-.create-battle-page .difficulty-medium { background: #fffbeb; color: #b45309; }
-.create-battle-page .difficulty-hard { background: #fef2f2; color: #b91c1c; }
+.create-battle-page .difficulty-easy { background: #f4f4f5; color: #09090b; border: 1px solid #d4d4d8; }
+.create-battle-page .difficulty-medium { background: #ffffff; color: #09090b; border: 1px solid #09090b; }
+.create-battle-page .difficulty-hard { background: #09090b; color: #ffffff; }
 
 .create-battle-page .problems-loading,
 .create-battle-page .problems-empty {

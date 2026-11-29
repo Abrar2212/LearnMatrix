@@ -93,9 +93,9 @@
   color: #ffffff;
 }
 
-.problems-page .filter-tab--easy.active { background: #047857; }
-.problems-page .filter-tab--medium.active { background: #b45309; }
-.problems-page .filter-tab--hard.active { background: #b91c1c; }
+.problems-page .filter-tab--easy.active { background: #09090b; color: #ffffff; }
+.problems-page .filter-tab--medium.active { background: #27272a; color: #ffffff; }
+.problems-page .filter-tab--hard.active { background: #000000; color: #ffffff; }
 
 /* Table */
 .problems-page .problems-table {
@@ -168,7 +168,7 @@
 }
 
 .problems-page .solved-icon {
-  background: #10b981;
+  background: #09090b;
 }
 
 .problems-page .solved-icon::before {

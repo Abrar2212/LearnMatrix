@@ -8,7 +8,7 @@
   overflow: hidden;
   animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-  border: 2px solid #111111;
+  border: 2px solid #09090b;
 }
 
 @keyframes slideUp {
@@ -26,20 +26,24 @@
   padding: 1.5rem 1.5rem;
   text-align: center;
   color: white;
-  background: #111111;
+  background: #09090b;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
   position: relative;
 }
 
 .battle-results-header.winner {
-  background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+  background-color: #09090b;
 }
 
 .battle-results-header.loser {
-  background: linear-gradient(135deg, #cf0f47 0%, #881337 100%);
+  background-color: #18181b;
 }
 
 .battle-results-header.draw {
-  background: linear-gradient(135deg, #d97706 0%, #92400e 100%);
+  background-color: #27272a;
 }
 
 .result-icon {
@@ -70,7 +74,7 @@
 .surrender-text,
 .winner-announcement {
   font-size: 1.05rem;
-  color: #111111;
+  color: #09090b;
   margin: 0 0 0.35rem 0;
   font-weight: 700;
 }
@@ -81,8 +85,10 @@
   padding: 4px 12px;
   border-radius: 999px;
   background: #f4f4f5;
-  color: #404040;
-  font-size: 0.82rem;
+  border: 1px solid #e4e4e7;
+  color: #27272a;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
   font-weight: 600;
 }
 
@@ -99,38 +105,40 @@
   align-items: center;
   padding: 0.85rem 1rem;
   border-radius: 10px;
-  border: 1px solid #e5e5e5;
+  border: 1px solid #e4e4e7;
   background: #fafafa;
 }
 
 .reward-card.gain {
-  background: #ecfdf5;
-  border-color: #a7f3d0;
-  color: #047857;
+  background: #09090b;
+  border-color: #09090b;
+  color: #ffffff;
 }
 
 .reward-card.loss {
-  background: #fef2f2;
-  border-color: #fecaca;
-  color: #b91c1c;
+  background: #f4f4f5;
+  border: 1.5px dashed #27272a;
+  color: #09090b;
 }
 
 .reward-card.neutral {
-  background: #f4f4f5;
-  border-color: #e5e5e5;
-  color: #404040;
+  background: #ffffff;
+  border: 1px solid #d4d4d8;
+  color: #3f3f46;
 }
 
 .reward-label {
-  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   opacity: 0.85;
 }
 
 .reward-value {
   margin-top: 4px;
+  font-family: var(--font-mono);
   font-size: 1.35rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -141,7 +149,7 @@
   padding: 0.85rem 1rem;
   border-radius: 10px;
   margin-bottom: 1rem;
-  border: 1px solid #e5e5e5;
+  border: 1px solid #e4e4e7;
 }
 
 .stat-item {
@@ -149,7 +157,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 0.45rem 0;
-  border-bottom: 1px solid #e5e5e5;
+  border-bottom: 1px solid #e4e4e7;
   font-size: 0.85rem;
 }
 
@@ -158,30 +166,31 @@
 }
 
 .stat-label {
-  color: #5c5c5c;
+  color: #52525b;
   font-weight: 600;
 }
 
 .stat-value {
-  color: #111111;
+  color: #09090b;
   font-weight: 700;
   text-align: right;
 }
 
 .comparison-table-wrap {
-  border: 1px solid #e5e5e5;
+  border: 1px solid #09090b;
   border-radius: 10px;
   overflow: hidden;
 }
 
 .comparison-title {
   padding: 0.65rem 1rem;
-  background: #111111;
+  background: #09090b;
   color: #ffffff;
-  font-size: 0.78rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
 }
 
 .comparison-table {
@@ -193,7 +202,7 @@
 .comparison-table th,
 .comparison-table td {
   padding: 0.6rem 0.85rem;
-  border-bottom: 1px solid #e5e5e5;
+  border-bottom: 1px solid #e4e4e7;
   text-align: center;
 }
 
@@ -201,13 +210,13 @@
 .comparison-table td:first-child {
   text-align: left;
   font-weight: 600;
-  color: #5c5c5c;
+  color: #52525b;
 }
 
 .comparison-table th {
   background: #f4f4f5;
   font-weight: 700;
-  color: #111111;
+  color: #09090b;
 }
 
 .comparison-table tbody tr:last-child td {
@@ -215,11 +224,11 @@
 }
 
 .comparison-table .val-pos {
-  color: #047857;
+  color: #09090b;
   font-weight: 800;
 }
 
 .comparison-table .val-neg {
-  color: #b91c1c;
-  font-weight: 800;
+  color: #52525b;
+  font-weight: 700;
 }

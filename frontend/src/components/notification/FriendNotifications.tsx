@@ -206,35 +206,35 @@ const FriendNotifications: React.FC = () => {
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case 'FRIEND_REQUEST':
-        return <i className="fa-solid fa-user-plus" style={{ color: '#3b82f6' }}></i>;
+        return <i className="fa-solid fa-user-plus" style={{ color: '#09090b' }}></i>;
       case 'FRIEND_ACCEPTED':
-        return <i className="fa-solid fa-user-check" style={{ color: '#10b981' }}></i>;
+        return <i className="fa-solid fa-user-check" style={{ color: '#09090b' }}></i>;
       case 'FRIEND_REJECTED':
-        return <i className="fa-solid fa-user-xmark" style={{ color: '#ef4444' }}></i>;
+        return <i className="fa-solid fa-user-xmark" style={{ color: '#52525b' }}></i>;
       case 'POST_LIKE':
       case 'COMMENT_LIKE':
-        return <i className="fa-solid fa-heart" style={{ color: '#ef4444' }}></i>;
+        return <i className="fa-solid fa-heart" style={{ color: '#09090b' }}></i>;
       case 'POST_COMMENT':
       case 'COMMENT_REPLY':
-        return <i className="fa-solid fa-comment" style={{ color: '#3b82f6' }}></i>;
+        return <i className="fa-solid fa-comment" style={{ color: '#09090b' }}></i>;
       case 'BATTLE_INVITE':
-        return <i className="fa-solid fa-swords" style={{ color: '#f59e0b' }}></i>;
+        return <i className="fa-solid fa-swords" style={{ color: '#09090b' }}></i>;
       case 'BATTLE_ACCEPTED':
-        return <i className="fa-solid fa-bullseye" style={{ color: '#10b981' }}></i>;
+        return <i className="fa-solid fa-bullseye" style={{ color: '#09090b' }}></i>;
       case 'CONTRIB_APP':
-        return <i className="fa-solid fa-file-signature" style={{ color: '#8b5cf6' }}></i>;
+        return <i className="fa-solid fa-file-signature" style={{ color: '#09090b' }}></i>;
       case 'APP_APPROVED':
-        return <i className="fa-solid fa-check-circle" style={{ color: '#10b981' }}></i>;
+        return <i className="fa-solid fa-check-circle" style={{ color: '#09090b' }}></i>;
       case 'APP_REJECTED':
-        return <i className="fa-solid fa-circle-xmark" style={{ color: '#ef4444' }}></i>;
+        return <i className="fa-solid fa-circle-xmark" style={{ color: '#52525b' }}></i>;
       case 'CONTRIB_PROB':
-        return <i className="fa-solid fa-code" style={{ color: '#6366f1' }}></i>;
+        return <i className="fa-solid fa-code" style={{ color: '#09090b' }}></i>;
       case 'PROB_APPROVED':
-        return <i className="fa-solid fa-check-double" style={{ color: '#10b981' }}></i>;
+        return <i className="fa-solid fa-check-double" style={{ color: '#09090b' }}></i>;
       case 'PROB_REJECTED':
-        return <i className="fa-solid fa-ban" style={{ color: '#ef4444' }}></i>;
+        return <i className="fa-solid fa-ban" style={{ color: '#52525b' }}></i>;
       default:
-        return <i className="fa-solid fa-bell" style={{ color: '#6b7280' }}></i>;
+        return <i className="fa-solid fa-bell" style={{ color: '#3f3f46' }}></i>;
     }
   };
 

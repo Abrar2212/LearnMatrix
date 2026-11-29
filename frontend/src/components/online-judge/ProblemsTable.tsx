@@ -6,16 +6,16 @@ interface ProblemsTableProps {
   onRowClick: (slug: string) => void;
 }
 
-const getDifficultyColor = (difficulty: string): string => {
+const getDifficultyStyle = (difficulty: string): React.CSSProperties => {
   switch (difficulty) {
     case 'EASY':
-      return '#00b8a3';
+      return { background: '#f4f4f5', color: '#09090b', border: '1px solid #d4d4d8', padding: '2px 10px', borderRadius: '999px' };
     case 'MEDIUM':
-      return '#ffc01e';
+      return { background: '#ffffff', color: '#09090b', border: '1px solid #09090b', padding: '2px 10px', borderRadius: '999px' };
     case 'HARD':
-      return '#ef4743';
+      return { background: '#09090b', color: '#ffffff', border: '1px solid #09090b', padding: '2px 10px', borderRadius: '999px' };
     default:
-      return '#666';
+      return { color: '#52525b' };
   }
 };
 
@@ -63,7 +63,7 @@ const ProblemsTable: React.FC<ProblemsTableProps> = ({ problems, onRowClick }) =
             <div className="col-difficulty">
               <span
                 className="difficulty-badge"
-                style={{ color: getDifficultyColor(problem.difficulty) }}
+                style={getDifficultyStyle(problem.difficulty)}
               >
                 {problem.difficulty}
               </span>

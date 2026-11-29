@@ -138,8 +138,8 @@
 }
 
 .post-card-delete:hover {
-  background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
+  background: #f4f4f5;
+  color: #09090b;
 }
 
 .post-card-content {
@@ -236,14 +236,15 @@
 }
 
 .post-card-tag {
-  font-size: 0.875rem;
-  color: #e11d48;
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: #09090b;
+  font-weight: 600;
   transition: color 0.2s;
 }
 
 .post-card:hover .post-card-tag {
-  color: #cf0f47;
+  color: #3f3f46;
 }
 
 .post-card-actions {
@@ -272,19 +273,20 @@
 }
 
 .post-action-btn:hover {
-  background: rgba(225, 29, 72, 0.1);
-  color: #e11d48;
-  transform: scale(1.05);
+  background: #f4f4f5;
+  color: #09090b;
+  transform: scale(1.03);
 }
 
 .post-action-btn.liked {
-  color: #ed4956;
+  color: #09090b;
+  font-weight: 700;
 }
 
 .post-action-btn.liked:hover {
-  background: rgba(237, 73, 86, 0.1);
-  color: #ed4956;
-  transform: scale(1.05);
+  background: #f4f4f5;
+  color: #09090b;
+  transform: scale(1.03);
 }
 
 .post-action-btn svg {

@@ -1,11 +1,13 @@
 .features-container {
     padding: 5rem 2rem;
-    background-color: #f8fafc;
+    background: rgba(255, 255, 255, 0.55);
+    border-top: 1px solid #e4e4e7;
+    border-bottom: 1px solid #e4e4e7;
+    backdrop-filter: blur(8px);
     display: flex;
     justify-content: center;
     position: relative;
     overflow: hidden;
-
 }
 
 .features-wrapper {
@@ -29,41 +31,46 @@
 }
 
 .tag1 {
-    color: #e11d48;
-    font-weight: 600;
-    font-size: 0.9rem;
-    letter-spacing: 1px;
+    color: #09090b;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    margin-bottom: 1rem;
-    display: block;
+    margin-bottom: 0.85rem;
+    display: inline-block;
+    padding: 4px 12px;
+    border: 1px solid #09090b;
+    border-radius: 999px;
 }
 
 .features-title {
-    font-size: 3rem;
+    font-size: 2.75rem;
     font-weight: 700;
     line-height: 1.1;
-    color: #1e293b;
+    letter-spacing: -0.03em;
+    color: #09090b;
     margin: 0;
 }
 
 .features-description {
     max-width: 400px;
-    color: #64748b;
-    font-size: 1.1rem;
+    color: #52525b;
+    font-size: 1.05rem;
     line-height: 1.6;
 }
 
 .features-grid-window {
     width: 100%;
-    overflow: hidden; /* Mask the cards outside the view */
+    overflow: hidden;
     position: relative;
-    padding: 1rem 0; /* Space for shadows */
+    padding: 1rem 0;
 }
 
 .features-track {
     display: flex;
-    gap: 1.5rem; /* Reduced gap from 2rem */
-    width: fit-content; /* Ensure it wraps all cards */
+    gap: 1.5rem;
+    width: fit-content;
     cursor: grab;
     user-select: none;
 }
@@ -72,72 +79,66 @@
     cursor: grabbing;
 }
 
-/* Base Card Styles */
 .feature-card {
-    /* 
-       Calculation for 3 cards with 1.5rem (24px) gap:
-       (100% - 2 * 1.5rem) / 3 = 33.333% - 1rem
-    */
-    flex: 0 0 calc(33.333% - 1rem); 
-    background: #ffffff;
-    padding: 1.5rem; /* Further reduced padding */
+    flex: 0 0 calc(33.333% - 1rem);
+    background: rgba(255, 255, 255, 0.92);
+    padding: 1.75rem;
     border-radius: 16px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem; /* Further reduced gap */
-    border: 1px solid rgba(0, 0, 0, 0.03);
-    min-width: 220px; /* Further reduced min-width */
-    max-width: 350px; /* Added max-width to prevent cards from getting too large */
+    gap: 0.85rem;
+    border: 1px solid #e4e4e7;
+    min-width: 240px;
+    max-width: 350px;
 }
 
 .feature-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 20px 40px rgba(225, 29, 72, 0.1);
-    border-color: #e11d48;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+    border-color: #09090b;
 }
 
 .icon-wrapper {
-    width: 45px; /* Further reduced */
-    height: 45px; /* Further reduced */
+    width: 44px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #fff1f3;
+    background: #09090b;
     border-radius: 10px;
-    font-size: 1.3rem; /* Further reduced */
-    color: #e11d48;
+    font-size: 1.2rem;
+    color: #ffffff;
     margin-bottom: 0.25rem;
 }
 
 .card-title {
-    font-size: 1.1rem; /* Further reduced */
+    font-size: 1.125rem;
     font-weight: 700;
-    color: #1e293b;
+    color: #09090b;
     margin: 0;
 }
 
 .card-description {
-    color: #64748b;
-    line-height: 1.5;
+    color: #52525b;
+    line-height: 1.55;
     margin: 0;
-    font-size: 0.875rem; /* Smaller text */
+    font-size: 0.875rem;
 }
 
-/* Responsive adjustments */
 @media (max-width: 1024px) {
     .feature-card {
-        flex: 0 0 calc(50% - 0.75rem); /* Show 2 cards with half gap adjustment */
+        flex: 0 0 calc(50% - 0.75rem);
     }
     .features-title {
-        font-size: 2.5rem;
+        font-size: 2.25rem;
     }
 }
 
 @media (max-width: 768px) {
     .feature-card {
-        flex: 0 0 100%; /* Show 1 card */
+        flex: 0 0 100%;
     }
     .features-header {
         flex-direction: column;

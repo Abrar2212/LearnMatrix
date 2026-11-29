@@ -81,19 +81,26 @@
 }
 
 .battles-page .score-stat-chip.primary {
-  background: radial-gradient(240px 120px at 100% 0%, rgba(207, 15, 71, 0.12), transparent 70%), #ffffff;
-  border-color: #fecdd3;
+  background: #09090b;
+  border-color: #09090b;
+  color: #ffffff;
+}
+
+.battles-page .score-stat-chip.primary .chip-label {
+  color: #a1a1aa;
 }
 
 .battles-page .chip-label {
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
   font-weight: 600;
   color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
 }
 
 .battles-page .chip-value {
+  font-family: var(--font-mono);
   font-size: 1.25rem;
   font-weight: 800;
   color: var(--text-primary);
@@ -101,12 +108,12 @@
 }
 
 .battles-page .score-stat-chip.primary .chip-value {
-  color: var(--color-accent);
+  color: #ffffff;
 }
 
-.battles-page .text-win { color: #047857; }
-.battles-page .text-loss { color: #b91c1c; }
-.battles-page .text-draw { color: #b45309; }
+.battles-page .text-win { color: #09090b; font-weight: 800; }
+.battles-page .text-loss { color: #52525b; }
+.battles-page .text-draw { color: #3f3f46; }
 
 .battles-page .create-battle-btn,
 .battles-page .create-first-battle {
@@ -296,12 +303,12 @@
   background: currentColor;
 }
 
-.battles-page .battle-status.status-active { background: #ecfdf5; color: #047857; }
+.battles-page .battle-status.status-active { background: #09090b; color: #ffffff; }
 .battles-page .battle-status.status-pending,
 .battles-page .card-badge,
-.create-battle-page .card-badge { background: #fffbeb; color: #b45309; }
-.battles-page .battle-status.status-completed { background: var(--bg-tertiary); color: var(--text-secondary); }
-.battles-page .battle-status.status-cancelled { background: #fef2f2; color: #b91c1c; }
+.create-battle-page .card-badge { background: #ffffff; color: #09090b; border: 1px solid #09090b; }
+.battles-page .battle-status.status-completed { background: #f4f4f5; color: #27272a; }
+.battles-page .battle-status.status-cancelled { background: #f4f4f5; color: #52525b; border: 1px dashed #a1a1aa; }
 
 .battles-page .battle-problem-title,
 .battles-page .card-title,
@@ -375,10 +382,10 @@
 }
 
 .battles-page .info-row .value.winner,
-.battles-page .info-row .value.xp { color: #047857; }
+.battles-page .info-row .value.xp { color: #09090b; font-weight: 800; }
 .battles-page .info-row .value.failed,
-.battles-page .info-row .value.xp-penalty { color: #b91c1c; }
-.battles-page .info-row .value.draw { color: #b45309; }
+.battles-page .info-row .value.xp-penalty { color: #52525b; }
+.battles-page .info-row .value.draw { color: #27272a; }
 
 .battles-page .battle-win-reason {
   margin-top: 4px;

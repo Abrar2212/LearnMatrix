@@ -15,14 +15,14 @@
 
 .battle-timer-header {
   background: #ffffff;
-  border-top: 4px solid #10b981;
-  border-bottom: 2px solid #e5e7eb;
+  border-top: 4px solid #09090b;
+  border-bottom: 1px solid #e4e4e7;
   padding: 0.5rem 2rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
   z-index: 100;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
 }
 
 .battle-info-section {
@@ -68,14 +68,16 @@
 }
 
 .live-pill.stakes-pill {
-  background: #fff1f3;
-  color: #cf0f47;
+  background: #09090b;
+  color: #ffffff;
+  font-family: var(--font-mono);
   font-weight: 700;
 }
 
 .live-pill.opponent-pill {
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: #ffffff;
+  color: #09090b;
+  border: 1px solid #09090b;
 }
 
 .timer-section {
@@ -129,11 +131,11 @@
 }
 
 .back-to-battles-btn {
-  background: #e11d48;
+  background: #09090b;
   color: #ffffff;
   padding: 0.5rem 1rem;
   border-radius: 8px;
-  border: none;
+  border: 1px solid #09090b;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
@@ -141,8 +143,8 @@
 }
 
 .back-to-battles-btn:hover {
-  background: #cf0f47;
-  box-shadow: 0 4px 8px rgba(225, 29, 72, 0.4);
+  background: #27272a;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
 }
 
 .problem-workspace {
@@ -185,7 +187,7 @@
 }
 
 .error-container {
-  color: #ef4444;
+  color: #09090b;
 }
 
 /* Responsive Design */

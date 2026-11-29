@@ -104,14 +104,14 @@ const Connections: React.FC = () => {
                                 <>
                                     <button
                                         onClick={() => handleAccept(user.friendshipId)}
-                                        style={{ padding: '6px', background: '#ecfdf5', color: '#10b981', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
+                                        style={{ padding: '6px', background: '#09090b', color: '#ffffff', border: '1px solid #09090b', borderRadius: '6px', cursor: 'pointer' }}
                                         title="Accept"
                                     >
                                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                     </button>
                                     <button
                                         onClick={() => handleReject(user.friendshipId)}
-                                        style={{ padding: '6px', background: '#fef2f2', color: '#ef4444', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
+                                        style={{ padding: '6px', background: '#ffffff', color: '#09090b', border: '1px solid #d4d4d8', borderRadius: '6px', cursor: 'pointer' }}
                                         title="Reject"
                                     >
                                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
