@@ -6,9 +6,10 @@ type Props = {
   onOpen: () => void;
 };
 
-
 export default function PostComposer({ profile, onOpen }: Props) {
-  const avatar = profile?.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${profile?.username || 'user'}`;
+  const avatar =
+    profile?.avatar ||
+    `https://api.dicebear.com/7.x/avataaars/svg?seed=${profile?.username || 'user'}`;
 
   return (
     <div className="post-composer">
@@ -16,10 +17,29 @@ export default function PostComposer({ profile, onOpen }: Props) {
         <img className="composer-avatar" src={avatar} alt={profile?.username || 'User'} />
       </div>
 
-      <div className="composer-center" onClick={onOpen} role="button" tabIndex={0} onKeyPress={(e) => { if (e.key === 'Enter') onOpen(); }}>
-        <input className="composer-input" placeholder="What's on your mind?" readOnly />
+      <div
+        className="composer-center"
+        onClick={onOpen}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onOpen();
+          }
+        }}
+      >
+        <input
+          className="composer-input"
+          placeholder="Share an algorithm insight, project update, or question..."
+          readOnly
+        />
       </div>
-      {/* actions removed — composer opens modal when clicked */}
+
+      <button type="button" className="composer-cta" onClick={onOpen}>
+        <i className="fas fa-plus" aria-hidden="true"></i>
+        <span>Post</span>
+      </button>
     </div>
   );
 }

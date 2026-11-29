@@ -642,13 +642,47 @@ public class BattleService {
         int currentScore = user.getScore() != null ? user.getScore() : 0;
         int currentXp = user.getTotalXp() != null ? user.getTotalXp() : 0;
 
-        int updatedScore = Math.max(0, currentScore + scoreChange);
+        int updatedScore = currentScore + scoreChange;
         int updatedXp = Math.max(0, currentXp + xpChange);
 
         user.setScore(updatedScore);
         user.setTotalXp(updatedXp);
         user.setCurrentLevel(Math.max(1, 1 + (updatedXp / 200)));
         userRepository.save(user);
+    }
+
+    /** Reconciles stored user scores with completed battle deltas (including negative losses previously clamped at 0). */
+    @org.springframework.context.event.EventListener(org.springframework.boot.context.event.ApplicationReadyEvent.class)
+    @Transactional
+    public void reconcileUserBattleScores() {
+        List<Object[]> rows = battleRepository.findCompletedBattleScoreDeltas();
+        if (rows == null || rows.isEmpty()) return;
+
+        java.util.Map<Long, Integer> netScores = new java.util.HashMap<>();
+        for (Object[] row : rows) {
+            Long challengerId = (Long) row[0];
+            Long opponentId = (Long) row[1];
+            Integer challengerDelta = (Integer) row[2];
+            Integer opponentDelta = (Integer) row[3];
+
+            if (challengerId != null && challengerDelta != null) {
+                netScores.merge(challengerId, challengerDelta, Integer::sum);
+            }
+            if (opponentId != null && opponentDelta != null) {
+                netScores.merge(opponentId, opponentDelta, Integer::sum);
+            }
+        }
+
+        if (netScores.isEmpty()) return;
+
+        for (User u : userRepository.findAllById(netScores.keySet())) {
+            int expected = netScores.getOrDefault(u.getUserId(), 0);
+            int actual = u.getScore() != null ? u.getScore() : 0;
+            if (actual != expected) {
+                u.setScore(expected);
+                userRepository.save(u);
+            }
+        }
     }
 
     private double roundOneDecimal(double value) {
@@ -733,7 +767,7 @@ public class BattleService {
 
         int score = user.getScore() != null ? user.getScore() : 0;
         int totalXp = user.getTotalXp() != null ? user.getTotalXp() : 0;
-        int rank = safeInt(userRepository.findUserRankByScore(score));
+        int rank = safeInt(userRepository.findUserRank(userId, score, totalXp));
         BattleRepository.Results r = battleRepository.countResultsByUser(userId);
         int totalBattles = r.total(), wins = r.wins(), losses = r.losses(), draws = r.draws();
         double winRate = totalBattles > 0 ? roundOneDecimal((wins * 100.0) / totalBattles) : 0.0;

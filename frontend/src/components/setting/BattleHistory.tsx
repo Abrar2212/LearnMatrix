@@ -15,10 +15,16 @@ const BattleHistory: React.FC = () => {
     const fetchData = async () => {
       try {
         setLoading(true);
-        const [user, battlesData] = await Promise.all([
+        const [user, battlesData, board] = await Promise.all([
           profileService.getCurrentUser(),
           battleService.getMyBattles(),
+          battleService.getLeaderboard(100).catch(() => []),
         ]);
+        const myEntry = (board || []).find((e) => String(e.userId) === String(user.id));
+        if (myEntry && user.stats) {
+          user.stats.rank = myEntry.rank;
+          user.stats.score = myEntry.score;
+        }
         setCurrentUser(user);
         const sorted = (battlesData || []).sort(
           (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -102,8 +108,15 @@ const BattleHistory: React.FC = () => {
           </h2>
           {currentUser?.stats && (
             <p style={{ margin: '4px 0 0', fontSize: '0.875rem', color: '#52525b' }}>
-              Current Score: <strong style={{ color: '#09090b' }}>{currentUser.stats.score ?? 0} pts</strong>{' '}
-              · Rank #{currentUser.stats.rank ?? 1} ·{' '}
+              Current Score:{' '}
+              <strong
+                style={{
+                  color: (currentUser.stats.score ?? 0) < 0 ? '#be123c' : '#09090b',
+                }}
+              >
+                {currentUser.stats.score ?? 0} pts
+              </strong>{' '}
+              {currentUser.stats.rank ? `· Rank #${currentUser.stats.rank} ` : ''}·{' '}
               <span style={{ color: '#047857', fontWeight: 700 }}>{currentUser.stats.battleWins ?? 0}W</span> /{' '}
               <span style={{ color: '#be123c', fontWeight: 700 }}>{currentUser.stats.battleLosses ?? 0}L</span> /{' '}
               <span style={{ color: '#b45309', fontWeight: 700 }}>{currentUser.stats.battleDraws ?? 0}D</span>

@@ -15,11 +15,17 @@ const Leaderboard: React.FC = () => {
       try {
         setLoading(true);
         const [board, stats] = await Promise.all([
-          battleService.getLeaderboard(50),
+          battleService.getLeaderboard(100),
           battleService.getMyBattleStats().catch(() => null),
         ]);
-        setEntries(board || []);
-        setMyStats(stats);
+        const list = board || [];
+        setEntries(list);
+        if (stats) {
+          const myRow = list.find((e) => e.userId === stats.userId);
+          setMyStats(myRow ? { ...stats, rank: myRow.rank, score: myRow.score } : stats);
+        } else {
+          setMyStats(null);
+        }
       } catch (err) {
         console.error('Failed to load leaderboard:', err);
       } finally {

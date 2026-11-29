@@ -3,6 +3,7 @@ import './Sidebar.css';
 
 interface NavItem {
   label: string;
+  icon: string;
 }
 
 interface SidebarProps {
@@ -11,58 +12,47 @@ interface SidebarProps {
   isAdmin?: boolean;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ activeItem, onItemClick }) => {
+const Sidebar: React.FC<SidebarProps> = ({ activeItem, onItemClick, isAdmin }) => {
   const handleClick = (e: React.MouseEvent, label: string) => {
     e.preventDefault();
-    if (onItemClick) {
-      onItemClick(label);
-    }
+    onItemClick?.(label);
   };
 
-
-
   const generalItems: NavItem[] = [
-    { label: 'Profile' },
-    { label: 'Connections' },
-    { label: 'Battle History' },
-    { label: 'Contributor' },
+    { label: 'Profile', icon: 'fas fa-id-badge' },
+    { label: 'Connections', icon: 'fas fa-user-group' },
+    { label: 'Battle History', icon: 'fas fa-trophy' },
+    { label: 'Contributor', icon: 'fas fa-code-branch' },
   ];
 
+  if (isAdmin) {
+    generalItems.push({ label: 'Admin Dashboard', icon: 'fas fa-shield-halved' });
+  }
+
   return (
-    <div className="settings-sidebar">
-      <h2 className="sidebar-title">Profile</h2>
+    <aside className="settings-sidebar">
+      <div className="sidebar-brand">
+        <span className="sidebar-eyebrow">Workspace</span>
+        <h2 className="sidebar-title">Account & Profile</h2>
+      </div>
 
-      <nav className="sidebar-nav">
-        {/* {topNavItems.map((item) => (
-          <a
-            key={item.label}
-            href="#"
-            onClick={(e) => handleClick(e, item.label)}
-            className={`sidebar-item ${activeItem === item.label ? 'active' : ''}`}
-          >
-            {item.label}
-          </a>
-        ))} */}
-
+      <nav className="sidebar-nav" aria-label="Settings sections">
         <div className="sidebar-section">
-          <div className="sidebar-section-title">General</div>
+          <div className="sidebar-section-title">Sections</div>
           {generalItems.map((item) => (
             <a
               key={item.label}
               href="#"
               onClick={(e) => handleClick(e, item.label)}
-              className={`sidebar-item ${activeItem === item.label ? 'active' : ''}`}
+              className={`settings-nav-item ${activeItem === item.label ? 'active' : ''}`}
             >
-              {item.label}
+              <i className={item.icon} aria-hidden="true"></i>
+              <span>{item.label}</span>
             </a>
           ))}
         </div>
-
-        
-
-
       </nav>
-    </div>
+    </aside>
   );
 };
 

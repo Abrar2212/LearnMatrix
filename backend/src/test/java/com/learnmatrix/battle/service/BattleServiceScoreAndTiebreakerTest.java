@@ -253,20 +253,19 @@ class BattleServiceScoreAndTiebreakerTest {
     }
 
     @Test
-    void userScoreNeverDropsBelowZeroOnLoss() {
+    void negativeScoreChangeSubtractsBelowZeroAndAddsBackOnWin() {
         challenger.setScore(5);
-        BattleDTO dto;
         when(battleRepository.findById(99L)).thenReturn(Optional.of(activeBattle));
         when(battleSubmissionRepository.findByBattle_BattleIdAndUser_UserIdOrderBySubmittedAtDesc(99L, 1L))
                 .thenReturn(List.of());
         when(battleSubmissionRepository.findByBattle_BattleIdAndUser_UserIdOrderBySubmittedAtDesc(99L, 2L))
                 .thenReturn(List.of());
 
-        dto = battleService.surrenderBattle(99L, 1L);
+        BattleDTO dto = battleService.surrenderBattle(99L, 1L);
 
         assertEquals(2L, dto.getWinnerId());
         assertEquals(-20, dto.getChallengerScoreChange());
-        assertEquals(0, challenger.getScore()); // clamped at 0
+        assertEquals(-15, challenger.getScore()); // 5 + (-20) = -15
         assertEquals(140, opponent.getScore());
     }
 

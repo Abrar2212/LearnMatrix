@@ -6,10 +6,12 @@ import './FriendsSection.css';
 interface FriendsSectionProps {
   userId: string;
   isOwnProfile: boolean;
+  onViewAll?: () => void;
 }
 
-const FriendsSection: React.FC<FriendsSectionProps> = ({ userId, isOwnProfile }) => {
+const FriendsSection: React.FC<FriendsSectionProps> = ({ userId, isOwnProfile, onViewAll }) => {
   const [friends, setFriends] = useState<Friend[]>([]);
+  const [totalFriends, setTotalFriends] = useState(0);
   const [pendingCount, setPendingCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
@@ -26,7 +28,8 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({ userId, isOwnProfile })
     try {
       setLoading(true);
       const friendsData = await friendService.getFriends();
-      setFriends(friendsData.slice(0, 3)); // Show only first 3 friends
+      setTotalFriends(friendsData.length);
+      setFriends(friendsData.slice(0, 3));
 
       if (isOwnProfile) {
         const pendingReceived = await friendService.getPendingRequestsReceived();
@@ -40,7 +43,11 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({ userId, isOwnProfile })
   };
 
   const handleViewAll = () => {
-    navigate('/friends');
+    if (onViewAll) {
+      onViewAll();
+    } else {
+      navigate('/friends');
+    }
   };
 
   const handleFriendClick = (friendUserId: number) => {
@@ -56,7 +63,6 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({ userId, isOwnProfile })
     );
   }
 
-  // Only show friends list to profile owner
   if (!isOwnProfile) {
     return null;
   }
@@ -64,7 +70,7 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({ userId, isOwnProfile })
   return (
     <div className="info-card friends-card">
       <div className="friends-header">
-        <h3>Friends ({friends.length})</h3>
+        <h3>Friends ({totalFriends})</h3>
         <button className="view-all-btn" onClick={handleViewAll}>
           View All
         </button>
@@ -72,7 +78,7 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({ userId, isOwnProfile })
 
       {pendingCount > 0 && isOwnProfile && (
         <div className="pending-requests-banner" onClick={handleViewAll}>
-          <span className="pending-icon">👥</span>
+          <i className="fas fa-user-clock" style={{ color: '#fbbf24' }} aria-hidden="true"></i>
           <span className="pending-text">
             {pendingCount} pending friend {pendingCount === 1 ? 'request' : 'requests'}
           </span>
@@ -103,9 +109,9 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({ userId, isOwnProfile })
         </div>
       ) : (
         <div className="empty-friends">
-          <p>No friends yet</p>
+          <p>No connections yet</p>
           {isOwnProfile && (
-            <button className="find-friends-btn" onClick={handleViewAll}>
+            <button className="find-friends-btn" onClick={() => navigate('/friends')}>
               Find Friends
             </button>
           )}

@@ -1,4 +1,5 @@
 import api from './api';
+import { clearGetResponseCache } from './reuseGets';
 
 export interface CreateBattleRequest {
   problemId: number;
@@ -124,6 +125,7 @@ export const getBattleScoreStakes = (
 };
 
 export const notifyScoreUpdated = () => {
+  clearGetResponseCache();
   window.dispatchEvent(new CustomEvent('scoreUpdate'));
 };
 

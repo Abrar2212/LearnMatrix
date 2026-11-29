@@ -361,7 +361,7 @@ class ProfileService {
         contestRating: 0,
         score: 0,
         totalXp: 0,
-        rank: 1,
+        rank: undefined,
         totalBattles: 0,
         battleWins: 0,
         battleLosses: 0,

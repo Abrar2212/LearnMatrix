@@ -8,6 +8,10 @@ const LIVE = /\/notifications|\/unread|\/battles\/(?!leaderboard|stats|my-stats)
 
 const cache = new Map<string, { at: number; raw: Promise<AxiosResponse> }>();
 
+export function clearGetResponseCache() {
+  cache.clear();
+}
+
 export function reuseGetResponses(instance: AxiosInstance) {
   const send = axios.getAdapter(instance.defaults.adapter);
   instance.defaults.adapter = (config) => {

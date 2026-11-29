@@ -41,15 +41,18 @@ const BattlesPage: React.FC = () => {
   const loadBattles = async () => {
     try {
       setLoading(true);
-      const data =
+      const [data, stats, board] = await Promise.all([
         activeTab === 'active'
-          ? await battleService.getActiveBattles()
-          : await battleService.getMyBattles();
+          ? battleService.getActiveBattles()
+          : battleService.getMyBattles(),
+        battleService.getMyBattleStats().catch(() => null),
+        battleService.getLeaderboard(100).catch(() => []),
+      ]);
       setBattles(data || []);
-      battleService
-        .getMyBattleStats()
-        .then((stats) => setMyStats(stats))
-        .catch(() => {});
+      if (stats) {
+        const myRow = (board || []).find((e) => e.userId === stats.userId);
+        setMyStats(myRow ? { ...stats, rank: myRow.rank, score: myRow.score } : stats);
+      }
     } catch (err) {
       console.error('Failed to load battles:', err);
       setBattles([]);

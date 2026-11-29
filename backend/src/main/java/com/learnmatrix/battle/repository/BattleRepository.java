@@ -33,6 +33,12 @@ public interface BattleRepository extends JpaRepository<Battle, Long> {
             "WHERE b.status = 'COMPLETED' AND (c.userId IN :userIds OR o.userId IN :userIds)")
     List<Object[]> findCompletedBattleSides(@Param("userIds") Collection<Long> userIds);
 
+    /** Completed battle score deltas for reconciling user scores, as [challengerId, opponentId, challengerDelta, opponentDelta]. */
+    @Query("SELECT c.userId, o.userId, b.challengerScoreChange, b.opponentScoreChange " +
+            "FROM Battle b JOIN b.challenger c LEFT JOIN b.opponent o " +
+            "WHERE b.status = 'COMPLETED'")
+    List<Object[]> findCompletedBattleScoreDeltas();
+
     record Results(int total, int wins, int losses, int draws) {
         public static final Results NONE = new Results(0, 0, 0, 0);
     }

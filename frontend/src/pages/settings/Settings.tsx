@@ -76,11 +76,12 @@ const Settings: React.FC = () => {
             alignItems: 'center',
             gap: '12px',
             padding: '12px 16px',
-            borderRadius: '8px',
-            backgroundColor: alertVariant === 'success' ? '#d4edda' : '#f8d7da',
-            border: `1px solid ${alertVariant === 'success' ? '#c3e6cb' : '#f5c6cb'}`,
-            color: alertVariant === 'success' ? '#155724' : '#721c24',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.15)'
+            borderRadius: '10px',
+            backgroundColor: alertVariant === 'success' ? '#ecfdf5' : '#fff1f2',
+            border: `1px solid ${alertVariant === 'success' ? '#a7f3d0' : '#fecdd3'}`,
+            color: alertVariant === 'success' ? '#047857' : '#be123c',
+            fontWeight: 600,
+            boxShadow: '0 8px 20px rgba(9, 9, 11, 0.12)'
           }}>
             <div style={{ flex: 1 }}>
               {alertVariant === 'success'

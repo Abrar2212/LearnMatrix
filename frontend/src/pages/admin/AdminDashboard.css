@@ -25,7 +25,7 @@
   gap: 4px;
 }
 
-.sidebar-item {
+.admin-sidebar .sidebar-item {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -41,18 +41,18 @@
   width: 100%;
 }
 
-.sidebar-item:hover {
+.admin-sidebar .sidebar-item:hover {
   background-color: #f3f4f6;
   color: #1a1a1a;
 }
 
-.sidebar-item.active {
+.admin-sidebar .sidebar-item.active {
   background-color: #f4f4f5;
   color: #09090b;
   border-right: 3px solid #09090b;
 }
 
-.sidebar-item i {
+.admin-sidebar .sidebar-item i {
   width: 20px;
   text-align: center;
 }

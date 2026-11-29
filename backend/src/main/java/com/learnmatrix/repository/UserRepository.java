@@ -34,8 +34,13 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("SELECT u FROM User u ORDER BY COALESCE(u.score, 0) DESC, COALESCE(u.totalXp, 0) DESC, u.userId ASC")
     List<User> findLeaderboardUsers(Pageable pageable);
 
-    @Query("SELECT COUNT(u) + 1 FROM User u WHERE COALESCE(u.score, 0) > :score")
-    Long findUserRankByScore(@Param("score") Integer score);
+    @Query("SELECT COUNT(u) + 1 FROM User u WHERE " +
+            "COALESCE(u.score, 0) > :score " +
+            "OR (COALESCE(u.score, 0) = :score AND COALESCE(u.totalXp, 0) > :totalXp) " +
+            "OR (COALESCE(u.score, 0) = :score AND COALESCE(u.totalXp, 0) = :totalXp AND u.userId < :userId)")
+    Long findUserRank(@Param("userId") Long userId,
+                      @Param("score") Integer score,
+                      @Param("totalXp") Integer totalXp);
 
     // Thresholds sit well above what ProfileService.shrinkImage outputs, so shrunk images are never picked again
     @Query(value = "SELECT user_id FROM users WHERE LENGTH(profile_picture_url) > 100000 OR LENGTH(cover_photo_url) > 500000", nativeQuery = true)

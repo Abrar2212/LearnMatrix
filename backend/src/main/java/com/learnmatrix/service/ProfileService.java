@@ -204,7 +204,7 @@ public class ProfileService {
 
         int userScore = user.getScore() != null ? user.getScore() : 0;
         int totalXp = user.getTotalXp() != null ? user.getTotalXp() : 0;
-        Long rankLong = userRepository.findUserRankByScore(userScore);
+        Long rankLong = userRepository.findUserRank(userId, userScore, totalXp);
         int rank = rankLong != null && rankLong > 0 ? rankLong.intValue() : 1;
         BattleRepository.Results battles = battleRepository.countResultsByUser(userId);
         int totalBattles = battles.total(), battleWins = battles.wins(), battleLosses = battles.losses(), battleDraws = battles.draws();

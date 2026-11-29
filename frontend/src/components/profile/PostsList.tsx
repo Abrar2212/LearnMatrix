@@ -9,9 +9,10 @@ type Props = {
   profile: UserProfile;
   refreshSignal?: number;
   currentUserId?: string | null;
+  onPostsLoaded?: (count: number) => void;
 };
 
-const PostsList: React.FC<Props> = ({ profile, refreshSignal, currentUserId }) => {
+const PostsList: React.FC<Props> = ({ profile, refreshSignal, currentUserId, onPostsLoaded }) => {
   const [posts, setPosts] = useState<ProfilePost[]>([]);
   const [activeCommentPostId, setActiveCommentPostId] = useState<string | null>(null);
   const [comments, setComments] = useState<{ [postId: string]: PostComment[] }>({});
@@ -23,6 +24,7 @@ const PostsList: React.FC<Props> = ({ profile, refreshSignal, currentUserId }) =
     try {
       const data = await profileService.getUserPosts(profile.id);
       setPosts(data);
+      onPostsLoaded?.(data.length);
     } catch (err) {
       console.error('Error fetching posts in PostsList:', err);
     }
