@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { reuseGetResponses } from './reuseGets';
 
 const API_BASE_URL = (import.meta as any).env?.VITE_API_BASE_URL || 'http://localhost:8080/api';
 
@@ -8,6 +9,7 @@ export const api = axios.create({
     'Content-Type': 'application/json',
   },
 });
+reuseGetResponses(api);
 
 // Request interceptor to add token
 api.interceptors.request.use(

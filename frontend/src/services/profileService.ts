@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { config } from '../config/config';
+import { reuseGetResponses } from './reuseGets';
 
 const API_BASE = config.backendBaseUrl;
 
@@ -10,6 +11,7 @@ const profileApi = axios.create({
     'Content-Type': 'application/json',
   },
 });
+reuseGetResponses(profileApi);
 
 // Add token interceptor
 profileApi.interceptors.request.use(
