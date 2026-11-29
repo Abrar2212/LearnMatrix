@@ -101,7 +101,7 @@ public class ProfileController {
             String contentType = file.getContentType() != null ? file.getContentType() : "image/png";
             String avatarUrl = "data:" + contentType + ";base64," + base64;
 
-            profileService.updateAvatar(userId, avatarUrl);
+            avatarUrl = profileService.updateAvatar(userId, avatarUrl);
 
             Map<String, String> response = new HashMap<>();
             response.put("avatarUrl", avatarUrl);
@@ -122,7 +122,7 @@ public class ProfileController {
             String contentType = file.getContentType() != null ? file.getContentType() : "image/png";
             String coverUrl = "data:" + contentType + ";base64," + base64;
 
-            profileService.updateCoverPhoto(userId, coverUrl);
+            coverUrl = profileService.updateCoverPhoto(userId, coverUrl);
 
             Map<String, String> response = new HashMap<>();
             response.put("coverUrl", coverUrl);

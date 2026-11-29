@@ -36,4 +36,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("SELECT COUNT(u) + 1 FROM User u WHERE COALESCE(u.score, 0) > :score")
     Long findUserRankByScore(@Param("score") Integer score);
+
+    // Thresholds sit well above what ProfileService.shrinkImage outputs, so shrunk images are never picked again
+    @Query(value = "SELECT user_id FROM users WHERE LENGTH(profile_picture_url) > 100000 OR LENGTH(cover_photo_url) > 500000", nativeQuery = true)
+    List<Number> findIdsWithLargeImages();
 }

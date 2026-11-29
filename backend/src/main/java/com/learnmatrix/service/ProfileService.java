@@ -101,18 +101,59 @@ public class ProfileService {
     public String updateAvatar(Long userId, String avatarUrl) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
-        user.setProfilePictureUrl(avatarUrl);
+        user.setProfilePictureUrl(shrinkImage(avatarUrl, AVATAR_PX));
         userRepository.save(user);
-        return avatarUrl;
+        return user.getProfilePictureUrl();
     }
 
     @Transactional
     public String updateCoverPhoto(Long userId, String coverUrl) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
-        user.setCoverPhotoUrl(coverUrl);
+        user.setCoverPhotoUrl(shrinkImage(coverUrl, COVER_PX));
         userRepository.save(user);
-        return coverUrl;
+        return user.getCoverPhotoUrl();
+    }
+
+    // Images are stored inline and sent with every response that shows a user, so they must stay small
+    private static final int AVATAR_PX = 256, COVER_PX = 1000;
+
+    /** Scales a base64 data-URL image to fit maxSide and re-encodes it as JPEG; returns the input as is if it can't be read or wouldn't get smaller. */
+    static String shrinkImage(String dataUrl, int maxSide) {
+        if (dataUrl == null || !dataUrl.startsWith("data:image/")) return dataUrl;
+        try {
+            byte[] bytes = java.util.Base64.getMimeDecoder().decode(dataUrl.substring(dataUrl.indexOf(',') + 1));
+            java.awt.image.BufferedImage src = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(bytes));
+            if (src == null) return dataUrl; // a format ImageIO can't read, e.g. webp
+            double scale = Math.min(1.0, (double) maxSide / Math.max(src.getWidth(), src.getHeight()));
+            int w = Math.max(1, (int) Math.round(src.getWidth() * scale));
+            int h = Math.max(1, (int) Math.round(src.getHeight() * scale));
+            java.awt.image.BufferedImage out = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_RGB);
+            java.awt.Graphics2D g = out.createGraphics();
+            // white behind transparent PNGs, since JPEG has no alpha
+            g.drawImage(src.getScaledInstance(w, h, java.awt.Image.SCALE_SMOOTH), 0, 0, java.awt.Color.WHITE, null);
+            g.dispose();
+            java.io.ByteArrayOutputStream jpeg = new java.io.ByteArrayOutputStream();
+            javax.imageio.ImageIO.write(out, "jpg", jpeg);
+            String shrunk = "data:image/jpeg;base64," + java.util.Base64.getEncoder().encodeToString(jpeg.toByteArray());
+            return shrunk.length() < dataUrl.length() ? shrunk : dataUrl;
+        } catch (Exception e) {
+            log.warn("Could not shrink image, keeping original", e);
+            return dataUrl;
+        }
+    }
+
+    // shortcut: checks on every startup but finds nothing once old uploads are shrunk; delete after it has run on production
+    @org.springframework.context.event.EventListener(org.springframework.boot.context.event.ApplicationReadyEvent.class)
+    public void shrinkStoredImages() {
+        for (Number id : userRepository.findIdsWithLargeImages()) {
+            userRepository.findById(id.longValue()).ifPresent(user -> {
+                user.setProfilePictureUrl(shrinkImage(user.getProfilePictureUrl(), AVATAR_PX));
+                user.setCoverPhotoUrl(shrinkImage(user.getCoverPhotoUrl(), COVER_PX));
+                userRepository.save(user);
+                log.info("Shrank stored images of user {}", user.getUserId());
+            });
+        }
     }
 
     @Transactional
