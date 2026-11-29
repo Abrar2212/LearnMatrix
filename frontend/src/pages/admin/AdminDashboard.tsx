@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { profileService, UserProfile } from '../../services/profileService';
+import { ProblemMix, ReviewOutcomes, WeeklyIntake } from './AdminCharts';
+// shortcut: the old stylesheet is still imported only because other pages rely on its global classes
+// (field, card-actions, filter-group); move those rules to their pages, then drop this import.
 import './AdminDashboard.css';
+import './AdminConsole.css';
 
 interface Application {
   id: number;
@@ -32,9 +37,20 @@ interface Problem {
   rejectionReason?: string;
 }
 
+type Tab = 'overview' | 'applications' | 'problems' | 'contributors';
+type StatusFilter = 'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED';
+
+const TABS: { key: Tab; label: string; icon: string }[] = [
+  { key: 'overview', label: 'Overview', icon: 'fa-chart-line' },
+  { key: 'applications', label: 'Applications', icon: 'fa-file-signature' },
+  { key: 'problems', label: 'Problems', icon: 'fa-code' },
+  { key: 'contributors', label: 'Contributors', icon: 'fa-users' },
+];
+
+const STATUS_ICON = { PENDING: 'fa-hourglass-half', APPROVED: 'fa-check', REJECTED: 'fa-xmark' };
+
 const AdminDashboard: React.FC = () => {
-  // const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'overview' | 'applications' | 'problems' | 'contributors'>('overview');
+  const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [applications, setApplications] = useState<Application[]>([]);
   const [problems, setProblems] = useState<Problem[]>([]);
   const [contributors, setContributors] = useState<UserProfile[]>([]);
@@ -42,12 +58,12 @@ const AdminDashboard: React.FC = () => {
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
   // Selection / Modal state
-  const [selectedItem, setSelectedItem] = useState<any>(null); // For inline actions
+  const [selectedItem, setSelectedItem] = useState<number | null>(null); // For inline actions
   const [actionNotes, setActionNotes] = useState('');
-  const [viewModal, setViewModal] = useState<{ type: 'application' | 'problem'; data: any } | null>(null);
+  const [viewModal, setViewModal] = useState<{ type: 'application'; data: Application } | { type: 'problem'; data: Problem } | null>(null);
 
   // Filters
-  const [filterStatus, setFilterStatus] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'>('ALL');
+  const [filterStatus, setFilterStatus] = useState<StatusFilter>('ALL');
 
   useEffect(() => {
     loadData();
@@ -164,294 +180,259 @@ const AdminDashboard: React.FC = () => {
   };
 
   // --- Helpers ---
-  const getStatusBadge = (status: string) => {
-    const colors = { PENDING: '#f59e0b', APPROVED: '#10b981', REJECTED: '#ef4444' };
-    return <span className="status-badge" style={{ color: colors[status as keyof typeof colors] || '#6b7280' }}>{status}</span>;
+  const pendingApps = applications.filter(a => a.status === 'PENDING');
+  const pendingProblems = problems.filter(p => p.status === 'PENDING');
+
+  const statusBadge = (status: Application['status']) => (
+    <span className={`adm-badge adm-status-text-${status.toLowerCase()}`}>
+      <i className={`fas ${STATUS_ICON[status]}`} aria-hidden="true" />
+      {status.charAt(0) + status.slice(1).toLowerCase()}
+    </span>
+  );
+
+  const openTab = (tab: Tab, filter: StatusFilter = 'ALL') => {
+    setActiveTab(tab);
+    setFilterStatus(filter);
+    setSelectedItem(null);
   };
+
+  const reviewForm = (onApprove: () => void, onReject: () => void) => (
+    <div className="adm-review">
+      <textarea value={actionNotes} onChange={e => setActionNotes(e.target.value)} placeholder="Notes (required to reject)…" aria-label="Review notes" />
+      <div className="adm-actions">
+        <button className="adm-btn adm-btn--good" onClick={onApprove}><i className="fas fa-check" /> Approve</button>
+        <button className="adm-btn adm-btn--bad" onClick={onReject}><i className="fas fa-xmark" /> Reject</button>
+        <button className="adm-btn adm-btn--ghost" onClick={() => setSelectedItem(null)}>Cancel</button>
+      </div>
+    </div>
+  );
+
+  const filterBar = (
+    <div className="adm-filter" role="group" aria-label="Filter by status">
+      {(['ALL', 'PENDING', 'APPROVED', 'REJECTED'] as StatusFilter[]).map(s => (
+        <button key={s} className={filterStatus === s ? 'is-on' : ''} aria-pressed={filterStatus === s} onClick={() => setFilterStatus(s)}>
+          {s.charAt(0) + s.slice(1).toLowerCase()}
+        </button>
+      ))}
+    </div>
+  );
 
   // --- Rendering ---
 
-  const renderSidebar = () => (
-    <div className="admin-sidebar">
-      <div className="sidebar-menu">
-        <button className={`sidebar-item ${activeTab === 'overview' ? 'active' : ''}`} onClick={() => setActiveTab('overview')}>
-          <i className="fas fa-chart-pie"></i> Overview
-        </button>
-        <button className={`sidebar-item ${activeTab === 'applications' ? 'active' : ''}`} onClick={() => setActiveTab('applications')}>
-          <i className="fas fa-file-contract"></i> Applications
-          {applications.filter(a => a.status === 'PENDING').length > 0 && (
-            <span style={{ marginLeft: 'auto', background: '#ef4444', color: 'white', padding: '2px 8px', borderRadius: '12px', fontSize: '12px' }}>
-              {applications.filter(a => a.status === 'PENDING').length}
-            </span>
-          )}
-        </button>
-        <button className={`sidebar-item ${activeTab === 'problems' ? 'active' : ''}`} onClick={() => { setActiveTab('problems'); setFilterStatus('ALL'); }}>
-          <i className="fas fa-code"></i> Problem List
-        </button>
-        <button className={`sidebar-item ${activeTab === 'contributors' ? 'active' : ''}`} onClick={() => setActiveTab('contributors')}>
-          <i className="fas fa-users"></i> Contributors
-        </button>
-      </div>
-    </div>
-  );
-
   const renderOverview = () => (
-    <div className="overview-section">
-      <h2>Welcome, Admin</h2>
-      <div className="stats-grid" style={{ marginBottom: '32px' }}>
-        <div className="stat-card">
-          <div className="stat-value">{applications.filter(a => a.status === 'PENDING').length}</div>
-          <div className="stat-label">Pending Applications</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value">{problems.filter(p => p.status === 'PENDING').length}</div>
-          <div className="stat-label">Pending Problems</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value">{contributors.length}</div>
-          <div className="stat-label">Active Contributors</div>
-        </div>
+    <>
+      <div className="adm-kpis">
+        <section className="adm-panel adm-hero">
+          <p className="adm-eyebrow">Awaiting review</p>
+          <div className="adm-hero-value">{pendingApps.length + pendingProblems.length}</div>
+          <p className="adm-hero-sub">{pendingProblems.length} problems · {pendingApps.length} applications</p>
+        </section>
+        {[
+          { label: 'Problems', value: problems.length, icon: 'fa-code' },
+          { label: 'Approved problems', value: problems.filter(p => p.status === 'APPROVED').length, icon: 'fa-circle-check' },
+          { label: 'Applications', value: applications.length, icon: 'fa-file-signature' },
+          { label: 'Contributors', value: contributors.length, icon: 'fa-users' },
+        ].map(t => (
+          <section key={t.label} className="adm-panel adm-tile">
+            <i className={`fas ${t.icon}`} aria-hidden="true" />
+            <div className="adm-tile-value">{t.value}</div>
+            <div className="adm-tile-label">{t.label}</div>
+          </section>
+        ))}
       </div>
 
-      <div className="recent-section">
-        <h3>Pending Items</h3>
-        {applications.filter(a => a.status === 'PENDING').length === 0 && problems.filter(p => p.status === 'PENDING').length === 0 ? (
-          <p className="text-muted">No pending items to review.</p>
-        ) : (
-          <div style={{ gap: '20px', display: 'flex', flexDirection: 'column' }}>
-            {applications.filter(a => a.status === 'PENDING').slice(0, 3).map(app => (
-              <div key={app.id} className="admin-card" style={{ borderLeft: '4px solid #f59e0b' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <div><strong>Application</strong> from {app.username}</div>
-                  <button className="btn-view" onClick={() => { setActiveTab('applications'); setFilterStatus('PENDING'); }}>Review</button>
-                </div>
-              </div>
-            ))}
-            {problems.filter(p => p.status === 'PENDING').slice(0, 3).map(prob => (
-              <div key={prob.problemId} className="admin-card" style={{ borderLeft: '4px solid #f59e0b' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <div><strong>Problem</strong> {prob.title}</div>
-                  <button className="btn-view" onClick={() => { setActiveTab('problems'); setFilterStatus('PENDING'); }}>Review</button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+      <div className="adm-grid">
+        <WeeklyIntake problems={problems} applications={applications} />
+        <ReviewOutcomes problems={problems} applications={applications} />
+        <ProblemMix problems={problems} />
+        <section className="adm-panel adm-queue adm-span-2">
+          <p className="adm-eyebrow">Queue</p>
+          <h2 className="adm-chart-title">Pending items</h2>
+          {pendingApps.length === 0 && pendingProblems.length === 0 ? (
+            <p className="adm-empty">All clear. Nothing waiting for review.</p>
+          ) : (
+            <ul>
+              {pendingApps.slice(0, 4).map(app => (
+                <li key={`a${app.id}`}>
+                  <i className="fas fa-file-signature" aria-hidden="true" />
+                  <span><strong>Application</strong> from @{app.username}</span>
+                  <button className="adm-btn adm-btn--ghost" onClick={() => openTab('applications', 'PENDING')}>Review</button>
+                </li>
+              ))}
+              {pendingProblems.slice(0, 4).map(prob => (
+                <li key={`p${prob.problemId}`}>
+                  <i className="fas fa-code" aria-hidden="true" />
+                  <span><strong>Problem</strong> {prob.title}</span>
+                  <button className="adm-btn adm-btn--ghost" onClick={() => openTab('problems', 'PENDING')}>Review</button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
-    </div>
+    </>
   );
 
   const renderApplications = () => {
-    let filtered = applications;
-    if (filterStatus !== 'ALL') {
-      filtered = applications.filter(app => app.status === filterStatus);
-    }
-
+    const filtered = filterStatus === 'ALL' ? applications : applications.filter(app => app.status === filterStatus);
     return (
-      <div className="applications-view">
-        <div className="filters-bar">
-          <div className="filter-group">
-            <label>Filter Status:</label>
-            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value as any)}>
-              <option value="ALL">All</option>
-              <option value="PENDING">Pending</option>
-              <option value="APPROVED">Approved</option>
-              <option value="REJECTED">Rejected</option>
-            </select>
+      <>
+        {filterBar}
+        {filtered.length === 0 ? <p className="adm-empty">No applications found.</p> : (
+          <div className="adm-list">
+            {filtered.map(app => (
+              <article key={app.id} className="adm-panel adm-item">
+                <header className="adm-item-head">
+                  <div>
+                    <h3>{app.fullName || app.username}</h3>
+                    <p className="adm-muted">@{app.username} · {new Date(app.createdAt).toLocaleString()}</p>
+                  </div>
+                  <div className="adm-item-tools">
+                    {statusBadge(app.status)}
+                    <button className="adm-btn adm-btn--ghost" onClick={() => setViewModal({ type: 'application', data: app })}>Details</button>
+                  </div>
+                </header>
+                <p className="adm-item-body">{app.motivation}</p>
+                {app.status === 'PENDING' && (
+                  selectedItem === app.id
+                    ? reviewForm(() => handleApproveApplication(app.id), () => handleRejectApplication(app.id))
+                    : <button className="adm-btn adm-btn--primary" onClick={() => setSelectedItem(app.id)}>Review</button>
+                )}
+              </article>
+            ))}
           </div>
-        </div>
-
-        {filtered.length === 0 ? <div className="empty-state">No applications found.</div> : (
-          filtered.map(app => (
-            <div key={app.id} className="admin-card">
-              <div className="card-header">
-                <div>
-                  <h3>{app.fullName || app.username}</h3>
-                  <p className="text-muted">@{app.username}</p>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  {getStatusBadge(app.status)}
-                  <button className="btn-view" onClick={() => setViewModal({ type: 'application', data: app })}>View Details</button>
-                </div>
-              </div>
-              <div className="card-body">
-                <div className="field"><label>Motivation:</label><p>{app.motivation}</p></div>
-                <div className="field"><p className="date">Submitted: {new Date(app.createdAt).toLocaleString()}</p></div>
-              </div>
-              {app.status === 'PENDING' && (
-                <div className="card-actions">
-                  {selectedItem === app.id ? (
-                    <div className="action-form">
-                      <textarea value={actionNotes} onChange={e => setActionNotes(e.target.value)} placeholder="Notes..." />
-                      <div className="action-buttons">
-                        <button className="btn-approve" onClick={() => handleApproveApplication(app.id)}>Confirm Approve</button>
-                        <button className="btn-reject" onClick={() => handleRejectApplication(app.id)}>Confirm Reject</button>
-                        <button className="btn-cancel" onClick={() => setSelectedItem(null)}>Cancel</button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="action-buttons">
-                      <button className="btn-approve" onClick={() => setSelectedItem(app.id)}>Review</button>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          ))
         )}
-      </div>
+      </>
     );
   };
 
   const renderProblems = () => {
-    let filtered = problems;
-    if (filterStatus !== 'ALL') {
-      filtered = problems.filter(p => p.status === filterStatus);
-    }
-
+    const filtered = filterStatus === 'ALL' ? problems : problems.filter(p => p.status === filterStatus);
     return (
-      <div className="problems-view">
-        <div className="filters-bar">
-          <div className="filter-group">
-            <label>Filter Status:</label>
-            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value as any)}>
-              <option value="ALL">All Problems</option>
-              <option value="PENDING">Pending Review</option>
-              <option value="APPROVED">Approved</option>
-              <option value="REJECTED">Rejected</option>
-            </select>
+      <>
+        {filterBar}
+        {filtered.length === 0 ? <p className="adm-empty">No problems found.</p> : (
+          <div className="adm-list">
+            {filtered.map(prob => (
+              <article key={prob.problemId} className="adm-panel adm-item">
+                <header className="adm-item-head">
+                  <div>
+                    <h3>{prob.title} <span className={`adm-diff adm-diff--${prob.difficulty.toLowerCase()}`}>{prob.difficulty}</span></h3>
+                    <p className="adm-muted">/{prob.slug} · by @{prob.creatorUsername} · {new Date(prob.createdAt).toLocaleDateString()}</p>
+                  </div>
+                  <div className="adm-item-tools">
+                    {statusBadge(prob.status)}
+                    <button className="adm-btn adm-btn--ghost" onClick={() => setViewModal({ type: 'problem', data: prob })}>View</button>
+                    <button className="adm-btn adm-btn--icon" aria-label={`Delete ${prob.title}`} onClick={() => handleDeleteProblem(prob.problemId)}>
+                      <i className="fas fa-trash" />
+                    </button>
+                  </div>
+                </header>
+                <p className="adm-item-body">{prob.description.length > 160 ? `${prob.description.substring(0, 160)}…` : prob.description}</p>
+                {prob.status === 'PENDING' && (
+                  selectedItem === prob.problemId
+                    ? reviewForm(() => handleApproveProblem(prob.problemId), () => handleRejectProblem(prob.problemId))
+                    : <button className="adm-btn adm-btn--primary" onClick={() => setSelectedItem(prob.problemId)}>Review</button>
+                )}
+              </article>
+            ))}
           </div>
-        </div>
-
-        {filtered.length === 0 ? <div className="empty-state">No problems found.</div> : (
-          filtered.map(prob => (
-            <div key={prob.problemId} className="admin-card">
-              <div className="card-header">
-                <div>
-                  <h3>{prob.title} <span className={`difficulty-badge difficulty-${prob.difficulty.toLowerCase()}`}>{prob.difficulty}</span></h3>
-                  <p className="text-muted">Slug: {prob.slug} • By: {prob.creatorUsername}</p>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  {getStatusBadge(prob.status)}
-                  <button className="btn-view" onClick={() => setViewModal({ type: 'problem', data: prob })}>View</button>
-                  <button className="btn-delete" onClick={() => handleDeleteProblem(prob.problemId)}>
-                    <i className="fas fa-trash"></i>
-                  </button>
-                </div>
-              </div>
-              <div className="card-body">
-                <p className="text-muted">{prob.description.substring(0, 150)}...</p>
-                <p className="date">Created: {new Date(prob.createdAt).toLocaleDateString()}</p>
-              </div>
-
-              {prob.status === 'PENDING' && (
-                <div className="card-actions">
-                  {selectedItem === prob.problemId ? (
-                    <div className="action-form">
-                      <textarea value={actionNotes} onChange={e => setActionNotes(e.target.value)} placeholder="Notes..." />
-                      <div className="action-buttons">
-                        <button className="btn-approve" onClick={() => handleApproveProblem(prob.problemId)}>Approve</button>
-                        <button className="btn-reject" onClick={() => handleRejectProblem(prob.problemId)}>Reject</button>
-                        <button className="btn-cancel" onClick={() => setSelectedItem(null)}>Cancel</button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="action-buttons">
-                      <button className="btn-approve" onClick={() => setSelectedItem(prob.problemId)}>Review</button>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          ))
         )}
-      </div>
+      </>
     );
   };
 
   const renderContributors = () => (
-    <div className="contributors-view">
-      <div className="filters-bar">
-        <h3>Active Contributors ({contributors.length})</h3>
-      </div>
-
-      <div className="contributor-list">
+    contributors.length === 0 ? <p className="adm-empty">No contributors yet.</p> : (
+      <div className="adm-people">
         {contributors.map(user => (
-          <div key={user.id} className="contributor-card">
-            <img src={user.avatar} alt={user.username} className="contributor-avatar" />
-            <div className="contributor-name">{user.firstName} {user.lastName}</div>
-            <div className="contributor-username">@{user.username}</div>
-
-            <div className="contributor-stats">
-              <div className="stat-item">
-                <div className="stat-value">{user.stats?.problemsSolved || 0}</div>
-                <div className="stat-label">Solved</div>
-              </div>
-              {/* Could add 'Problems Created' if available in stats */}
-            </div>
-
-            <button className="btn-revoke" onClick={() => handleRevokeContributor(user.id)}>
-              Revoke Status
-            </button>
-          </div>
+          <article key={user.id} className="adm-panel adm-person">
+            {user.avatar
+              ? <img src={user.avatar} alt="" className="adm-avatar" />
+              : <span className="adm-avatar adm-avatar--initial" aria-hidden="true">{(user.username || '?').charAt(0).toUpperCase()}</span>}
+            <h3>{[user.firstName, user.lastName].filter(Boolean).join(' ') || user.username}</h3>
+            <p className="adm-muted">@{user.username}</p>
+            <div className="adm-person-stat"><strong>{user.stats?.problemsSolved || 0}</strong> solved</div>
+            <button className="adm-btn adm-btn--bad" onClick={() => handleRevokeContributor(user.id)}>Revoke status</button>
+          </article>
         ))}
       </div>
-    </div>
+    )
   );
 
+  const current = TABS.find(t => t.key === activeTab)!;
+
   return (
-    <div className="admin-dashboard-container">
-      <div className="admin-body">
-        {renderSidebar()}
+    <div className="adm">
+      <aside className="adm-rail">
+        <div className="adm-brand"><span className="adm-brand-mark">LM</span><span>Control</span></div>
+        <nav className="adm-nav" aria-label="Admin sections">
+          {TABS.map(t => (
+            <button key={t.key} className={activeTab === t.key ? 'is-on' : ''} aria-current={activeTab === t.key ? 'page' : undefined} onClick={() => openTab(t.key)}>
+              <i className={`fas ${t.icon}`} aria-hidden="true" />
+              <span>{t.label}</span>
+              {t.key === 'applications' && pendingApps.length > 0 && <em className="adm-count">{pendingApps.length}</em>}
+              {t.key === 'problems' && pendingProblems.length > 0 && <em className="adm-count">{pendingProblems.length}</em>}
+            </button>
+          ))}
+        </nav>
+        <Link to="/dashboard" className="adm-back"><i className="fas fa-arrow-left" aria-hidden="true" /> Back to app</Link>
+      </aside>
 
-        <div className="admin-main-content">
-          <div className="admin-header">
-            <h1>Admin Dashboard</h1>
-            <p>Manage applications, problems, and contributors.</p>
+      <main className="adm-main">
+        <header className="adm-top">
+          <p className="adm-eyebrow">Admin console</p>
+          <h1>{current.label}</h1>
+        </header>
+
+        {message && (
+          <div className={`adm-msg adm-msg--${message.type}`} role="status">
+            <i className={`fas ${message.type === 'success' ? 'fa-circle-check' : 'fa-triangle-exclamation'}`} aria-hidden="true" />
+            {message.text}
           </div>
+        )}
 
-          {message && (
-            <div className={`message-box message-${message.type}`}>
-              {message.text}
-            </div>
-          )}
+        {loading ? <div className="adm-loading" role="status"><span />Loading…</div> : (
+          <>
+            {activeTab === 'overview' && renderOverview()}
+            {activeTab === 'applications' && renderApplications()}
+            {activeTab === 'problems' && renderProblems()}
+            {activeTab === 'contributors' && renderContributors()}
+          </>
+        )}
+      </main>
 
-          {loading ? <div className="loading-spinner">Loading...</div> : (
-            <>
-              {activeTab === 'overview' && renderOverview()}
-              {activeTab === 'applications' && renderApplications()}
-              {activeTab === 'problems' && renderProblems()}
-              {activeTab === 'contributors' && renderContributors()}
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Reused Modal Logic */}
       {viewModal && (
-        <div className="modal-overlay" onClick={() => setViewModal(null)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h2>{viewModal.type === 'application' ? 'Application Details' : 'Problem Details'}</h2>
-              <button className="modal-close" onClick={() => setViewModal(null)}>×</button>
-            </div>
-            <div className="modal-body">
-              {/* Simplified Modal Content for brevity - can expand fields identically to before */}
-              <div className="modal-field">
-                <label>ID</label> <p>#{viewModal.type === 'application' ? viewModal.data.id : viewModal.data.problemId}</p>
-              </div>
-              <div className="modal-field">
-                <label>Content</label>
-                <div className="modal-text">
-                  {viewModal.type === 'application' ? viewModal.data.motivation : viewModal.data.description}
-                </div>
-              </div>
-              {/* Add more fields as needed */}
-            </div>
+        <div className="adm-modal-backdrop" onClick={() => setViewModal(null)}>
+          <div className="adm-panel adm-modal" role="dialog" aria-modal="true" aria-label="Details" onClick={(e) => e.stopPropagation()}>
+            <header className="adm-item-head">
+              <h2>{viewModal.type === 'application' ? 'Application' : viewModal.data.title}</h2>
+              <button className="adm-btn adm-btn--icon" aria-label="Close" onClick={() => setViewModal(null)}><i className="fas fa-xmark" /></button>
+            </header>
+            {viewModal.type === 'application' ? (
+              <dl className="adm-fields">
+                <dt>Applicant</dt><dd>{viewModal.data.fullName ? `${viewModal.data.fullName} (@${viewModal.data.username})` : `@${viewModal.data.username}`}</dd>
+                <dt>Status</dt><dd>{statusBadge(viewModal.data.status)}</dd>
+                <dt>Submitted</dt><dd>{new Date(viewModal.data.createdAt).toLocaleString()}</dd>
+                <dt>Motivation</dt><dd className="adm-pre">{viewModal.data.motivation}</dd>
+                {viewModal.data.experience && <><dt>Experience</dt><dd className="adm-pre">{viewModal.data.experience}</dd></>}
+                {viewModal.data.githubProfile && <><dt>GitHub</dt><dd><a href={viewModal.data.githubProfile} target="_blank" rel="noreferrer">{viewModal.data.githubProfile}</a></dd></>}
+                {viewModal.data.portfolioUrl && <><dt>Portfolio</dt><dd><a href={viewModal.data.portfolioUrl} target="_blank" rel="noreferrer">{viewModal.data.portfolioUrl}</a></dd></>}
+                {viewModal.data.adminNotes && <><dt>Admin notes</dt><dd className="adm-pre">{viewModal.data.adminNotes}</dd></>}
+              </dl>
+            ) : (
+              <dl className="adm-fields">
+                <dt>Author</dt><dd>{viewModal.data.creatorFullName ? `${viewModal.data.creatorFullName} (@${viewModal.data.creatorUsername})` : `@${viewModal.data.creatorUsername}`}</dd>
+                <dt>Status</dt><dd>{statusBadge(viewModal.data.status)}</dd>
+                <dt>Difficulty</dt><dd><span className={`adm-diff adm-diff--${viewModal.data.difficulty.toLowerCase()}`}>{viewModal.data.difficulty}</span></dd>
+                <dt>Slug</dt><dd>/{viewModal.data.slug}</dd>
+                <dt>Description</dt><dd className="adm-pre">{viewModal.data.description}</dd>
+                {viewModal.data.rejectionReason && <><dt>Rejection reason</dt><dd className="adm-pre">{viewModal.data.rejectionReason}</dd></>}
+              </dl>
+            )}
           </div>
         </div>
       )}
-
     </div>
   );
 };

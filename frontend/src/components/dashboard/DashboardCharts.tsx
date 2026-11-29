@@ -39,14 +39,14 @@ function lastDays(submissions: ChartSubmission[]) {
 }
 
 /** Count per label, largest first. */
-function countBy(items: string[]): [string, number][] {
+export function countBy(items: string[]): [string, number][] {
   const counts = new Map<string, number>();
   items.forEach(item => counts.set(item, (counts.get(item) || 0) + 1));
   return [...counts.entries()].sort((a, b) => b[1] - a[1]);
 }
 
 /** Round the axis top up to a clean number so ticks read 0 / half / top. */
-function niceMax(value: number) {
+export function niceMax(value: number) {
   if (value <= 4) return 4;
   const step = Math.pow(10, Math.floor(Math.log10(value)));
   return [1, 2, 2.5, 5, 10].map(m => m * step).find(m => m >= value)!;
@@ -139,7 +139,7 @@ function ActivityChart({ submissions }: { submissions: ChartSubmission[] }) {
   );
 }
 
-function BarList({ title, rows, empty }: { title: string; rows: [string, number][]; empty: string }) {
+export function BarList({ title, rows, empty }: { title: string; rows: [string, number][]; empty: string }) {
   const max = Math.max(1, ...rows.map(([, n]) => n));
   return (
     <div className="bar-list">
