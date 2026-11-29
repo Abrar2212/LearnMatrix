@@ -1,0 +1,51 @@
+# Render Blueprint: Render dashboard -> New -> Blueprint -> pick this repo.
+# Values marked "sync: false" are secrets: Render asks for them during setup; they never live in git.
+# The URLs below assume Render gives the services exactly these names (learnmatrix-api / learnmatrix-web).
+services:
+  - type: web
+    name: learnmatrix-api
+    runtime: docker
+    plan: free
+    region: singapore # closest Render region to the Aiven MySQL server (Bengaluru)
+    branch: main
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    buildFilter:
+      paths: [backend/**]
+    healthCheckPath: /api/online-judge/languages
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: FRONTEND_URL
+        value: https://learnmatrix-web.onrender.com
+      - key: CORS_ORIGINS
+        value: https://learnmatrix-web.onrender.com
+
+  - type: web
+    name: learnmatrix-web
+    runtime: static
+    branch: main
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: ./frontend/dist
+    buildFilter:
+      paths: [frontend/**]
+    routes:
+      # React Router: serve index.html for every path so page refreshes don't 404
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://learnmatrix-api.onrender.com/api
+      - key: NODE_VERSION
+        value: "20"
