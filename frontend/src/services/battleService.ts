@@ -22,6 +22,8 @@ export interface Battle {
   battleType: 'SELF' | 'FRIEND' | 'RANDOM';
   status: 'PENDING' | 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
   timeLimit: number;
+  /** Seconds left by the server's clock (set while ACTIVE). */
+  remainingSeconds?: number | null;
   startTime?: string;
   endTime?: string;
   winnerId?: number;

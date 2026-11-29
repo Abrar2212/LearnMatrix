@@ -184,7 +184,6 @@ const BattleArena: React.FC = () => {
     localStorage.setItem('battleMode', 'true');
     localStorage.setItem('battleId', String(battleData.battleId));
     localStorage.setItem('timeLimit', String(battleData.timeLimit));
-    localStorage.setItem('startTime', battleData.startTime || new Date().toISOString());
 
     // Redirect to the problem in battle mode
     navigate(`/online-judge/problems/battle/${battleData.problemSlug}?battleId=${battleData.battleId}`);

@@ -172,6 +172,7 @@ class BattleServiceScoreAndTiebreakerTest {
         when(battleSubmissionRepository.findByBattle_BattleIdAndUser_UserIdOrderBySubmittedAtDesc(99L, 2L))
                 .thenReturn(opponentSubs);
 
+        activeBattle.setStartTime(LocalDateTime.now().minusMinutes(31)); // the clock has run out
         BattleDTO dto = battleService.endBattle(99L, 1L);
 
         assertEquals(1L, dto.getWinnerId());
@@ -198,6 +199,7 @@ class BattleServiceScoreAndTiebreakerTest {
         when(battleSubmissionRepository.findByBattle_BattleIdAndUser_UserIdOrderBySubmittedAtDesc(99L, 2L))
                 .thenReturn(opponentSubs);
 
+        activeBattle.setStartTime(LocalDateTime.now().minusMinutes(31)); // the clock has run out
         BattleDTO dto = battleService.endBattle(99L, 1L);
 
         assertEquals(2L, dto.getWinnerId());
@@ -223,6 +225,7 @@ class BattleServiceScoreAndTiebreakerTest {
         when(battleSubmissionRepository.findByBattle_BattleIdAndUser_UserIdOrderBySubmittedAtDesc(99L, 2L))
                 .thenReturn(opponentSubs);
 
+        activeBattle.setStartTime(LocalDateTime.now().minusMinutes(31)); // the clock has run out
         BattleDTO dto = battleService.endBattle(99L, 1L);
 
         assertEquals(2L, dto.getWinnerId());
@@ -239,6 +242,7 @@ class BattleServiceScoreAndTiebreakerTest {
         when(battleSubmissionRepository.findByBattle_BattleIdAndUser_UserIdOrderBySubmittedAtDesc(99L, 2L))
                 .thenReturn(List.of());
 
+        activeBattle.setStartTime(LocalDateTime.now().minusMinutes(31)); // the clock has run out
         BattleDTO dto = battleService.endBattle(99L, 1L);
 
         assertNull(dto.getWinnerId());
@@ -264,5 +268,42 @@ class BattleServiceScoreAndTiebreakerTest {
         assertEquals(-20, dto.getChallengerScoreChange());
         assertEquals(0, challenger.getScore()); // clamped at 0
         assertEquals(140, opponent.getScore());
+    }
+
+    // --- Battle clock: the server decides when time is up, never the browser ---
+
+    @Test
+    void headToHeadBattleWithTimeLeftIsNotEndedByEndRequest() {
+        when(battleRepository.findById(99L)).thenReturn(Optional.of(activeBattle)); // 5 of 30 minutes left
+
+        BattleDTO dto = battleService.endBattle(99L, 2L);
+
+        assertEquals(BattleStatus.ACTIVE, activeBattle.getStatus());
+        assertEquals(BattleStatus.ACTIVE, dto.getStatus());
+        long left = dto.getRemainingSeconds();
+        assertTrue(left > 290 && left <= 300, "about 5 minutes left by the server clock, was " + left);
+    }
+
+    @Test
+    void soloBattleOwnerCanEndEarly() {
+        activeBattle.setBattleType(BattleType.SELF);
+        activeBattle.setOpponent(null);
+        when(battleRepository.findById(99L)).thenReturn(Optional.of(activeBattle));
+        when(battleSubmissionRepository.findByBattle_BattleIdAndUser_UserIdOrderBySubmittedAtDesc(99L, 1L))
+                .thenReturn(List.of());
+
+        BattleDTO dto = battleService.endBattle(99L, 1L);
+
+        assertEquals(BattleStatus.COMPLETED, dto.getStatus());
+        assertNull(dto.getRemainingSeconds());
+    }
+
+    @Test
+    void someoneOutsideTheBattleCannotEndIt() {
+        activeBattle.setStartTime(LocalDateTime.now().minusMinutes(31));
+        when(battleRepository.findById(99L)).thenReturn(Optional.of(activeBattle));
+
+        assertThrows(RuntimeException.class, () -> battleService.endBattle(99L, 3L));
+        assertEquals(BattleStatus.ACTIVE, activeBattle.getStatus());
     }
 }

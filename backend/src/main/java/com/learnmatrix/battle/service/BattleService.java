@@ -262,6 +262,19 @@ public class BattleService {
             throw new RuntimeException("Battle is not active, current status: " + battle.getStatus());
         }
 
+        boolean isChallenger = battle.getChallenger().getUserId().equals(userId);
+        boolean isOpponent = battle.getOpponent() != null && battle.getOpponent().getUserId().equals(userId);
+        if (!isChallenger && !isOpponent) {
+            throw new RuntimeException("Only a participant can end this battle");
+        }
+        // A solo battle's owner may stop early; anything else ends only when the server's clock says time is up
+        // (players leave a head-to-head battle by surrendering). The browser's clock and time zone are not trusted.
+        boolean soloOwner = isChallenger && (battle.getBattleType() == BattleType.SELF || battle.getOpponent() == null);
+        Long remaining = remainingSeconds(battle);
+        if (!soloOwner && remaining != null && remaining > END_GRACE_SECONDS) {
+            return convertToDTO(battle);
+        }
+
         battle.setStatus(BattleStatus.COMPLETED);
         battle.setEndTime(LocalDateTime.now());
 
@@ -841,8 +854,18 @@ public class BattleService {
         return submissions.stream().map(this::convertToSubmissionDTO).collect(Collectors.toList());
     }
 
+    private static final long END_GRACE_SECONDS = 5;
+
+    /** Seconds left on the battle clock by the server's own clock; null if the battle has no running clock. */
+    static Long remainingSeconds(Battle battle) {
+        if (battle.getStartTime() == null || battle.getTimeLimit() == null) return null;
+        long elapsed = Duration.between(battle.getStartTime(), LocalDateTime.now()).getSeconds();
+        return Math.max(0, battle.getTimeLimit() * 60L - elapsed);
+    }
+
     private BattleDTO convertToDTO(Battle battle) {
         BattleDTO dto = new BattleDTO();
+        dto.setRemainingSeconds(battle.getStatus() == BattleStatus.ACTIVE ? remainingSeconds(battle) : null);
         dto.setBattleId(battle.getBattleId());
         dto.setChallengerId(battle.getChallenger().getUserId());
         dto.setChallengerUsername(battle.getChallenger().getUsername());

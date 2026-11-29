@@ -21,6 +21,8 @@ public class BattleDTO {
     private BattleType battleType;
     private BattleStatus status;
     private Integer timeLimit;
+    // Time left by the server's clock, so the browser's time zone and clock don't matter
+    private Long remainingSeconds;
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private Long winnerId;

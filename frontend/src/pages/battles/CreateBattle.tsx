@@ -95,7 +95,6 @@ const CreateBattle: React.FC = () => {
         localStorage.setItem('battleMode', 'true');
         localStorage.setItem('battleId', battle.battleId.toString());
         localStorage.setItem('timeLimit', timeLimit.toString());
-        localStorage.setItem('startTime', new Date().toISOString());
 
         const problem = problems.find(p => p.problemId === selectedProblem);
         if (problem) {

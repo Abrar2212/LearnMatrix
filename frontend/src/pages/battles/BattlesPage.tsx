@@ -66,7 +66,6 @@ const BattlesPage: React.FC = () => {
         localStorage.setItem('battleMode', 'true');
         localStorage.setItem('battleId', String(battle.battleId));
         localStorage.setItem('timeLimit', String(battle.timeLimit));
-        localStorage.setItem('startTime', battle.startTime || new Date().toISOString());
         navigate(`/online-judge/problems/battle/${battle.problemSlug}?battleId=${battle.battleId}`);
       } else {
         navigate(`/battles/${battle.battleId}`);

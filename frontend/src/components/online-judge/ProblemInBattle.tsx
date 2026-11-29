@@ -112,13 +112,11 @@ const ProblemInBattle: React.FC = () => {
         return;
       }
 
-      const limitMins =
-        fetchedBattle.timeLimit || parseInt(localStorage.getItem('timeLimit') || '30', 10);
-      const startStr =
-        fetchedBattle.startTime || localStorage.getItem('startTime') || new Date().toISOString();
-      const startTime = new Date(startStr);
-      const elapsed = Math.floor((Date.now() - startTime.getTime()) / 1000);
-      const remaining = Math.max(0, limitMins * 60 - elapsed);
+      // Time left comes from the server's clock. Working it out from startTime here broke on deploy:
+      // the server runs in UTC, the browser read the time as local, and battles "expired" on arrival.
+      const remaining =
+        fetchedBattle.remainingSeconds ??
+        (fetchedBattle.timeLimit || parseInt(localStorage.getItem('timeLimit') || '30', 10)) * 60;
       setTimeRemaining(remaining);
 
       if (remaining <= 0) {
@@ -148,6 +146,7 @@ const ProblemInBattle: React.FC = () => {
       try {
         const latest = await battleService.getBattle(activeBattleId);
         setBattleData(latest);
+        if (latest.remainingSeconds != null) setTimeRemaining(latest.remainingSeconds); // stay in sync with the server
 
         if (latest.status === 'COMPLETED' && !battleEndedRef.current) {
           stopAllTimers();
